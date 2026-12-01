@@ -1,0 +1,1711 @@
+{
+  "cases": [
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "newOwner": "0x00000000000000000000000000000000000000a1"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "owners": {},
+        "payoutBalances": {},
+        "payoutSupply": 0,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/transferOwnership/valid",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "newOwner": "0x00000000000000000000000000000000000000a1",
+            "previousOwner": "0x00000000000000000000000000000000000000a1"
+          },
+          "name": "OwnershipTransferred"
+        },
+        "marking": {
+          "balances": {},
+          "claimed": {},
+          "creators": {},
+          "nextTokenId": 1,
+          "operatorApprovals": {},
+          "owner": "0x00000000000000000000000000000000000000a1",
+          "owners": {},
+          "payoutBalances": {},
+          "payoutSupply": 0,
+          "schedules": {},
+          "tokenApprovals": {},
+          "totalLocked": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transferOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x000000000000000000000000000000000000dead",
+        "newOwner": "0x00000000000000000000000000000000000000a1"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferOwnership",
+        "error": "OwnableUnauthorizedAccount",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "owners": {},
+        "payoutBalances": {},
+        "payoutSupply": 0,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/transferOwnership/caller-stranger",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "transferOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "newOwner": "0x00000000000000000000000000000000000000a1"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferOwnership",
+        "error": "OwnableUnauthorizedAccount",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "owners": {},
+        "payoutBalances": {},
+        "payoutSupply": 0,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/transferOwnership/caller-minter",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "transferOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "owner",
+        "valid": false,
+        "violation": "marking_mismatch"
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "owners": {},
+        "payoutBalances": {},
+        "payoutSupply": 0,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/renounceOwnership/tampered-output",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "newOwner": "0x0000000000000000000000000000000000000000",
+            "previousOwner": "0x00000000000000000000000000000000000000a1"
+          },
+          "name": "OwnershipTransferred"
+        },
+        "marking": {
+          "balances": {},
+          "claimed": {},
+          "creators": {},
+          "nextTokenId": 1,
+          "operatorApprovals": {},
+          "owner": "0x0000000000000000000000000000000000000000",
+          "owners": {},
+          "payoutBalances": {},
+          "payoutSupply": 0,
+          "schedules": {},
+          "tokenApprovals": {},
+          "totalLocked": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "renounceOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "owners": {},
+        "payoutBalances": {},
+        "payoutSupply": 0,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/renounceOwnership/valid",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "newOwner": "0x0000000000000000000000000000000000000000",
+            "previousOwner": "0x00000000000000000000000000000000000000a1"
+          },
+          "name": "OwnershipTransferred"
+        },
+        "marking": {
+          "balances": {},
+          "claimed": {},
+          "creators": {},
+          "nextTokenId": 1,
+          "operatorApprovals": {},
+          "owner": "0x0000000000000000000000000000000000000000",
+          "owners": {},
+          "payoutBalances": {},
+          "payoutSupply": 0,
+          "schedules": {},
+          "tokenApprovals": {},
+          "totalLocked": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "renounceOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x000000000000000000000000000000000000dead"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "renounceOwnership",
+        "error": "OwnableUnauthorizedAccount",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "owners": {},
+        "payoutBalances": {},
+        "payoutSupply": 0,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/renounceOwnership/caller-stranger",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "renounceOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "renounceOwnership",
+        "error": "OwnableUnauthorizedAccount",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "owners": {},
+        "payoutBalances": {},
+        "payoutSupply": 0,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/renounceOwnership/caller-minter",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "renounceOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000c3",
+        "to": "0x00000000000000000000000000000000000000a1",
+        "tokenId": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000c3": 1
+        },
+        "claimed": {},
+        "creators": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "nextTokenId": 2,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000b0",
+        "owners": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "payoutBalances": {
+          "0x00000000000000000000000000000000000000a1": 3
+        },
+        "payoutSupply": 5,
+        "schedules": {
+          "1": {
+            "end": 100,
+            "revocable": true,
+            "start": 10,
+            "total": 2
+          }
+        },
+        "tokenApprovals": {},
+        "totalLocked": 2
+      },
+      "name": "ERC5725/transferFrom/valid",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "from": "0x00000000000000000000000000000000000000c3",
+            "to": "0x00000000000000000000000000000000000000a1",
+            "tokenId": 1
+          },
+          "name": "Transfer"
+        },
+        "marking": {
+          "balances": {
+            "0x00000000000000000000000000000000000000a1": 1
+          },
+          "claimed": {},
+          "creators": {
+            "1": "0x00000000000000000000000000000000000000c3"
+          },
+          "nextTokenId": 2,
+          "operatorApprovals": {},
+          "owner": "0x00000000000000000000000000000000000000b0",
+          "owners": {
+            "1": "0x00000000000000000000000000000000000000a1"
+          },
+          "payoutBalances": {
+            "0x00000000000000000000000000000000000000a1": 3
+          },
+          "payoutSupply": 5,
+          "schedules": {
+            "1": {
+              "end": 100,
+              "revocable": true,
+              "start": 10,
+              "total": 2
+            }
+          },
+          "tokenApprovals": {},
+          "totalLocked": 2
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "from": "0x00000000000000000000000000000000000000b0",
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000c3",
+        "tokenId": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000b0": 1
+        },
+        "claimed": {},
+        "creators": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "nextTokenId": 2,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000b0",
+        "owners": {
+          "1": "0x00000000000000000000000000000000000000b0"
+        },
+        "payoutBalances": {
+          "0x00000000000000000000000000000000000000a1": 3
+        },
+        "payoutSupply": 5,
+        "schedules": {
+          "1": {
+            "end": 100,
+            "revocable": true,
+            "start": 10,
+            "total": 2
+          }
+        },
+        "tokenApprovals": {},
+        "totalLocked": 2
+      },
+      "name": "ERC5725/safeTransferFrom/valid",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "from": "0x00000000000000000000000000000000000000b0",
+            "to": "0x00000000000000000000000000000000000000c3",
+            "tokenId": 1
+          },
+          "name": "Transfer"
+        },
+        "marking": {
+          "balances": {
+            "0x00000000000000000000000000000000000000c3": 1
+          },
+          "claimed": {},
+          "creators": {
+            "1": "0x00000000000000000000000000000000000000c3"
+          },
+          "nextTokenId": 2,
+          "operatorApprovals": {},
+          "owner": "0x00000000000000000000000000000000000000b0",
+          "owners": {
+            "1": "0x00000000000000000000000000000000000000c3"
+          },
+          "payoutBalances": {
+            "0x00000000000000000000000000000000000000a1": 3
+          },
+          "payoutSupply": 5,
+          "schedules": {
+            "1": {
+              "end": 100,
+              "revocable": true,
+              "start": 10,
+              "total": 2
+            }
+          },
+          "tokenApprovals": {},
+          "totalLocked": 2
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "safeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "receiverAccepted",
+        "valid": false,
+        "violation": "missing_binding"
+      },
+      "name": "ERC5725/safeTransferFrom/without-receiverAccepted",
+      "net": "pflow/ERC5725",
+      "transition": "safeTransferFrom",
+      "why": "declared binding receiverAccepted is missing (the program computes it)"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "from": "0x00000000000000000000000000000000000000b0",
+        "receiverAccepted": false,
+        "to": "0x00000000000000000000000000000000000000c3",
+        "tokenId": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeTransferFrom",
+        "error": "ERC721InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000b0": 1
+        },
+        "claimed": {},
+        "creators": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "nextTokenId": 2,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000b0",
+        "owners": {
+          "1": "0x00000000000000000000000000000000000000b0"
+        },
+        "payoutBalances": {
+          "0x00000000000000000000000000000000000000a1": 3
+        },
+        "payoutSupply": 5,
+        "schedules": {
+          "1": {
+            "end": 100,
+            "revocable": true,
+            "start": 10,
+            "total": 2
+          }
+        },
+        "tokenApprovals": {},
+        "totalLocked": 2
+      },
+      "name": "ERC5725/safeTransferFrom/receiverAccepted-false",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "safeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "to": "0x00000000000000000000000000000000000000b0",
+        "tokenId": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000a2": 1
+        },
+        "claimed": {},
+        "creators": {
+          "1": "0x00000000000000000000000000000000000000a1"
+        },
+        "nextTokenId": 2,
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000c3": true
+          }
+        },
+        "owner": "0x00000000000000000000000000000000000000c3",
+        "owners": {
+          "1": "0x00000000000000000000000000000000000000a2"
+        },
+        "payoutBalances": {
+          "0x00000000000000000000000000000000000000a1": 4
+        },
+        "payoutSupply": 5,
+        "schedules": {
+          "1": {
+            "end": 10,
+            "start": 3,
+            "total": 1
+          }
+        },
+        "tokenApprovals": {},
+        "totalLocked": 1
+      },
+      "name": "ERC5725/approve/valid",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "approved": "0x00000000000000000000000000000000000000b0",
+            "owner": "0x00000000000000000000000000000000000000a2",
+            "tokenId": 1
+          },
+          "name": "Approval"
+        },
+        "marking": {
+          "balances": {
+            "0x00000000000000000000000000000000000000a2": 1
+          },
+          "claimed": {},
+          "creators": {
+            "1": "0x00000000000000000000000000000000000000a1"
+          },
+          "nextTokenId": 2,
+          "operatorApprovals": {
+            "0x00000000000000000000000000000000000000a2": {
+              "0x00000000000000000000000000000000000000c3": true
+            }
+          },
+          "owner": "0x00000000000000000000000000000000000000c3",
+          "owners": {
+            "1": "0x00000000000000000000000000000000000000a2"
+          },
+          "payoutBalances": {
+            "0x00000000000000000000000000000000000000a1": 4
+          },
+          "payoutSupply": 5,
+          "schedules": {
+            "1": {
+              "end": 10,
+              "start": 3,
+              "total": 1
+            }
+          },
+          "tokenApprovals": {
+            "1": "0x00000000000000000000000000000000000000b0"
+          },
+          "totalLocked": 1
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "approve"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "approved": true,
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "operator": "0x00000000000000000000000000000000000000a2"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "owners": {},
+        "payoutBalances": {},
+        "payoutSupply": 0,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/setApprovalForAll/valid",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "approved": true,
+            "operator": "0x00000000000000000000000000000000000000a2",
+            "owner": "0x00000000000000000000000000000000000000b0"
+          },
+          "name": "ApprovalForAll"
+        },
+        "marking": {
+          "balances": {},
+          "claimed": {},
+          "creators": {},
+          "nextTokenId": 1,
+          "operatorApprovals": {
+            "0x00000000000000000000000000000000000000b0": {
+              "0x00000000000000000000000000000000000000a2": true
+            }
+          },
+          "owner": "0x00000000000000000000000000000000000000a1",
+          "owners": {},
+          "payoutBalances": {},
+          "payoutSupply": 0,
+          "schedules": {},
+          "tokenApprovals": {},
+          "totalLocked": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "setApprovalForAll"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "beneficiary": "0x00000000000000000000000000000000000000a2",
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "schedule": {
+          "end": 10,
+          "revocable": false,
+          "revokedAt": 0,
+          "start": 3,
+          "total": 1
+        },
+        "tokenId": 1,
+        "total": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000c3",
+        "owners": {},
+        "payoutBalances": {
+          "0x00000000000000000000000000000000000000a1": 5
+        },
+        "payoutSupply": 5,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/create/valid",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "from": "0x0000000000000000000000000000000000000000",
+            "to": "0x00000000000000000000000000000000000000a2",
+            "tokenId": 1
+          },
+          "name": "Transfer"
+        },
+        "marking": {
+          "balances": {
+            "0x00000000000000000000000000000000000000a2": 1
+          },
+          "claimed": {},
+          "creators": {
+            "1": "0x00000000000000000000000000000000000000a1"
+          },
+          "nextTokenId": 2,
+          "operatorApprovals": {},
+          "owner": "0x00000000000000000000000000000000000000c3",
+          "owners": {
+            "1": "0x00000000000000000000000000000000000000a2"
+          },
+          "payoutBalances": {
+            "0x00000000000000000000000000000000000000a1": 4
+          },
+          "payoutSupply": 5,
+          "schedules": {
+            "1": {
+              "end": 10,
+              "start": 3,
+              "total": 1
+            }
+          },
+          "tokenApprovals": {},
+          "totalLocked": 1
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "create"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "claimAmount": 10,
+        "tokenId": 1,
+        "vestedAmount": 10
+      },
+      "clock": 100,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 1
+        },
+        "claimed": {},
+        "creators": {
+          "1": "0x00000000000000000000000000000000000000a1"
+        },
+        "nextTokenId": 2,
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000c3": true
+          }
+        },
+        "owner": "0x00000000000000000000000000000000000000b0",
+        "owners": {
+          "1": "0x00000000000000000000000000000000000000a1"
+        },
+        "payoutBalances": {},
+        "payoutSupply": 10,
+        "schedules": {
+          "1": {
+            "end": 100,
+            "start": 2,
+            "total": 10
+          }
+        },
+        "tokenApprovals": {},
+        "totalLocked": 10
+      },
+      "name": "ERC5725/claim/valid",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "claimAmount": 10,
+            "recipient": "0x00000000000000000000000000000000000000a1",
+            "tokenId": 1
+          },
+          "name": "PayoutClaimed"
+        },
+        "marking": {
+          "balances": {
+            "0x00000000000000000000000000000000000000a1": 1
+          },
+          "claimed": {
+            "1": 10
+          },
+          "creators": {
+            "1": "0x00000000000000000000000000000000000000a1"
+          },
+          "nextTokenId": 2,
+          "operatorApprovals": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000c3": true
+            }
+          },
+          "owner": "0x00000000000000000000000000000000000000b0",
+          "owners": {
+            "1": "0x00000000000000000000000000000000000000a1"
+          },
+          "payoutBalances": {
+            "0x00000000000000000000000000000000000000a1": 10
+          },
+          "payoutSupply": 10,
+          "schedules": {
+            "1": {
+              "end": 100,
+              "start": 2,
+              "total": 10
+            }
+          },
+          "tokenApprovals": {},
+          "totalLocked": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "claim"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "vestedAmount",
+        "valid": false,
+        "violation": "missing_binding"
+      },
+      "name": "ERC5725/claim/without-vestedAmount",
+      "net": "pflow/ERC5725",
+      "transition": "claim",
+      "why": "declared binding vestedAmount is missing (the program computes it)"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "now": 50,
+        "revoked": {
+          "end": 121,
+          "revocable": false,
+          "revokedAt": 50,
+          "start": 0,
+          "total": 47
+        },
+        "tokenId": 1,
+        "unvestedAmount": 68,
+        "vestedAmount": 47
+      },
+      "clock": 50,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 1
+        },
+        "claimed": {},
+        "creators": {
+          "1": "0x00000000000000000000000000000000000000a1"
+        },
+        "nextTokenId": 2,
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000c3": true
+          }
+        },
+        "owner": "0x00000000000000000000000000000000000000b0",
+        "owners": {
+          "1": "0x00000000000000000000000000000000000000a1"
+        },
+        "payoutBalances": {
+          "0x00000000000000000000000000000000000000b0": 5,
+          "0x00000000000000000000000000000000000000c3": 1
+        },
+        "payoutSupply": 121,
+        "schedules": {
+          "1": {
+            "end": 121,
+            "revocable": true,
+            "total": 115
+          }
+        },
+        "tokenApprovals": {},
+        "totalLocked": 115
+      },
+      "name": "ERC5725/revoke/valid",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": {
+          "balances": {
+            "0x00000000000000000000000000000000000000a1": 1
+          },
+          "claimed": {},
+          "creators": {
+            "1": "0x00000000000000000000000000000000000000a1"
+          },
+          "nextTokenId": 2,
+          "operatorApprovals": {
+            "0x00000000000000000000000000000000000000c3": {
+              "0x00000000000000000000000000000000000000c3": true
+            }
+          },
+          "owner": "0x00000000000000000000000000000000000000b0",
+          "owners": {
+            "1": "0x00000000000000000000000000000000000000a1"
+          },
+          "payoutBalances": {
+            "0x00000000000000000000000000000000000000a1": 68,
+            "0x00000000000000000000000000000000000000b0": 5,
+            "0x00000000000000000000000000000000000000c3": 1
+          },
+          "payoutSupply": 121,
+          "schedules": {
+            "1": {
+              "end": 121,
+              "revokedAt": 50,
+              "total": 47
+            }
+          },
+          "tokenApprovals": {},
+          "totalLocked": 47
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "revoke"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "now",
+        "valid": false,
+        "violation": "missing_binding"
+      },
+      "name": "ERC5725/revoke/without-now",
+      "net": "pflow/ERC5725",
+      "transition": "revoke",
+      "why": "declared binding now is missing (the program computes it)"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "now": 1000000000000,
+        "revoked": {
+          "end": 121,
+          "revocable": false,
+          "revokedAt": 50,
+          "start": 0,
+          "total": 47
+        },
+        "tokenId": 1,
+        "unvestedAmount": 68,
+        "vestedAmount": 115
+      },
+      "clock": 1000000000000,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "revoke",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 1
+        },
+        "claimed": {},
+        "creators": {
+          "1": "0x00000000000000000000000000000000000000a1"
+        },
+        "nextTokenId": 2,
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000c3": true
+          }
+        },
+        "owner": "0x00000000000000000000000000000000000000b0",
+        "owners": {
+          "1": "0x00000000000000000000000000000000000000a1"
+        },
+        "payoutBalances": {
+          "0x00000000000000000000000000000000000000b0": 5,
+          "0x00000000000000000000000000000000000000c3": 1
+        },
+        "payoutSupply": 121,
+        "schedules": {
+          "1": {
+            "end": 121,
+            "revocable": true,
+            "total": 115
+          }
+        },
+        "tokenApprovals": {},
+        "totalLocked": 115
+      },
+      "name": "ERC5725/revoke/now-1000000000000",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "RevokeGuard7"
+      },
+      "recomputed": {
+        "vestedAmount": {
+          "chain": 115,
+          "vector": 47
+        }
+      },
+      "transition": "revoke"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "vestedAmount",
+        "valid": false,
+        "violation": "missing_binding"
+      },
+      "name": "ERC5725/revoke/without-vestedAmount",
+      "net": "pflow/ERC5725",
+      "transition": "revoke",
+      "why": "declared binding vestedAmount is missing (the program computes it)"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "claimedAmount": 1,
+        "from": "0x00000000000000000000000000000000000000a2",
+        "tokenId": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000a2": 1
+        },
+        "claimed": {
+          "1": 1
+        },
+        "creators": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "nextTokenId": 2,
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000c3": true
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "owner": "0x0000000000000000000000000000000000000000",
+        "owners": {
+          "1": "0x00000000000000000000000000000000000000a2"
+        },
+        "payoutBalances": {
+          "0x00000000000000000000000000000000000000a2": 1
+        },
+        "payoutSupply": 1,
+        "schedules": {
+          "1": {
+            "end": 5,
+            "revocable": true,
+            "total": 1
+          }
+        },
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/burn/valid",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "from": "0x00000000000000000000000000000000000000a2",
+            "to": "0x0000000000000000000000000000000000000000",
+            "tokenId": 1
+          },
+          "name": "Transfer"
+        },
+        "marking": {
+          "balances": {},
+          "claimed": {},
+          "creators": {},
+          "nextTokenId": 2,
+          "operatorApprovals": {
+            "0x00000000000000000000000000000000000000a2": {
+              "0x00000000000000000000000000000000000000c3": true
+            },
+            "0x00000000000000000000000000000000000000b0": {
+              "0x00000000000000000000000000000000000000a2": true
+            }
+          },
+          "owner": "0x0000000000000000000000000000000000000000",
+          "owners": {},
+          "payoutBalances": {
+            "0x00000000000000000000000000000000000000a2": 1
+          },
+          "payoutSupply": 1,
+          "schedules": {},
+          "tokenApprovals": {},
+          "totalLocked": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "burn"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 1,
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "owners": {},
+        "payoutBalances": {},
+        "payoutSupply": 0,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/fundPayout/valid",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": {
+          "balances": {},
+          "claimed": {},
+          "creators": {},
+          "nextTokenId": 1,
+          "operatorApprovals": {},
+          "owner": "0x00000000000000000000000000000000000000a1",
+          "owners": {},
+          "payoutBalances": {
+            "0x00000000000000000000000000000000000000b0": 1
+          },
+          "payoutSupply": 1,
+          "schedules": {},
+          "tokenApprovals": {},
+          "totalLocked": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "fundPayout"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 1,
+        "caller": "0x000000000000000000000000000000000000dead",
+        "to": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "fundPayout",
+        "error": "OwnableUnauthorizedAccount",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "owners": {},
+        "payoutBalances": {},
+        "payoutSupply": 0,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/fundPayout/caller-stranger",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "fundPayout"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 1,
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "to": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "fundPayout",
+        "error": "OwnableUnauthorizedAccount",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "owners": {},
+        "payoutBalances": {},
+        "payoutSupply": 0,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/fundPayout/caller-minter",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "fundPayout"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "claim",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "name": "ERC5725/claim/guard_false",
+      "net": "pflow/ERC5725",
+      "transition": "claim",
+      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000b0",
+        "tokenId": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFrom",
+        "error": "ERC721InsufficientApproval",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 1
+        },
+        "claimed": {},
+        "creators": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "nextTokenId": 2,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000b0",
+        "owners": {
+          "1": "0x00000000000000000000000000000000000000a1"
+        },
+        "payoutBalances": {
+          "0x00000000000000000000000000000000000000a1": 6,
+          "0x00000000000000000000000000000000000000a2": 10
+        },
+        "payoutSupply": 18,
+        "schedules": {
+          "1": {
+            "end": 100,
+            "revocable": true,
+            "start": 10,
+            "total": 2
+          }
+        },
+        "tokenApprovals": {},
+        "totalLocked": 2
+      },
+      "name": "ERC5725/transferFrom/guard_false-ERC721InsufficientApproval",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721InsufficientApproval"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "to": "0x00000000000000000000000000000000000000b0",
+        "tokenId": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "approve",
+        "error": "ERC721InvalidApprover",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 1
+        },
+        "claimed": {},
+        "creators": {
+          "1": "0x00000000000000000000000000000000000000a1"
+        },
+        "nextTokenId": 2,
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000c3": true
+          }
+        },
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "owners": {
+          "1": "0x00000000000000000000000000000000000000a1"
+        },
+        "payoutBalances": {},
+        "payoutSupply": 10,
+        "schedules": {
+          "1": {
+            "end": 100,
+            "start": 2,
+            "total": 10
+          }
+        },
+        "tokenApprovals": {},
+        "totalLocked": 10
+      },
+      "name": "ERC5725/approve/guard_false-ERC721InvalidApprover",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721InvalidApprover"
+      },
+      "recomputed": {},
+      "transition": "approve"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "approved": true,
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "operator": "0x0000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "setApprovalForAll",
+        "error": "ERC721InvalidOperator",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "owners": {},
+        "payoutBalances": {},
+        "payoutSupply": 0,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/setApprovalForAll/guard_false-ERC721InvalidOperator",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721InvalidOperator"
+      },
+      "recomputed": {},
+      "transition": "setApprovalForAll"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "transferFrom",
+        "error": "ERC721InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "name": "ERC5725/transferFrom/guard_false-ERC721InvalidReceiver",
+      "net": "pflow/ERC5725",
+      "transition": "transferFrom",
+      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000c3",
+        "tokenId": 5
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "approve",
+        "error": "ERC721NonexistentToken",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "owners": {},
+        "payoutBalances": {},
+        "payoutSupply": 0,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/approve/guard_false-ERC721NonexistentToken",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721NonexistentToken"
+      },
+      "recomputed": {},
+      "transition": "approve"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "newOwner": "0x0000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferOwnership",
+        "error": "OwnableInvalidOwner",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000c3",
+        "owners": {},
+        "payoutBalances": {},
+        "payoutSupply": 0,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/transferOwnership/guard_false-OwnableInvalidOwner",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "OwnableInvalidOwner"
+      },
+      "recomputed": {},
+      "transition": "transferOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "renounceOwnership",
+        "error": "OwnableUnauthorizedAccount",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "owners": {},
+        "payoutBalances": {},
+        "payoutSupply": 0,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/renounceOwnership/unauthorized-OwnableUnauthorizedAccount",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "renounceOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "beneficiary": "0x00000000000000000000000000000000000000a2",
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "schedule": {
+          "end": 3,
+          "revocable": true,
+          "revokedAt": 0,
+          "start": 2,
+          "total": 3
+        },
+        "tokenId": 1,
+        "total": 3
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "payoutBalances",
+        "valid": false,
+        "violation": "underflow"
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000a2",
+        "owners": {},
+        "payoutBalances": {},
+        "payoutSupply": 0,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/create/underflow",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "Underflow"
+      },
+      "recomputed": {},
+      "transition": "create"
+    }
+  ],
+  "suite": "pflow-cel/conformance.json@3",
+  "vectors_sha256": "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418"
+}

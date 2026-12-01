@@ -1,0 +1,923 @@
+{
+  "cases": [
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 25,
+        "caller": "0x000000000000000000000000000000000000c0de",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 60,
+          "0x00000000000000000000000000000000000000b0": 40
+        },
+        "totalSupply": 100
+      },
+      "name": "erc20-transfer",
+      "net": "go-pflow/ERC20Token",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "amount": 25,
+            "caller": "0x000000000000000000000000000000000000c0de",
+            "from": "0x00000000000000000000000000000000000000a1",
+            "seq": 1,
+            "to": "0x00000000000000000000000000000000000000b0"
+          },
+          "name": "TransferEvent"
+        },
+        "marking": {
+          "allowances": {},
+          "balances": {
+            "0x00000000000000000000000000000000000000a1": 35,
+            "0x00000000000000000000000000000000000000b0": 65
+          },
+          "totalSupply": 100
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transfer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 25,
+        "caller": "0x000000000000000000000000000000000000c0de",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "balances",
+        "valid": false,
+        "violation": "marking_mismatch"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 60,
+          "0x00000000000000000000000000000000000000b0": 40
+        },
+        "totalSupply": 100
+      },
+      "name": "erc20-transfer-tampered-recipient",
+      "net": "go-pflow/ERC20Token",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "amount": 25,
+            "caller": "0x000000000000000000000000000000000000c0de",
+            "from": "0x00000000000000000000000000000000000000a1",
+            "seq": 1,
+            "to": "0x00000000000000000000000000000000000000b0"
+          },
+          "name": "TransferEvent"
+        },
+        "marking": {
+          "allowances": {},
+          "balances": {
+            "0x00000000000000000000000000000000000000a1": 35,
+            "0x00000000000000000000000000000000000000b0": 65
+          },
+          "totalSupply": 100
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transfer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 25,
+        "caller": "0x000000000000000000000000000000000000c0de",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "totalSupply",
+        "valid": false,
+        "violation": "marking_mismatch"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 60,
+          "0x00000000000000000000000000000000000000b0": 40
+        },
+        "totalSupply": 100
+      },
+      "name": "erc20-transfer-tampered-supply",
+      "net": "go-pflow/ERC20Token",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "amount": 25,
+            "caller": "0x000000000000000000000000000000000000c0de",
+            "from": "0x00000000000000000000000000000000000000a1",
+            "seq": 1,
+            "to": "0x00000000000000000000000000000000000000b0"
+          },
+          "name": "TransferEvent"
+        },
+        "marking": {
+          "allowances": {},
+          "balances": {
+            "0x00000000000000000000000000000000000000a1": 35,
+            "0x00000000000000000000000000000000000000b0": 65
+          },
+          "totalSupply": 100
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transfer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 25,
+        "caller": "0x000000000000000000000000000000000000c0de",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "balances",
+        "valid": false,
+        "violation": "marking_mismatch"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 60,
+          "0x00000000000000000000000000000000000000b0": 40
+        },
+        "totalSupply": 100
+      },
+      "name": "erc20-transfer-unchanged",
+      "net": "go-pflow/ERC20Token",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "amount": 25,
+            "caller": "0x000000000000000000000000000000000000c0de",
+            "from": "0x00000000000000000000000000000000000000a1",
+            "seq": 1,
+            "to": "0x00000000000000000000000000000000000000b0"
+          },
+          "name": "TransferEvent"
+        },
+        "marking": {
+          "allowances": {},
+          "balances": {
+            "0x00000000000000000000000000000000000000a1": 35,
+            "0x00000000000000000000000000000000000000b0": 65
+          },
+          "totalSupply": 100
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transfer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 61,
+        "caller": "0x000000000000000000000000000000000000c0de",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transfer",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 60,
+          "0x00000000000000000000000000000000000000b0": 40
+        },
+        "totalSupply": 100
+      },
+      "name": "erc20-transfer-overdraft",
+      "net": "go-pflow/ERC20Token",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "TransferGuard1"
+      },
+      "recomputed": {},
+      "transition": "transfer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 5,
+        "caller": "0x000000000000000000000000000000000000c0de",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x0000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transfer",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 60,
+          "0x00000000000000000000000000000000000000b0": 40
+        },
+        "totalSupply": 100
+      },
+      "name": "erc20-transfer-to-zero",
+      "net": "go-pflow/ERC20Token",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "TransferGuard2"
+      },
+      "recomputed": {},
+      "transition": "transfer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 60,
+        "caller": "0x000000000000000000000000000000000000c0de",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 60,
+          "0x00000000000000000000000000000000000000b0": 40
+        },
+        "totalSupply": 100
+      },
+      "name": "erc20-transfer-whole-balance",
+      "net": "go-pflow/ERC20Token",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "amount": 60,
+            "caller": "0x000000000000000000000000000000000000c0de",
+            "from": "0x00000000000000000000000000000000000000a1",
+            "seq": 1,
+            "to": "0x00000000000000000000000000000000000000b0"
+          },
+          "name": "TransferEvent"
+        },
+        "marking": {
+          "allowances": {},
+          "balances": {
+            "0x00000000000000000000000000000000000000b0": 100
+          },
+          "totalSupply": 100
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transfer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 60,
+        "caller": "0x000000000000000000000000000000000000c0de",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 60,
+          "0x00000000000000000000000000000000000000b0": 40
+        },
+        "totalSupply": 100
+      },
+      "name": "erc20-transfer-explicit-zero",
+      "net": "go-pflow/ERC20Token",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "amount": 60,
+            "caller": "0x000000000000000000000000000000000000c0de",
+            "from": "0x00000000000000000000000000000000000000a1",
+            "seq": 1,
+            "to": "0x00000000000000000000000000000000000000b0"
+          },
+          "name": "TransferEvent"
+        },
+        "marking": {
+          "allowances": {},
+          "balances": {
+            "0x00000000000000000000000000000000000000b0": 100
+          },
+          "totalSupply": 100
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transfer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 10,
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000c3"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 60,
+          "0x00000000000000000000000000000000000000b0": 40
+        },
+        "totalSupply": 100
+      },
+      "name": "erc20-transfer-by-stranger",
+      "net": "go-pflow/ERC20Token",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "amount": 10,
+            "caller": "0x00000000000000000000000000000000000000c3",
+            "from": "0x00000000000000000000000000000000000000a1",
+            "seq": 1,
+            "to": "0x00000000000000000000000000000000000000c3"
+          },
+          "name": "TransferEvent"
+        },
+        "marking": {
+          "allowances": {},
+          "balances": {
+            "0x00000000000000000000000000000000000000a1": 50,
+            "0x00000000000000000000000000000000000000b0": 40,
+            "0x00000000000000000000000000000000000000c3": 10
+          },
+          "totalSupply": 100
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transfer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 0,
+        "caller": "0x000000000000000000000000000000000000c0de",
+        "from": "0x00000000000000000000000000000000000000c3",
+        "to": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 60,
+          "0x00000000000000000000000000000000000000b0": 40
+        },
+        "totalSupply": 100
+      },
+      "name": "erc20-transfer-zero-from-absent",
+      "net": "go-pflow/ERC20Token",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "amount": 0,
+            "caller": "0x000000000000000000000000000000000000c0de",
+            "from": "0x00000000000000000000000000000000000000c3",
+            "seq": 1,
+            "to": "0x00000000000000000000000000000000000000b0"
+          },
+          "name": "TransferEvent"
+        },
+        "marking": {
+          "allowances": {},
+          "balances": {
+            "0x00000000000000000000000000000000000000a1": 60,
+            "0x00000000000000000000000000000000000000b0": 40
+          },
+          "totalSupply": 100
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transfer"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "amount",
+        "valid": false,
+        "violation": "malformed_bindings"
+      },
+      "name": "erc20-transfer-negative-amount",
+      "net": "go-pflow/ERC20Token",
+      "transition": "transfer",
+      "why": "argument amount: -5 is not a u64 within int64"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "amount",
+        "valid": false,
+        "violation": "malformed_bindings"
+      },
+      "name": "erc20-transfer-fractional-amount",
+      "net": "go-pflow/ERC20Token",
+      "transition": "transfer",
+      "why": "argument amount: 2.5 is not a u64 within int64"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "transfer",
+        "valid": false,
+        "violation": "guard_error"
+      },
+      "name": "erc20-transfer-missing-to",
+      "net": "go-pflow/ERC20Token",
+      "transition": "transfer",
+      "why": "argument to is missing"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "balances",
+        "valid": false,
+        "violation": "binding_shadows_state"
+      },
+      "name": "erc20-transfer-shadowing",
+      "net": "go-pflow/ERC20Token",
+      "transition": "transfer",
+      "why": "transfer takes no argument balances"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "transfr",
+        "valid": false,
+        "violation": "unknown_transition"
+      },
+      "name": "erc20-unknown-transition",
+      "net": "go-pflow/ERC20Token",
+      "transition": "transfr",
+      "why": "no instruction transfr"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "balances",
+        "valid": false,
+        "violation": "malformed_marking"
+      },
+      "name": "erc20-negative-balance-in",
+      "net": "go-pflow/ERC20Token",
+      "transition": "transfer",
+      "why": "marking_in: malformed_marking at balances: in: [0x00000000000000000000000000000000000000a1]: want a non-negative integer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 25,
+        "caller": "0x000000000000000000000000000000000000c0de",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "fees",
+        "valid": false,
+        "violation": "malformed_marking"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 60,
+          "0x00000000000000000000000000000000000000b0": 40
+        },
+        "totalSupply": 100
+      },
+      "name": "erc20-unknown-place-out",
+      "net": "go-pflow/ERC20Token",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "amount": 25,
+            "caller": "0x000000000000000000000000000000000000c0de",
+            "from": "0x00000000000000000000000000000000000000a1",
+            "seq": 1,
+            "to": "0x00000000000000000000000000000000000000b0"
+          },
+          "name": "TransferEvent"
+        },
+        "marking": {
+          "allowances": {},
+          "balances": {
+            "0x00000000000000000000000000000000000000a1": 35,
+            "0x00000000000000000000000000000000000000b0": 65
+          },
+          "totalSupply": 100
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transfer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 15,
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000c3": 20
+          }
+        },
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 50
+        },
+        "totalSupply": 50
+      },
+      "name": "erc20-transferFrom",
+      "net": "go-pflow/ERC20Token",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "amount": 15,
+            "caller": "0x00000000000000000000000000000000000000c3",
+            "from": "0x00000000000000000000000000000000000000a1",
+            "seq": 1,
+            "to": "0x00000000000000000000000000000000000000b0"
+          },
+          "name": "TransferFromEvent"
+        },
+        "marking": {
+          "allowances": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000c3": 5
+            }
+          },
+          "balances": {
+            "0x00000000000000000000000000000000000000a1": 35,
+            "0x00000000000000000000000000000000000000b0": 15
+          },
+          "totalSupply": 50
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 21,
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFrom",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000c3": 20
+          }
+        },
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 50
+        },
+        "totalSupply": 50
+      },
+      "name": "erc20-transferFrom-over-allowance",
+      "net": "go-pflow/ERC20Token",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "TransferFromGuard2"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 1,
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000b0",
+        "to": "0x00000000000000000000000000000000000000a1"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFrom",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000b0": 10
+        },
+        "totalSupply": 10
+      },
+      "name": "erc20-transferFrom-no-allowances",
+      "net": "go-pflow/ERC20Token",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "TransferFromGuard2"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 1000,
+        "caller": "0x000000000000000000000000000000000000c0de",
+        "to": "0x00000000000000000000000000000000000000a1"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "totalSupply": 0
+      },
+      "name": "erc20-mint-genesis",
+      "net": "go-pflow/ERC20Token",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "amount": 1000,
+            "caller": "0x000000000000000000000000000000000000c0de",
+            "seq": 1,
+            "to": "0x00000000000000000000000000000000000000a1"
+          },
+          "name": "MintEvent"
+        },
+        "marking": {
+          "allowances": {},
+          "balances": {
+            "0x00000000000000000000000000000000000000a1": 1000
+          },
+          "totalSupply": 1000
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "mint"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 40,
+        "caller": "0x000000000000000000000000000000000000c0de",
+        "from": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 60,
+          "0x00000000000000000000000000000000000000b0": 40
+        },
+        "totalSupply": 100
+      },
+      "name": "erc20-burn",
+      "net": "go-pflow/ERC20Token",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "amount": 40,
+            "caller": "0x000000000000000000000000000000000000c0de",
+            "from": "0x00000000000000000000000000000000000000b0",
+            "seq": 1
+          },
+          "name": "BurnEvent"
+        },
+        "marking": {
+          "allowances": {},
+          "balances": {
+            "0x00000000000000000000000000000000000000a1": 60
+          },
+          "totalSupply": 60
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "burn"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 20,
+        "caller": "0x000000000000000000000000000000000000c0de",
+        "from": "0x00000000000000000000000000000000000000a1"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "totalSupply",
+        "valid": false,
+        "violation": "underflow"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 60
+        },
+        "totalSupply": 10
+      },
+      "name": "erc20-burn-supply-underflow",
+      "net": "go-pflow/ERC20Token",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "Underflow"
+      },
+      "recomputed": {},
+      "transition": "burn"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 7,
+        "caller": "0x000000000000000000000000000000000000c0de",
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "spender": "0x00000000000000000000000000000000000000c3"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000c3": 3
+          }
+        },
+        "balances": {},
+        "totalSupply": 0
+      },
+      "name": "erc20-approve",
+      "net": "go-pflow/ERC20Token",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "amount": 7,
+            "caller": "0x000000000000000000000000000000000000c0de",
+            "owner": "0x00000000000000000000000000000000000000a1",
+            "seq": 1,
+            "spender": "0x00000000000000000000000000000000000000c3"
+          },
+          "name": "ApproveEvent"
+        },
+        "marking": {
+          "allowances": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000c3": 10
+            }
+          },
+          "balances": {},
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "approve"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "spender",
+        "valid": false,
+        "violation": "missing_binding"
+      },
+      "name": "erc20-approve-missing-key",
+      "net": "go-pflow/ERC20Token",
+      "transition": "approve",
+      "why": "argument spender is missing"
+    }
+  ],
+  "suite": "pflow-cel/conformance.json@3",
+  "vectors_sha256": "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418"
+}

@@ -25,6 +25,8 @@ pub enum BinOp {
     Add,
     Sub,
     Mul,
+    Div,
+    Rem,
 }
 
 impl BinOp {
@@ -41,6 +43,8 @@ impl BinOp {
             BinOp::Add => "+",
             BinOp::Sub => "-",
             BinOp::Mul => "*",
+            BinOp::Div => "/",
+            BinOp::Rem => "%",
         }
     }
 
@@ -52,7 +56,10 @@ impl BinOp {
     }
 
     pub fn is_arith(self) -> bool {
-        matches!(self, BinOp::Add | BinOp::Sub | BinOp::Mul)
+        matches!(
+            self,
+            BinOp::Add | BinOp::Sub | BinOp::Mul | BinOp::Div | BinOp::Rem
+        )
     }
 
     fn from_str(op: &str) -> Result<BinOp, String> {
@@ -68,11 +75,10 @@ impl BinOp {
             "+" => BinOp::Add,
             "-" => BinOp::Sub,
             "*" => BinOp::Mul,
-            "/" | "%" => {
-                return Err(format!(
-                    "operator {op} is not translated: the guard evaluator divides as float64, a program as integers"
-                ))
-            }
+            // Integer division, truncating, as CEL's int64 (and
+            // `pflow_tokenmodel::firing`) divides; by zero is an error.
+            "/" => BinOp::Div,
+            "%" => BinOp::Rem,
             other => return Err(format!("operator {other} is not supported")),
         })
     }
@@ -84,6 +90,8 @@ pub enum Expr {
     Not(Box<Expr>),
     /// `obj[index]`
     Index(Box<Expr>, Box<Expr>),
+    /// `obj.field`
+    Field(Box<Expr>, String),
     Call(String, Vec<Expr>),
     Ident(String),
     Int(i128),
@@ -97,6 +105,7 @@ impl fmt::Display for Expr {
             Expr::Bin(op, l, r) => write!(f, "({l} {} {r})", op.symbol()),
             Expr::Not(e) => write!(f, "!{e}"),
             Expr::Index(o, i) => write!(f, "{o}[{i}]"),
+            Expr::Field(o, n) => write!(f, "{o}.{n}"),
             Expr::Call(n, args) => {
                 write!(f, "{n}(")?;
                 for (i, a) in args.iter().enumerate() {
@@ -173,11 +182,7 @@ pub fn lower(node: &Node) -> Result<Expr, String> {
         Node::Index { object, index } => {
             Expr::Index(Box::new(lower(object)?), Box::new(lower(index)?))
         }
-        Node::Field { field, .. } => {
-            return Err(format!(
-                "field access .{field} is not translated (struct-valued states have no Solana mapping yet)"
-            ))
-        }
+        Node::Field { object, field } => Expr::Field(Box::new(lower(object)?), field.clone()),
         Node::Call { func, args } => Expr::Call(
             func.clone(),
             args.iter().map(lower).collect::<Result<_, _>>()?,

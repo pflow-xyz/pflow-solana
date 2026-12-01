@@ -1,29 +1,30 @@
 //! `pflow-solana`: generate, check and key the Anchor workspace.
 //!
 //! ```text
-//! pflow-solana generate [--out anchor] [--schema net.json ...]
-//! pflow-solana check    [--out anchor] [--schema net.json ...]
+//! pflow-solana generate [--out anchor] [--only NAME ...]
+//! pflow-solana check    [--out anchor]
 //! pflow-solana keys     [--out anchor]
 //! pflow-solana coverage
 //! ```
 //!
-//! `coverage` also accounts for pflow-cel's conformance vectors: which
-//! program runs each one, and which are skipped and why.
-//!
-//! `generate` writes every example (and any `--schema` file, a
-//! tokenmodel schema as JSON) into the workspace; `check` regenerates in
-//! memory and fails if anything on disk differs; `keys` writes the derived
-//! program keypairs to `target/deploy/` for `anchor build`.
+//! `generate` writes every net (the canonical standards, then the local
+//! nets) into the workspace, the realizations manifest
+//! (`manifests/anchor.json`) and the README's parity table; `check`
+//! regenerates all of it in memory and fails if anything on disk differs;
+//! `keys` writes the derived program keypairs to `target/deploy/` for
+//! `anchor build`; `coverage` prints what each trace covers and accounts
+//! for every conformance vector. `--only` limits `generate` to some
+//! programs (for development; `check` always covers everything).
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use pflow_solana::examples;
 use pflow_solana::workspace::{self, Generated};
-use pflow_tokenmodel::Schema;
+use pflow_solana::{conformance, manifest, parity};
 
 fn usage() -> ExitCode {
-    eprintln!("usage: pflow-solana generate|check|keys|coverage [--out DIR] [--schema FILE ...]");
+    eprintln!("usage: pflow-solana generate|check|keys|coverage [--out DIR] [--only NAME ...]");
     ExitCode::from(2)
 }
 
@@ -33,72 +34,134 @@ fn main() -> ExitCode {
         return usage();
     };
     let mut out = PathBuf::from("anchor");
-    let mut extra: Vec<PathBuf> = Vec::new();
+    let mut only: Vec<String> = Vec::new();
     while let Some(a) = args.next() {
         match a.as_str() {
             "--out" => out = PathBuf::from(args.next().unwrap_or_default()),
-            "--schema" => extra.push(PathBuf::from(args.next().unwrap_or_default())),
+            "--only" => only.push(args.next().unwrap_or_default()),
             _ => return usage(),
         }
     }
 
-    let mut schemas: Vec<Schema> = examples::all();
-    for p in &extra {
-        let text = match std::fs::read_to_string(p) {
-            Ok(t) => t,
+    let sources = examples::all();
+    let names: Vec<String> = sources
+        .iter()
+        .map(|s| pflow_solana::plan::crate_name(&s.net_id, &s.schema.name))
+        .collect();
+    if cmd == "keys" {
+        return match workspace::write_keypairs(&out, &names) {
+            Ok(()) => {
+                for n in &names {
+                    println!("{n} = {}", workspace::program_id(n));
+                }
+                ExitCode::SUCCESS
+            }
             Err(e) => {
-                eprintln!("{}: {e}", p.display());
-                return ExitCode::FAILURE;
+                eprintln!("{e}");
+                ExitCode::FAILURE
             }
         };
-        match serde_json::from_str::<Schema>(&text) {
-            Ok(s) => schemas.push(s),
-            Err(e) => {
-                eprintln!("{}: not a tokenmodel schema: {e}", p.display());
-                return ExitCode::FAILURE;
-            }
-        }
     }
 
     let mut generated: Vec<Generated> = Vec::new();
-    for s in &schemas {
+    for (s, n) in sources.iter().zip(&names) {
+        if cmd == "generate" && !only.is_empty() && !only.contains(n) && !only.contains(&s.net_id) {
+            continue;
+        }
         match workspace::generate_program(s) {
             Ok(g) => generated.push(g),
             Err(e) => {
-                eprintln!("{}: {e}", s.name);
+                eprintln!("{}: {e}", s.net_id);
                 return ExitCode::FAILURE;
             }
         }
     }
     let refs: Vec<&Generated> = generated.iter().collect();
-    let names: Vec<String> = generated
-        .iter()
-        .map(|g| g.plan.crate_name.clone())
-        .collect();
+    let repo = out.parent().map(Path::to_path_buf).unwrap_or_default();
 
     match cmd.as_str() {
         "generate" => {
-            if let Err(e) = workspace::write_workspace(&out, &refs) {
-                eprintln!("{e}");
-                return ExitCode::FAILURE;
+            if only.is_empty() {
+                if let Err(e) = workspace::write_workspace(&out, &refs) {
+                    eprintln!("{e}");
+                    return ExitCode::FAILURE;
+                }
+                if let Err(e) = write_derived(&repo, &refs) {
+                    eprintln!("{e}");
+                    return ExitCode::FAILURE;
+                }
+            } else {
+                for (rel, text) in workspace::files(&refs) {
+                    let p = out.join(rel);
+                    if let Some(d) = p.parent() {
+                        let _ = std::fs::create_dir_all(d);
+                    }
+                    if let Err(e) = std::fs::write(&p, text) {
+                        eprintln!("{}: {e}", p.display());
+                        return ExitCode::FAILURE;
+                    }
+                }
+                println!("(--only: Anchor.toml, the harness tests, the manifest and the README were left alone)");
             }
             print_coverage(&generated);
             println!("wrote {} programs to {}", generated.len(), out.display());
             ExitCode::SUCCESS
         }
         "check" => {
-            let tmp =
-                std::env::temp_dir().join(format!("pflow-solana-check-{}", std::process::id()));
-            let _ = std::fs::remove_dir_all(&tmp);
-            if let Err(e) = workspace::write_workspace(&tmp, &refs) {
-                eprintln!("{e}");
-                return ExitCode::FAILURE;
+            let mut stale = Vec::new();
+            for (rel, text) in workspace::files(&refs) {
+                if std::fs::read_to_string(out.join(&rel)).ok().as_deref() != Some(text.as_str()) {
+                    stale.push(format!("{}/{rel}", out.display()));
+                }
             }
-            let stale = diff_tree(&tmp, &out);
-            let _ = std::fs::remove_dir_all(&tmp);
+            let want: Vec<String> = workspace::files(&refs)
+                .into_iter()
+                .map(|(r, _)| r)
+                .collect();
+            if let Ok(rd) = std::fs::read_dir(out.join("programs")) {
+                for e in rd.flatten() {
+                    let n = e.file_name().to_string_lossy().to_string();
+                    if !names.contains(&n) {
+                        stale.push(format!(
+                            "{}/programs/{n} (no net generates it)",
+                            out.display()
+                        ));
+                        continue;
+                    }
+                    let mut stack = vec![e.path()];
+                    while let Some(d) = stack.pop() {
+                        for f in std::fs::read_dir(&d).into_iter().flatten().flatten() {
+                            let p = f.path();
+                            if p.is_dir() {
+                                stack.push(p);
+                            } else if let Ok(rel) = p.strip_prefix(&out) {
+                                let rel = rel.display().to_string();
+                                if !want.contains(&rel) {
+                                    stale.push(format!("{}/{rel} (not generated)", out.display()));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            match derived(&refs) {
+                Ok(files) => {
+                    for (rel, text) in files {
+                        if std::fs::read_to_string(repo.join(&rel)).ok().as_deref()
+                            != Some(text.as_str())
+                        {
+                            stale.push(rel);
+                        }
+                    }
+                }
+                Err(e) => {
+                    eprintln!("{e}");
+                    return ExitCode::FAILURE;
+                }
+            }
             if stale.is_empty() {
                 println!(
-                    "{}: generated code is up to date with the nets",
+                    "{}: generated code, manifest and README table are up to date with the nets",
                     out.display()
                 );
                 ExitCode::SUCCESS
@@ -110,21 +173,13 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         }
-        "keys" => match workspace::write_keypairs(&out, &names) {
-            Ok(()) => {
-                for n in &names {
-                    println!("{n} = {}", workspace::program_id(n));
-                }
-                ExitCode::SUCCESS
-            }
-            Err(e) => {
-                eprintln!("{e}");
-                ExitCode::FAILURE
-            }
-        },
         "coverage" => {
             print_coverage(&generated);
-            match pflow_solana::conformance::audit() {
+            let pairs: Vec<(&pflow_solana::Plan, &pflow_tokenmodel::Schema)> = generated
+                .iter()
+                .map(|g| (&g.plan, &g.source.schema))
+                .collect();
+            match conformance::audit(&pairs) {
                 Ok(a) => {
                     print_conformance(&a);
                     ExitCode::SUCCESS
@@ -139,40 +194,39 @@ fn main() -> ExitCode {
     }
 }
 
-/// Files under `want` whose copy under `have` is missing or different.
-fn diff_tree(want: &std::path::Path, have: &std::path::Path) -> Vec<String> {
-    let mut stale = Vec::new();
-    let mut stack = vec![want.to_path_buf()];
-    while let Some(dir) = stack.pop() {
-        let Ok(rd) = std::fs::read_dir(&dir) else {
-            continue;
-        };
-        for e in rd.flatten() {
-            let p = e.path();
-            if p.is_dir() {
-                stack.push(p);
-                continue;
-            }
-            let rel = p.strip_prefix(want).unwrap();
-            let theirs = std::fs::read(have.join(rel)).ok();
-            if theirs.as_deref() != std::fs::read(&p).ok().as_deref() {
-                stale.push(rel.display().to_string());
-            }
+/// The files derived from all the programs: the realizations manifest and
+/// the README with its parity table.
+fn derived(programs: &[&Generated]) -> Result<Vec<(String, String)>, String> {
+    let readme = std::fs::read_to_string("README.md").map_err(|e| format!("README.md: {e}"))?;
+    Ok(vec![
+        (
+            manifest::PATH.to_string(),
+            workspace::pretty_canonical(&manifest::manifest(programs)?),
+        ),
+        (
+            "README.md".to_string(),
+            parity::splice(&readme, &parity::table(programs))?,
+        ),
+    ])
+}
+
+fn write_derived(repo: &Path, programs: &[&Generated]) -> Result<(), String> {
+    for (rel, text) in derived(programs)? {
+        let p = repo.join(&rel);
+        if let Some(d) = p.parent() {
+            std::fs::create_dir_all(d).map_err(|e| e.to_string())?;
         }
+        std::fs::write(&p, text).map_err(|e| format!("{}: {e}", p.display()))?;
     }
-    stale.sort();
-    stale
+    Ok(())
 }
 
 fn print_coverage(generated: &[Generated]) {
     for g in generated {
-        let steps: usize = g.coverage.ok.values().sum::<usize>()
-            + g.coverage
-                .refused
-                .values()
-                .flat_map(|m| m.values())
-                .sum::<usize>();
-        println!("{} ({} steps)", g.plan.crate_name, steps);
+        println!(
+            "{} ({}, {} steps)",
+            g.plan.crate_name, g.plan.net_id, g.steps
+        );
         for a in &g.plan.actions {
             let ok = g.coverage.ok.get(&a.id).copied().unwrap_or(0);
             let refused: Vec<String> = g
@@ -181,39 +235,41 @@ fn print_coverage(generated: &[Generated]) {
                 .get(&a.id)
                 .map(|m| m.iter().map(|(k, v)| format!("{k} x{v}")).collect())
                 .unwrap_or_default();
-            println!("  {:<24} ok x{ok:<3} refused: {}", a.id, refused.join(", "));
+            println!("  {:<28} ok x{ok:<3} refused: {}", a.id, refused.join(", "));
         }
-        for c in &g.coverage.constraints {
-            let verdict = match (&c.unchecked, c.broken_at.first()) {
+        for (id, (expr, checked, broken, why)) in &g.coverage.constraints {
+            let verdict = match (why, broken.first()) {
                 (Some(why), _) => format!("not checked ({why})"),
-                (None, None) => format!("holds in all {} states", c.checked),
+                (None, None) => format!("holds in all {checked} markings"),
                 (None, Some(first)) => format!(
-                    "BROKEN by the net in {} of {} states, first at step {first}",
-                    c.broken_at.len(),
-                    c.checked
+                    "BROKEN by the net in {} of {checked} markings, first at step {first}",
+                    broken.len()
                 ),
             };
-            println!("  constraint {:<14} {}: {verdict}", c.id, c.expr);
+            println!("  constraint {id:<14} {expr}: {verdict}");
         }
     }
 }
 
-fn print_conformance(a: &pflow_solana::conformance::Audit) {
+fn print_conformance(a: &conformance::Audit) {
     let run: usize = a.run.values().map(Vec::len).sum();
+    let ne: usize = a.not_encodable.values().map(Vec::len).sum();
     let skipped: usize = a.skipped.values().map(Vec::len).sum();
     println!(
-        "pflow-cel conformance vectors ({}): {run} run, {skipped} skipped",
-        pflow_solana::conformance::VECTORS_SOURCE
+        "conformance vectors ({}, {}): {run} run, {ne} not encodable as a call, {skipped} skipped",
+        conformance::suite(),
+        conformance::VECTORS_SOURCE
     );
     for (program, names) in &a.run {
-        println!("  {program:<24} runs {}", names.len());
+        let ne = a.not_encodable.get(program).map(Vec::len).unwrap_or(0);
+        println!("  {program:<32} runs {:<3} not encodable {ne}", names.len());
     }
     for ((category, reason), names) in &a.skipped {
         println!("  skipped x{} ({category}): {reason}", names.len());
     }
     if !a.disagreements.is_empty() {
         println!(
-            "  run, listed as disagreeing with pflow-cel: {}",
+            "  disagreeing with the vectors (listed): {}",
             a.disagreements.join(", ")
         );
     }

@@ -182,7 +182,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 [[package]]
 name = "pflow-core"
 version = "0.3.0"
-source = "git+https://github.com/pflow-xyz/pflow-rs?rev=10e3500138b686da9e473f2c22bbb066d5b60403#10e3500138b686da9e473f2c22bbb066d5b60403"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=80a055fdef308c4f6d0911fd26fabc888f2d02de#80a055fdef308c4f6d0911fd26fabc888f2d02de"
 dependencies = [
  "serde",
  "serde_json",
@@ -192,7 +192,7 @@ dependencies = [
 [[package]]
 name = "pflow-metamodel"
 version = "0.3.0"
-source = "git+https://github.com/pflow-xyz/pflow-rs?rev=10e3500138b686da9e473f2c22bbb066d5b60403#10e3500138b686da9e473f2c22bbb066d5b60403"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=80a055fdef308c4f6d0911fd26fabc888f2d02de#80a055fdef308c4f6d0911fd26fabc888f2d02de"
 dependencies = [
  "serde",
  "serde_json",
@@ -214,7 +214,7 @@ dependencies = [
 [[package]]
 name = "pflow-tokenmodel"
 version = "0.3.0"
-source = "git+https://github.com/pflow-xyz/pflow-rs?rev=10e3500138b686da9e473f2c22bbb066d5b60403#10e3500138b686da9e473f2c22bbb066d5b60403"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=80a055fdef308c4f6d0911fd26fabc888f2d02de#80a055fdef308c4f6d0911fd26fabc888f2d02de"
 dependencies = [
  "hex",
  "pflow-core",

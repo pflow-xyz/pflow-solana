@@ -1,0 +1,3309 @@
+{
+  "actions": {
+    "approve": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "spender",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "value",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "current",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "owner",
+            "address"
+          ],
+          [
+            "spender",
+            "address"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "Approval"
+      },
+      "fn": "approve",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "caller": true
+            },
+            {
+              "param": "spender"
+            }
+          ],
+          "state": "allowances"
+        }
+      ],
+      "views": []
+    },
+    "burn": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "value",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "Transfer"
+      },
+      "fn": "burn",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "caller": true
+            }
+          ],
+          "state": "balances"
+        }
+      ],
+      "views": []
+    },
+    "grantRole": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "role",
+          "ty": "bytes32"
+        },
+        {
+          "kind": "net",
+          "name": "account",
+          "ty": "address"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "role",
+            "bytes32"
+          ],
+          [
+            "account",
+            "address"
+          ],
+          [
+            "sender",
+            "address"
+          ]
+        ],
+        "name": "RoleGranted"
+      },
+      "fn": "grant_role",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "role"
+            },
+            {
+              "param": "account"
+            }
+          ],
+          "state": "roles"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
+            }
+          ],
+          "state": "roleAdmin"
+        },
+        {
+          "keys": [
+            {
+              "slot": 1
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "roles"
+        }
+      ],
+      "views": []
+    },
+    "mint": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "amount",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "Transfer"
+      },
+      "fn": "mint",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "lit": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "roles"
+        }
+      ],
+      "views": []
+    },
+    "renounceRole": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "role",
+          "ty": "bytes32"
+        },
+        {
+          "kind": "net",
+          "name": "callerConfirmation",
+          "ty": "address"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "role",
+            "bytes32"
+          ],
+          [
+            "account",
+            "address"
+          ],
+          [
+            "sender",
+            "address"
+          ]
+        ],
+        "name": "RoleRevoked"
+      },
+      "fn": "renounce_role",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "role"
+            },
+            {
+              "param": "callerConfirmation"
+            }
+          ],
+          "state": "roles"
+        }
+      ],
+      "views": []
+    },
+    "revokeRole": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "role",
+          "ty": "bytes32"
+        },
+        {
+          "kind": "net",
+          "name": "account",
+          "ty": "address"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "role",
+            "bytes32"
+          ],
+          [
+            "account",
+            "address"
+          ],
+          [
+            "sender",
+            "address"
+          ]
+        ],
+        "name": "RoleRevoked"
+      },
+      "fn": "revoke_role",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "role"
+            },
+            {
+              "param": "account"
+            }
+          ],
+          "state": "roles"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
+            }
+          ],
+          "state": "roleAdmin"
+        },
+        {
+          "keys": [
+            {
+              "slot": 1
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "roles"
+        }
+      ],
+      "views": []
+    },
+    "tokenBurn": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "account",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "id",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "value",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "operator",
+            "address"
+          ],
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "id",
+            "u64"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "TokenTransferSingle"
+      },
+      "fn": "token_burn",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "id"
+            },
+            {
+              "param": "account"
+            }
+          ],
+          "state": "tokenBalances"
+        },
+        {
+          "keys": [
+            {
+              "param": "id"
+            }
+          ],
+          "state": "tokenSupply"
+        },
+        {
+          "keys": [
+            {
+              "param": "account"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "tokenOperatorApprovals"
+        }
+      ],
+      "views": []
+    },
+    "tokenBurnBatch": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "account",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "ids",
+          "ty": "vec_u64"
+        },
+        {
+          "kind": "net",
+          "name": "values",
+          "ty": "vec_u64"
+        }
+      ],
+      "batch": [
+        {
+          "arrays": [
+            "ids",
+            "values"
+          ],
+          "keys": [
+            {
+              "elem": "ids"
+            },
+            {
+              "param": "account"
+            }
+          ],
+          "state": "tokenBalances"
+        },
+        {
+          "arrays": [
+            "ids",
+            "values"
+          ],
+          "keys": [
+            {
+              "elem": "ids"
+            }
+          ],
+          "state": "tokenSupply"
+        }
+      ],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "operator",
+            "address"
+          ],
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "ids",
+            "vec_u64"
+          ],
+          [
+            "values",
+            "vec_u64"
+          ]
+        ],
+        "name": "TokenTransferBatch"
+      },
+      "fn": "token_burn_batch",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "account"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "tokenOperatorApprovals"
+        }
+      ],
+      "views": []
+    },
+    "tokenMint": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "id",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "value",
+          "ty": "u64"
+        },
+        {
+          "kind": "data",
+          "name": "data",
+          "ty": "bytes"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "operator",
+            "address"
+          ],
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "id",
+            "u64"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "TokenTransferSingle"
+      },
+      "fn": "token_mint",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [
+        {
+          "binding": "receiverAccepted",
+          "eoa_accepts": true,
+          "method": "onERC1155Received",
+          "param": "to"
+        }
+      ],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "id"
+            },
+            {
+              "param": "to"
+            }
+          ],
+          "state": "tokenBalances"
+        },
+        {
+          "keys": [
+            {
+              "param": "id"
+            }
+          ],
+          "state": "tokenSupply"
+        },
+        {
+          "keys": [
+            {
+              "lit": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "roles"
+        }
+      ],
+      "views": []
+    },
+    "tokenMintBatch": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "ids",
+          "ty": "vec_u64"
+        },
+        {
+          "kind": "net",
+          "name": "values",
+          "ty": "vec_u64"
+        },
+        {
+          "kind": "data",
+          "name": "data",
+          "ty": "bytes"
+        }
+      ],
+      "batch": [
+        {
+          "arrays": [
+            "ids",
+            "values"
+          ],
+          "keys": [
+            {
+              "elem": "ids"
+            },
+            {
+              "param": "to"
+            }
+          ],
+          "state": "tokenBalances"
+        },
+        {
+          "arrays": [
+            "ids",
+            "values"
+          ],
+          "keys": [
+            {
+              "elem": "ids"
+            }
+          ],
+          "state": "tokenSupply"
+        }
+      ],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "operator",
+            "address"
+          ],
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "ids",
+            "vec_u64"
+          ],
+          [
+            "values",
+            "vec_u64"
+          ]
+        ],
+        "name": "TokenTransferBatch"
+      },
+      "fn": "token_mint_batch",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [
+        {
+          "binding": "receiverAccepted",
+          "eoa_accepts": true,
+          "method": "onERC1155BatchReceived",
+          "param": "to"
+        }
+      ],
+      "slots": [
+        {
+          "keys": [
+            {
+              "lit": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "roles"
+        }
+      ],
+      "views": []
+    },
+    "tokenSafeBatchTransferFrom": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "from",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "ids",
+          "ty": "vec_u64"
+        },
+        {
+          "kind": "net",
+          "name": "values",
+          "ty": "vec_u64"
+        },
+        {
+          "kind": "data",
+          "name": "data",
+          "ty": "bytes"
+        }
+      ],
+      "batch": [
+        {
+          "arrays": [
+            "ids",
+            "values"
+          ],
+          "keys": [
+            {
+              "elem": "ids"
+            },
+            {
+              "param": "from"
+            }
+          ],
+          "state": "tokenBalances"
+        },
+        {
+          "arrays": [
+            "ids",
+            "values"
+          ],
+          "keys": [
+            {
+              "elem": "ids"
+            },
+            {
+              "param": "to"
+            }
+          ],
+          "state": "tokenBalances"
+        }
+      ],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "operator",
+            "address"
+          ],
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "ids",
+            "vec_u64"
+          ],
+          [
+            "values",
+            "vec_u64"
+          ]
+        ],
+        "name": "TokenTransferBatch"
+      },
+      "fn": "token_safe_batch_transfer_from",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [
+        {
+          "binding": "receiverAccepted",
+          "eoa_accepts": true,
+          "method": "onERC1155BatchReceived",
+          "param": "to"
+        }
+      ],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "from"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "tokenOperatorApprovals"
+        }
+      ],
+      "views": []
+    },
+    "tokenSafeTransferFrom": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "from",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "id",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "value",
+          "ty": "u64"
+        },
+        {
+          "kind": "data",
+          "name": "data",
+          "ty": "bytes"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "operator",
+            "address"
+          ],
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "id",
+            "u64"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "TokenTransferSingle"
+      },
+      "fn": "token_safe_transfer_from",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [
+        {
+          "binding": "receiverAccepted",
+          "eoa_accepts": true,
+          "method": "onERC1155Received",
+          "param": "to"
+        }
+      ],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "id"
+            },
+            {
+              "param": "from"
+            }
+          ],
+          "state": "tokenBalances"
+        },
+        {
+          "keys": [
+            {
+              "param": "id"
+            },
+            {
+              "param": "to"
+            }
+          ],
+          "state": "tokenBalances"
+        },
+        {
+          "keys": [
+            {
+              "param": "from"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "tokenOperatorApprovals"
+        }
+      ],
+      "views": []
+    },
+    "tokenSetApprovalForAll": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "operator",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "approved",
+          "ty": "bool"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "account",
+            "address"
+          ],
+          [
+            "operator",
+            "address"
+          ],
+          [
+            "approved",
+            "bool"
+          ]
+        ],
+        "name": "TokenApprovalForAll"
+      },
+      "fn": "token_set_approval_for_all",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "caller": true
+            },
+            {
+              "param": "operator"
+            }
+          ],
+          "state": "tokenOperatorApprovals"
+        }
+      ],
+      "views": []
+    },
+    "transfer": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "value",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "Transfer"
+      },
+      "fn": "transfer",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "caller": true
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "balances"
+        }
+      ],
+      "views": []
+    },
+    "transferFrom": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "from",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "value",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "Transfer"
+      },
+      "fn": "transfer_from",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "from"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "allowances"
+        },
+        {
+          "keys": [
+            {
+              "param": "from"
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "balances"
+        }
+      ],
+      "views": []
+    },
+    "vaultApprove": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "spender",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "value",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "current",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "owner",
+            "address"
+          ],
+          [
+            "spender",
+            "address"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "VaultApproval"
+      },
+      "fn": "vault_approve",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "caller": true
+            },
+            {
+              "param": "spender"
+            }
+          ],
+          "state": "vaultAllowances"
+        }
+      ],
+      "views": []
+    },
+    "vaultDeposit": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "receiver",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "assets",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "shares",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "sender",
+            "address"
+          ],
+          [
+            "owner",
+            "address"
+          ],
+          [
+            "assets",
+            "u64"
+          ],
+          [
+            "shares",
+            "u64"
+          ]
+        ],
+        "name": "VaultDeposit"
+      },
+      "fn": "vault_deposit",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "caller": true
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "param": "receiver"
+            }
+          ],
+          "state": "vaultBalances"
+        }
+      ],
+      "views": []
+    },
+    "vaultHarvest": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "assets",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": null,
+      "fn": "vault_harvest",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "lit": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "roles"
+        }
+      ],
+      "views": []
+    },
+    "vaultMint": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "receiver",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "assets",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "shares",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "sender",
+            "address"
+          ],
+          [
+            "owner",
+            "address"
+          ],
+          [
+            "assets",
+            "u64"
+          ],
+          [
+            "shares",
+            "u64"
+          ]
+        ],
+        "name": "VaultDeposit"
+      },
+      "fn": "vault_mint",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "caller": true
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "param": "receiver"
+            }
+          ],
+          "state": "vaultBalances"
+        }
+      ],
+      "views": []
+    },
+    "vaultRedeem": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "shareOwner",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "receiver",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "assets",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "shares",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "allowanceSpent",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "sender",
+            "address"
+          ],
+          [
+            "receiver",
+            "address"
+          ],
+          [
+            "owner",
+            "address"
+          ],
+          [
+            "assets",
+            "u64"
+          ],
+          [
+            "shares",
+            "u64"
+          ]
+        ],
+        "name": "VaultWithdraw"
+      },
+      "fn": "vault_redeem",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "shareOwner"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "vaultAllowances"
+        },
+        {
+          "keys": [
+            {
+              "param": "shareOwner"
+            }
+          ],
+          "state": "vaultBalances"
+        },
+        {
+          "keys": [
+            {
+              "param": "receiver"
+            }
+          ],
+          "state": "balances"
+        }
+      ],
+      "views": [
+        {
+          "binding": "maxRedeem",
+          "source": "view"
+        }
+      ]
+    },
+    "vaultTransfer": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "value",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "VaultTransfer"
+      },
+      "fn": "vault_transfer",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "caller": true
+            }
+          ],
+          "state": "vaultBalances"
+        },
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "vaultBalances"
+        }
+      ],
+      "views": []
+    },
+    "vaultTransferFrom": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "from",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "value",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "VaultTransfer"
+      },
+      "fn": "vault_transfer_from",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "from"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "vaultAllowances"
+        },
+        {
+          "keys": [
+            {
+              "param": "from"
+            }
+          ],
+          "state": "vaultBalances"
+        },
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "vaultBalances"
+        }
+      ],
+      "views": []
+    },
+    "vaultWithdraw": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "shareOwner",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "receiver",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "assets",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "shares",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "allowanceSpent",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "sender",
+            "address"
+          ],
+          [
+            "receiver",
+            "address"
+          ],
+          [
+            "owner",
+            "address"
+          ],
+          [
+            "assets",
+            "u64"
+          ],
+          [
+            "shares",
+            "u64"
+          ]
+        ],
+        "name": "VaultWithdraw"
+      },
+      "fn": "vault_withdraw",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "shareOwner"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "vaultAllowances"
+        },
+        {
+          "keys": [
+            {
+              "param": "shareOwner"
+            }
+          ],
+          "state": "vaultBalances"
+        },
+        {
+          "keys": [
+            {
+              "param": "receiver"
+            }
+          ],
+          "state": "balances"
+        }
+      ],
+      "views": [
+        {
+          "binding": "maxWithdraw",
+          "source": "view"
+        }
+      ]
+    },
+    "vestApprove": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "tokenId",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "owner",
+            "address"
+          ],
+          [
+            "approved",
+            "address"
+          ],
+          [
+            "tokenId",
+            "u64"
+          ]
+        ],
+        "name": "VestApproval"
+      },
+      "fn": "vest_approve",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestTokenApprovals"
+        },
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestOwners"
+        },
+        {
+          "keys": [
+            {
+              "slot": 1
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "vestOperatorApprovals"
+        }
+      ],
+      "views": []
+    },
+    "vestBurn": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "from",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "tokenId",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "claimedAmount",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "tokenId",
+            "u64"
+          ]
+        ],
+        "name": "VestTransfer"
+      },
+      "fn": "vest_burn",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestOwners"
+        },
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestTokenApprovals"
+        },
+        {
+          "keys": [
+            {
+              "param": "from"
+            }
+          ],
+          "state": "vestBalances"
+        },
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestSchedules"
+        },
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestClaimed"
+        },
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestCreators"
+        }
+      ],
+      "views": []
+    },
+    "vestClaim": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "tokenId",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "claimAmount",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": true,
+      "event": {
+        "fields": [
+          [
+            "tokenId",
+            "u64"
+          ],
+          [
+            "recipient",
+            "address"
+          ],
+          [
+            "claimAmount",
+            "u64"
+          ]
+        ],
+        "name": "VestPayoutClaimed"
+      },
+      "fn": "vest_claim",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestClaimed"
+        },
+        {
+          "keys": [
+            {
+              "caller": true
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestSchedules"
+        },
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestOwners"
+        }
+      ],
+      "views": [
+        {
+          "binding": "vestedAmount",
+          "source": "view"
+        }
+      ]
+    },
+    "vestCreate": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "beneficiary",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "tokenId",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "schedule",
+          "ty": "struct:VestingSchedule"
+        },
+        {
+          "kind": "net",
+          "name": "total",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "tokenId",
+            "u64"
+          ]
+        ],
+        "name": "VestTransfer"
+      },
+      "fn": "vest_create",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "caller": true
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestSchedules"
+        },
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestOwners"
+        },
+        {
+          "keys": [
+            {
+              "param": "beneficiary"
+            }
+          ],
+          "state": "vestBalances"
+        },
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestCreators"
+        }
+      ],
+      "views": []
+    },
+    "vestRevoke": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "tokenId",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "revoked",
+          "ty": "struct:VestingSchedule"
+        },
+        {
+          "kind": "net",
+          "name": "unvestedAmount",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": true,
+      "event": null,
+      "fn": "vest_revoke",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestSchedules"
+        },
+        {
+          "keys": [
+            {
+              "caller": true
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestCreators"
+        },
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestClaimed"
+        }
+      ],
+      "views": [
+        {
+          "binding": "now",
+          "source": "clock"
+        },
+        {
+          "binding": "vestedAmount",
+          "source": "view"
+        }
+      ]
+    },
+    "vestSafeTransferFrom": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "from",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "tokenId",
+          "ty": "u64"
+        },
+        {
+          "kind": "data",
+          "name": "data",
+          "ty": "bytes"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "tokenId",
+            "u64"
+          ]
+        ],
+        "name": "VestTransfer"
+      },
+      "fn": "vest_safe_transfer_from",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [
+        {
+          "binding": "receiverAccepted",
+          "eoa_accepts": true,
+          "method": "onERC721Received",
+          "param": "to"
+        }
+      ],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestOwners"
+        },
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestTokenApprovals"
+        },
+        {
+          "keys": [
+            {
+              "param": "from"
+            }
+          ],
+          "state": "vestBalances"
+        },
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "vestBalances"
+        },
+        {
+          "keys": [
+            {
+              "slot": 0
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "vestOperatorApprovals"
+        }
+      ],
+      "views": []
+    },
+    "vestSetApprovalForAll": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "operator",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "approved",
+          "ty": "bool"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "owner",
+            "address"
+          ],
+          [
+            "operator",
+            "address"
+          ],
+          [
+            "approved",
+            "bool"
+          ]
+        ],
+        "name": "VestApprovalForAll"
+      },
+      "fn": "vest_set_approval_for_all",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "caller": true
+            },
+            {
+              "param": "operator"
+            }
+          ],
+          "state": "vestOperatorApprovals"
+        }
+      ],
+      "views": []
+    },
+    "vestTransferFrom": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "from",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "tokenId",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "tokenId",
+            "u64"
+          ]
+        ],
+        "name": "VestTransfer"
+      },
+      "fn": "vest_transfer_from",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestOwners"
+        },
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "vestTokenApprovals"
+        },
+        {
+          "keys": [
+            {
+              "param": "from"
+            }
+          ],
+          "state": "vestBalances"
+        },
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "vestBalances"
+        },
+        {
+          "keys": [
+            {
+              "slot": 0
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "vestOperatorApprovals"
+        }
+      ],
+      "views": []
+    }
+  },
+  "errors": [
+    {
+      "code": 6000,
+      "kind": "not_enabled",
+      "name": "NotEnabled"
+    },
+    {
+      "code": 6001,
+      "kind": "capacity_exceeded",
+      "name": "CapacityExceeded"
+    },
+    {
+      "code": 6002,
+      "kind": "underflow",
+      "name": "Underflow"
+    },
+    {
+      "code": 6003,
+      "kind": "overflow",
+      "name": "Overflow"
+    },
+    {
+      "code": 6004,
+      "kind": "wrong_account",
+      "name": "WrongAccount"
+    },
+    {
+      "code": 6005,
+      "kind": "malformed_bindings",
+      "name": "MalformedBindings"
+    },
+    {
+      "code": 6006,
+      "kind": "guard_error",
+      "name": "GuardError"
+    },
+    {
+      "code": 6007,
+      "kind": "malformed_bindings",
+      "name": "StringTooLong"
+    },
+    {
+      "code": 6008,
+      "kind": "unauthorized",
+      "name": "AccessControlUnauthorizedAccount"
+    },
+    {
+      "code": 6009,
+      "kind": "guard_false",
+      "name": "AccessControlBadConfirmation"
+    },
+    {
+      "code": 6010,
+      "kind": "guard_false",
+      "name": "ERC20InsufficientBalance"
+    },
+    {
+      "code": 6011,
+      "kind": "guard_false",
+      "name": "ERC20InvalidReceiver"
+    },
+    {
+      "code": 6012,
+      "kind": "declared",
+      "name": "ERC20InvalidSender"
+    },
+    {
+      "code": 6013,
+      "kind": "guard_false",
+      "name": "ERC20InvalidSpender"
+    },
+    {
+      "code": 6014,
+      "kind": "guard_false",
+      "name": "ERC20InvalidApprover"
+    },
+    {
+      "code": 6015,
+      "kind": "guard_false",
+      "name": "ERC20InsufficientAllowance"
+    },
+    {
+      "code": 6016,
+      "kind": "guard_false",
+      "name": "ERC1155InsufficientBalance"
+    },
+    {
+      "code": 6017,
+      "kind": "guard_false",
+      "name": "ERC1155InvalidSender"
+    },
+    {
+      "code": 6018,
+      "kind": "guard_false",
+      "name": "ERC1155InvalidReceiver"
+    },
+    {
+      "code": 6019,
+      "kind": "guard_false",
+      "name": "ERC1155MissingApprovalForAll"
+    },
+    {
+      "code": 6020,
+      "kind": "guard_false",
+      "name": "ERC1155InvalidOperator"
+    },
+    {
+      "code": 6021,
+      "kind": "guard_false",
+      "name": "ERC1155InvalidArrayLength"
+    },
+    {
+      "code": 6022,
+      "kind": "guard_false",
+      "name": "ERC4626ExceededMaxWithdraw"
+    },
+    {
+      "code": 6023,
+      "kind": "guard_false",
+      "name": "ERC4626ExceededMaxRedeem"
+    },
+    {
+      "code": 6024,
+      "kind": "declared",
+      "name": "ERC721InvalidOwner"
+    },
+    {
+      "code": 6025,
+      "kind": "guard_false",
+      "name": "ERC721NonexistentToken"
+    },
+    {
+      "code": 6026,
+      "kind": "guard_false",
+      "name": "ERC721IncorrectOwner"
+    },
+    {
+      "code": 6027,
+      "kind": "declared",
+      "name": "ERC721InvalidSender"
+    },
+    {
+      "code": 6028,
+      "kind": "guard_false",
+      "name": "ERC721InvalidReceiver"
+    },
+    {
+      "code": 6029,
+      "kind": "guard_false",
+      "name": "ERC721InsufficientApproval"
+    },
+    {
+      "code": 6030,
+      "kind": "guard_false",
+      "name": "ERC721InvalidApprover"
+    },
+    {
+      "code": 6031,
+      "kind": "guard_false",
+      "name": "ERC721InvalidOperator"
+    },
+    {
+      "code": 6032,
+      "kind": "guard_false",
+      "name": "GrantRoleGuard1"
+    },
+    {
+      "code": 6033,
+      "kind": "guard_false",
+      "name": "RevokeRoleGuard1"
+    },
+    {
+      "code": 6034,
+      "kind": "guard_false",
+      "name": "RenounceRoleGuard2"
+    },
+    {
+      "code": 6035,
+      "kind": "guard_false",
+      "name": "ApproveGuard2"
+    },
+    {
+      "code": 6036,
+      "kind": "guard_false",
+      "name": "VaultApproveGuard2"
+    },
+    {
+      "code": 6037,
+      "kind": "guard_false",
+      "name": "VaultDepositGuard2"
+    },
+    {
+      "code": 6038,
+      "kind": "guard_false",
+      "name": "VaultMintGuard2"
+    },
+    {
+      "code": 6039,
+      "kind": "guard_false",
+      "name": "VaultWithdrawGuard2"
+    },
+    {
+      "code": 6040,
+      "kind": "guard_false",
+      "name": "VaultWithdrawGuard4"
+    },
+    {
+      "code": 6041,
+      "kind": "guard_false",
+      "name": "VaultRedeemGuard2"
+    },
+    {
+      "code": 6042,
+      "kind": "guard_false",
+      "name": "VaultRedeemGuard4"
+    },
+    {
+      "code": 6043,
+      "kind": "guard_false",
+      "name": "VestCreateGuard1"
+    },
+    {
+      "code": 6044,
+      "kind": "guard_false",
+      "name": "VestCreateGuard2"
+    },
+    {
+      "code": 6045,
+      "kind": "guard_false",
+      "name": "VestCreateGuard3"
+    },
+    {
+      "code": 6046,
+      "kind": "guard_false",
+      "name": "VestCreateGuard4"
+    },
+    {
+      "code": 6047,
+      "kind": "guard_false",
+      "name": "VestCreateGuard5"
+    },
+    {
+      "code": 6048,
+      "kind": "guard_false",
+      "name": "VestCreateGuard6"
+    },
+    {
+      "code": 6049,
+      "kind": "guard_false",
+      "name": "VestClaimGuard1"
+    },
+    {
+      "code": 6050,
+      "kind": "guard_false",
+      "name": "VestClaimGuard2"
+    },
+    {
+      "code": 6051,
+      "kind": "guard_false",
+      "name": "VestClaimGuard3"
+    },
+    {
+      "code": 6052,
+      "kind": "guard_false",
+      "name": "VestClaimGuard4"
+    },
+    {
+      "code": 6053,
+      "kind": "guard_false",
+      "name": "VestRevokeGuard1"
+    },
+    {
+      "code": 6054,
+      "kind": "guard_false",
+      "name": "VestRevokeGuard2"
+    },
+    {
+      "code": 6055,
+      "kind": "guard_false",
+      "name": "VestRevokeGuard3"
+    },
+    {
+      "code": 6056,
+      "kind": "guard_false",
+      "name": "VestRevokeGuard4"
+    },
+    {
+      "code": 6057,
+      "kind": "guard_false",
+      "name": "VestRevokeGuard5"
+    },
+    {
+      "code": 6058,
+      "kind": "guard_false",
+      "name": "VestRevokeGuard6"
+    },
+    {
+      "code": 6059,
+      "kind": "guard_false",
+      "name": "VestRevokeGuard7"
+    },
+    {
+      "code": 6060,
+      "kind": "guard_false",
+      "name": "VestRevokeGuard8"
+    },
+    {
+      "code": 6061,
+      "kind": "guard_false",
+      "name": "VestRevokeGuard9"
+    },
+    {
+      "code": 6062,
+      "kind": "guard_false",
+      "name": "VestRevokeGuard10"
+    },
+    {
+      "code": 6063,
+      "kind": "guard_false",
+      "name": "VestRevokeGuard11"
+    },
+    {
+      "code": 6064,
+      "kind": "guard_false",
+      "name": "VestRevokeGuard12"
+    },
+    {
+      "code": 6065,
+      "kind": "guard_false",
+      "name": "VestBurnGuard1"
+    },
+    {
+      "code": 6066,
+      "kind": "guard_false",
+      "name": "VestBurnGuard2"
+    },
+    {
+      "code": 6067,
+      "kind": "guard_false",
+      "name": "VestBurnGuard3"
+    },
+    {
+      "code": 6068,
+      "kind": "guard_false",
+      "name": "VestBurnGuard4"
+    },
+    {
+      "code": 6069,
+      "kind": "guard_false",
+      "name": "VestBurnGuard5"
+    }
+  ],
+  "events": [
+    {
+      "fields": [
+        [
+          "role",
+          "bytes32"
+        ],
+        [
+          "account",
+          "address"
+        ],
+        [
+          "sender",
+          "address"
+        ]
+      ],
+      "name": "RoleGranted"
+    },
+    {
+      "fields": [
+        [
+          "role",
+          "bytes32"
+        ],
+        [
+          "account",
+          "address"
+        ],
+        [
+          "sender",
+          "address"
+        ]
+      ],
+      "name": "RoleRevoked"
+    },
+    {
+      "fields": [
+        [
+          "role",
+          "bytes32"
+        ],
+        [
+          "previousAdminRole",
+          "bytes32"
+        ],
+        [
+          "newAdminRole",
+          "bytes32"
+        ]
+      ],
+      "name": "RoleAdminChanged"
+    },
+    {
+      "fields": [
+        [
+          "from",
+          "address"
+        ],
+        [
+          "to",
+          "address"
+        ],
+        [
+          "value",
+          "u64"
+        ]
+      ],
+      "name": "Transfer"
+    },
+    {
+      "fields": [
+        [
+          "owner",
+          "address"
+        ],
+        [
+          "spender",
+          "address"
+        ],
+        [
+          "value",
+          "u64"
+        ]
+      ],
+      "name": "Approval"
+    },
+    {
+      "fields": [
+        [
+          "operator",
+          "address"
+        ],
+        [
+          "from",
+          "address"
+        ],
+        [
+          "to",
+          "address"
+        ],
+        [
+          "id",
+          "u64"
+        ],
+        [
+          "value",
+          "u64"
+        ]
+      ],
+      "name": "TokenTransferSingle"
+    },
+    {
+      "fields": [
+        [
+          "operator",
+          "address"
+        ],
+        [
+          "from",
+          "address"
+        ],
+        [
+          "to",
+          "address"
+        ],
+        [
+          "ids",
+          "vec_u64"
+        ],
+        [
+          "values",
+          "vec_u64"
+        ]
+      ],
+      "name": "TokenTransferBatch"
+    },
+    {
+      "fields": [
+        [
+          "account",
+          "address"
+        ],
+        [
+          "operator",
+          "address"
+        ],
+        [
+          "approved",
+          "bool"
+        ]
+      ],
+      "name": "TokenApprovalForAll"
+    },
+    {
+      "fields": [
+        [
+          "from",
+          "address"
+        ],
+        [
+          "to",
+          "address"
+        ],
+        [
+          "value",
+          "u64"
+        ]
+      ],
+      "name": "VaultTransfer"
+    },
+    {
+      "fields": [
+        [
+          "owner",
+          "address"
+        ],
+        [
+          "spender",
+          "address"
+        ],
+        [
+          "value",
+          "u64"
+        ]
+      ],
+      "name": "VaultApproval"
+    },
+    {
+      "fields": [
+        [
+          "sender",
+          "address"
+        ],
+        [
+          "owner",
+          "address"
+        ],
+        [
+          "assets",
+          "u64"
+        ],
+        [
+          "shares",
+          "u64"
+        ]
+      ],
+      "name": "VaultDeposit"
+    },
+    {
+      "fields": [
+        [
+          "sender",
+          "address"
+        ],
+        [
+          "receiver",
+          "address"
+        ],
+        [
+          "owner",
+          "address"
+        ],
+        [
+          "assets",
+          "u64"
+        ],
+        [
+          "shares",
+          "u64"
+        ]
+      ],
+      "name": "VaultWithdraw"
+    },
+    {
+      "fields": [
+        [
+          "from",
+          "address"
+        ],
+        [
+          "to",
+          "address"
+        ],
+        [
+          "tokenId",
+          "u64"
+        ]
+      ],
+      "name": "VestTransfer"
+    },
+    {
+      "fields": [
+        [
+          "owner",
+          "address"
+        ],
+        [
+          "approved",
+          "address"
+        ],
+        [
+          "tokenId",
+          "u64"
+        ]
+      ],
+      "name": "VestApproval"
+    },
+    {
+      "fields": [
+        [
+          "owner",
+          "address"
+        ],
+        [
+          "operator",
+          "address"
+        ],
+        [
+          "approved",
+          "bool"
+        ]
+      ],
+      "name": "VestApprovalForAll"
+    },
+    {
+      "fields": [
+        [
+          "tokenId",
+          "u64"
+        ],
+        [
+          "recipient",
+          "address"
+        ],
+        [
+          "claimAmount",
+          "u64"
+        ]
+      ],
+      "name": "VestPayoutClaimed"
+    }
+  ],
+  "genesis": [
+    {
+      "name": "defaultAdmin",
+      "ty": "address"
+    },
+    {
+      "name": "minter",
+      "ty": "address"
+    },
+    {
+      "name": "name",
+      "ty": "string"
+    },
+    {
+      "name": "symbol",
+      "ty": "string"
+    },
+    {
+      "name": "decimals",
+      "ty": "u64"
+    }
+  ],
+  "genesis_args": {
+    "decimals": 18,
+    "defaultAdmin": "0x00000000000000000000000000000000000000a1",
+    "minter": "0x00000000000000000000000000000000000000a2",
+    "name": "Pflow Token",
+    "symbol": "PFLOW"
+  },
+  "init_entries": [
+    {
+      "keys": [
+        {
+          "lit": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "genesis": "defaultAdmin"
+        }
+      ],
+      "state": "roles"
+    },
+    {
+      "keys": [
+        {
+          "lit": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+        },
+        {
+          "genesis": "minter"
+        }
+      ],
+      "state": "roles"
+    }
+  ],
+  "interfaces": true,
+  "metadata": [
+    [
+      "name",
+      "string"
+    ],
+    [
+      "symbol",
+      "string"
+    ],
+    [
+      "decimals",
+      "u64"
+    ]
+  ],
+  "name": "pflow_combined",
+  "net": "pflow/Combined",
+  "permit_domain": {
+    "genesis": "name"
+  },
+  "program": "pflow_combined",
+  "program_id": "GYS8w8Ks7QK7HpuoD1gsPrdvjsuZhzJ3UMpJ1QKE7qW9",
+  "states": [
+    {
+      "entry": "RolesEntry",
+      "id": "roles",
+      "keys": [
+        "bytes32",
+        "address"
+      ],
+      "kind": "map",
+      "ty": "bool"
+    },
+    {
+      "entry": "RoleAdminEntry",
+      "id": "roleAdmin",
+      "keys": [
+        "bytes32"
+      ],
+      "kind": "map",
+      "ty": "bytes32"
+    },
+    {
+      "id": "totalSupply",
+      "kind": "scalar",
+      "ty": "u64"
+    },
+    {
+      "entry": "BalancesEntry",
+      "id": "balances",
+      "keys": [
+        "address"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    },
+    {
+      "entry": "AllowancesEntry",
+      "id": "allowances",
+      "keys": [
+        "address",
+        "address"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    },
+    {
+      "entry": "TokenBalancesEntry",
+      "id": "tokenBalances",
+      "keys": [
+        "u64",
+        "address"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    },
+    {
+      "entry": "TokenOperatorApprovalsEntry",
+      "id": "tokenOperatorApprovals",
+      "keys": [
+        "address",
+        "address"
+      ],
+      "kind": "map",
+      "ty": "bool"
+    },
+    {
+      "entry": "TokenSupplyEntry",
+      "id": "tokenSupply",
+      "keys": [
+        "u64"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    },
+    {
+      "id": "vaultTotalSupply",
+      "kind": "scalar",
+      "ty": "u64"
+    },
+    {
+      "entry": "VaultBalancesEntry",
+      "id": "vaultBalances",
+      "keys": [
+        "address"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    },
+    {
+      "entry": "VaultAllowancesEntry",
+      "id": "vaultAllowances",
+      "keys": [
+        "address",
+        "address"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    },
+    {
+      "id": "vaultTotalAssets",
+      "kind": "scalar",
+      "ty": "u64"
+    },
+    {
+      "entry": "VestOwnersEntry",
+      "id": "vestOwners",
+      "keys": [
+        "u64"
+      ],
+      "kind": "map",
+      "ty": "address"
+    },
+    {
+      "entry": "VestBalancesEntry",
+      "id": "vestBalances",
+      "keys": [
+        "address"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    },
+    {
+      "entry": "VestTokenApprovalsEntry",
+      "id": "vestTokenApprovals",
+      "keys": [
+        "u64"
+      ],
+      "kind": "map",
+      "ty": "address"
+    },
+    {
+      "entry": "VestOperatorApprovalsEntry",
+      "id": "vestOperatorApprovals",
+      "keys": [
+        "address",
+        "address"
+      ],
+      "kind": "map",
+      "ty": "bool"
+    },
+    {
+      "entry": "VestSchedulesEntry",
+      "id": "vestSchedules",
+      "keys": [
+        "u64"
+      ],
+      "kind": "map",
+      "ty": "struct:VestingSchedule"
+    },
+    {
+      "entry": "VestClaimedEntry",
+      "id": "vestClaimed",
+      "keys": [
+        "u64"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    },
+    {
+      "entry": "VestCreatorsEntry",
+      "id": "vestCreators",
+      "keys": [
+        "u64"
+      ],
+      "kind": "map",
+      "ty": "address"
+    },
+    {
+      "id": "vestTotalLocked",
+      "kind": "scalar",
+      "ty": "u64"
+    },
+    {
+      "id": "vestNextTokenId",
+      "kind": "scalar",
+      "ty": "u64"
+    }
+  ],
+  "structs": {
+    "VestingSchedule": [
+      [
+        "total",
+        "u64"
+      ],
+      [
+        "start",
+        "u64"
+      ],
+      [
+        "end",
+        "u64"
+      ],
+      [
+        "revocable",
+        "bool"
+      ],
+      [
+        "revokedAt",
+        "u64"
+      ]
+    ]
+  },
+  "views": [
+    {
+      "args": [],
+      "fn": "name",
+      "metadata": true,
+      "name": "name",
+      "returns": "string",
+      "slots": []
+    },
+    {
+      "args": [],
+      "fn": "symbol",
+      "metadata": true,
+      "name": "symbol",
+      "returns": "string",
+      "slots": []
+    },
+    {
+      "args": [],
+      "fn": "decimals",
+      "metadata": true,
+      "name": "decimals",
+      "returns": "u8",
+      "slots": []
+    }
+  ]
+}

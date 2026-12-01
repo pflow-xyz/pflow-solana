@@ -1,0 +1,532 @@
+{
+  "actions": {
+    "approve": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "tokenId",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "tokenId",
+            "u64"
+          ]
+        ],
+        "name": "ApproveEvent"
+      },
+      "fn": "approve",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "approved"
+        },
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "owners"
+        },
+        {
+          "keys": [
+            {
+              "slot": 1
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "operators"
+        }
+      ],
+      "views": []
+    },
+    "burn": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "from",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "tokenId",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "amount",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ],
+          [
+            "from",
+            "address"
+          ],
+          [
+            "tokenId",
+            "u64"
+          ],
+          [
+            "amount",
+            "u64"
+          ]
+        ],
+        "name": "BurnEvent"
+      },
+      "fn": "burn",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "owners"
+        },
+        {
+          "keys": [
+            {
+              "param": "from"
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "approved"
+        },
+        {
+          "keys": [
+            {
+              "slot": 0
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "operators"
+        }
+      ],
+      "views": []
+    },
+    "mint": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "tokenId",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "amount",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "tokenId",
+            "u64"
+          ],
+          [
+            "amount",
+            "u64"
+          ]
+        ],
+        "name": "MintEvent"
+      },
+      "fn": "mint",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "owners"
+        },
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "balances"
+        }
+      ],
+      "views": []
+    },
+    "setApprovalForAll": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "owner",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "operator",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "isApproved",
+          "ty": "bool"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ],
+          [
+            "owner",
+            "address"
+          ],
+          [
+            "operator",
+            "address"
+          ],
+          [
+            "isApproved",
+            "bool"
+          ]
+        ],
+        "name": "SetApprovalForAllEvent"
+      },
+      "fn": "set_approval_for_all",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "owner"
+            },
+            {
+              "param": "operator"
+            }
+          ],
+          "state": "operators"
+        }
+      ],
+      "views": []
+    },
+    "transferFrom": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "from",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "tokenId",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "amount",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ],
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "tokenId",
+            "u64"
+          ],
+          [
+            "amount",
+            "u64"
+          ]
+        ],
+        "name": "TransferFromEvent"
+      },
+      "fn": "transfer_from",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "owners"
+        },
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "approved"
+        },
+        {
+          "keys": [
+            {
+              "param": "from"
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "param": "from"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "operators"
+        }
+      ],
+      "views": []
+    }
+  },
+  "errors": [
+    {
+      "code": 6000,
+      "kind": "not_enabled",
+      "name": "NotEnabled"
+    },
+    {
+      "code": 6001,
+      "kind": "capacity_exceeded",
+      "name": "CapacityExceeded"
+    },
+    {
+      "code": 6002,
+      "kind": "underflow",
+      "name": "Underflow"
+    },
+    {
+      "code": 6003,
+      "kind": "overflow",
+      "name": "Overflow"
+    },
+    {
+      "code": 6004,
+      "kind": "wrong_account",
+      "name": "WrongAccount"
+    },
+    {
+      "code": 6005,
+      "kind": "malformed_bindings",
+      "name": "MalformedBindings"
+    },
+    {
+      "code": 6006,
+      "kind": "guard_error",
+      "name": "GuardError"
+    },
+    {
+      "code": 6007,
+      "kind": "malformed_bindings",
+      "name": "StringTooLong"
+    },
+    {
+      "code": 6008,
+      "kind": "guard_false",
+      "name": "TransferFromGuard1"
+    },
+    {
+      "code": 6009,
+      "kind": "guard_false",
+      "name": "TransferFromGuard2"
+    },
+    {
+      "code": 6010,
+      "kind": "guard_false",
+      "name": "ApproveGuard1"
+    },
+    {
+      "code": 6011,
+      "kind": "guard_false",
+      "name": "MintGuard1"
+    },
+    {
+      "code": 6012,
+      "kind": "guard_false",
+      "name": "BurnGuard1"
+    }
+  ],
+  "events": [],
+  "genesis": [],
+  "genesis_args": {},
+  "init_entries": [],
+  "interfaces": false,
+  "metadata": [],
+  "name": "erc721",
+  "net": "erc721",
+  "permit_domain": {
+    "lit": "erc721"
+  },
+  "program": "erc721",
+  "program_id": "EfogU5CEFatPc4bheDEuhTB7o3hyZ8SPPjLZi97R5BGH",
+  "states": [
+    {
+      "entry": "OwnersEntry",
+      "id": "owners",
+      "keys": [
+        "u64"
+      ],
+      "kind": "map",
+      "ty": "address"
+    },
+    {
+      "entry": "ApprovedEntry",
+      "id": "approved",
+      "keys": [
+        "u64"
+      ],
+      "kind": "map",
+      "ty": "address"
+    },
+    {
+      "entry": "OperatorsEntry",
+      "id": "operators",
+      "keys": [
+        "address",
+        "address"
+      ],
+      "kind": "map",
+      "ty": "bool"
+    },
+    {
+      "entry": "BalancesEntry",
+      "id": "balances",
+      "keys": [
+        "address"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    }
+  ],
+  "structs": {},
+  "views": []
+}

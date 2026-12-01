@@ -2,7 +2,12 @@
 //! `cargo run --example try_all_erc`
 fn main() {
     for (origin, name, schema) in pflow_tokenmodel::erc::all() {
-        match pflow_solana::generate(&schema) {
+        let source = pflow_solana::examples::Source {
+            net_id: format!("{origin}/{name}"),
+            schema,
+            element_refs: Default::default(),
+        };
+        match pflow_solana::generate(&source) {
             Ok(g) => {
                 let ok: usize = g.coverage.ok.values().sum();
                 println!(

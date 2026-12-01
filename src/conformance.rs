@@ -2,48 +2,52 @@
 //!
 //! pflow-rs's `crates/pflow-cel/testdata/conformance.json` is a list of
 //! proposed firings: a net, an input marking, a transition, its bindings,
-//! the output marking the proposal claims, and pflow-cel's verdict. A
-//! firing is valid iff the input enables the transition, the guard holds,
-//! and the output is exactly the input plus the transition's effect.
+//! the output marking the proposal claims, and the verdict. The file is
+//! vendored in `testdata/` and pinned by sha256 ([`VECTORS_SHA256`]).
 //!
-//! The file is vendored in `testdata/` and pinned by sha256
-//! ([`VECTORS_SHA256`]): every function here refuses a file that drifted.
-//! A generated program is held to the vectors of the net it was generated
-//! from (matched by content, names aside). The verdict is the program's
-//! own: its LiteSVM test ([`crate::testgen`]) writes `marking_in` into the
-//! program's accounts, calls the instruction with the bindings and calls the
-//! firing valid iff the program accepts it and its accounts then equal
-//! `marking_out`. That verdict has to match pflow-cel's.
+//! Each vector whose net a program was generated from becomes a *case* in
+//! that program's `pflow/conformance.json`:
 //!
-//! This module only translates a vector into the program's terms (addresses
-//! to test keys, nested maps to entry keys) and says when it cannot: a
-//! negative or fractional amount, a missing argument or a malformed marking
-//! has no encoding as a call to a typed instruction, so the program never
-//! sees it, and the vector is a call that cannot be made.
+//! - its bindings, *realized* the way the chain sees them
+//!   ([`crate::trace::realize`]): a view the program computes from its own
+//!   accounts, a signature the test can make, a receiver the test can
+//!   deploy. A vector whose proposed value differs records it under
+//!   `recomputed`;
+//! - the program's *predicted* outcome: `pflow_tokenmodel::firing` over
+//!   the realized call, down to the error variant (the first false clause);
+//! - whether that prediction agrees with the vector's verdict.
 //!
-//! Vectors the backend cannot run, because their net is refused or the
-//! program disagrees with pflow-cel, are listed with a reason in
-//! `testdata/conformance-skips.json`. [`audit`] checks that every vector is
-//! either run by a program or listed, and that each listed net is still
-//! refused; the program's test checks each listed disagreement still
-//! disagrees.
+//! The LiteSVM test writes `marking_in` into the program's accounts, makes
+//! the call and requires the program's outcome to be exactly the prediction
+//! (the error, or acceptance and the predicted accounts). So every case
+//! that agrees is a vector the program passes, and every case that does
+//! not is a disagreement, listed with its reason in
+//! `testdata/conformance-skips.json` and reported, never papered over.
+//!
+//! A vector that cannot be made as a call to a typed instruction (an
+//! unknown transition, a malformed marking, a negative amount, a missing
+//! or unknown argument, a declared binding the program computes itself
+//! left out, a caller that is the zero address and so cannot sign) is
+//! never sent: it is `not_a_contract_call`, as pflow-solidity reports it,
+//! neither an agreement nor a disagreement.
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use pflow_tokenmodel::firing::{self, Bindings, Marking, Native};
 use pflow_tokenmodel::Schema;
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 
-use crate::examples;
-use crate::plan::{ActionPlan, Plan};
-use crate::types::{StateTy, Ty};
+use crate::plan::{ErrorKind, ParamKind, Plan};
+use crate::trace::{self, ZERO};
+use crate::types::{parse_bytes32, StateTy, Ty};
 
 /// The vectors, as committed in pflow-rs at the rev `Cargo.toml` pins.
 pub const VECTORS: &str = include_str!("../testdata/conformance.json");
 
 /// sha256 of [`VECTORS`]. A change to the file fails generation, `check`
 /// and the tests until the new vectors are reviewed and this is updated.
-pub const VECTORS_SHA256: &str = "408e941244762de2ce0604c8715655a5c0c04621f7b5e9a4013eab7e15ef07c6";
+pub const VECTORS_SHA256: &str = "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418";
 
 /// Where the vectors come from, for messages.
 pub const VECTORS_SOURCE: &str = "pflow-rs crates/pflow-cel/testdata/conformance.json";
@@ -51,11 +55,8 @@ pub const VECTORS_SOURCE: &str = "pflow-rs crates/pflow-cel/testdata/conformance
 /// The committed skip list.
 pub const SKIPS: &str = include_str!("../testdata/conformance-skips.json");
 
-/// pflow-cel's zero address; it becomes `Pubkey::default()`.
-pub const ZERO_ADDRESS: &str = "0x0000000000000000000000000000000000000000";
-
-/// The key that signs a vector with no `caller` binding.
-pub const SIGNER: &str = "signer";
+/// The caller of a vector that binds none.
+pub const DEFAULT_CALLER: &str = "0x000000000000000000000000000000000000c0de";
 
 pub fn sha256_hex(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
@@ -76,15 +77,22 @@ pub fn vectors() -> Result<Value, String> {
     serde_json::from_str(VECTORS).map_err(|e| format!("testdata/conformance.json: {e}"))
 }
 
-/// Why a vector is not held to the program it would run on.
+/// The suite, as a realization manifest names it.
+pub fn suite() -> String {
+    let v = vectors().ok();
+    let version = v.as_ref().and_then(|v| v["version"].as_u64()).unwrap_or(1);
+    format!("pflow-cel/conformance.json@{version}")
+}
+
+/// Why a vector is not held to a program.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Category {
     /// The generator refuses the net (a type or state with no Solana mapping).
     NetRefused,
     /// The generator refuses the net because of a guard it cannot translate.
     GuardUntranslatable,
-    /// The program runs the vector and reaches a different verdict from
-    /// pflow-cel. A finding, kept visible until one side changes.
+    /// The program runs the vector and reaches a different verdict. A
+    /// finding, kept visible until one side changes.
     Disagreement,
 }
 
@@ -156,13 +164,22 @@ pub fn skips() -> Result<Vec<Skip>, String> {
     Ok(out)
 }
 
-/// A net's schema as the vectors carry it.
+/// A net's schema as the vectors carry it, with the net's capacities (a
+/// version-1 suite gives them beside the schema) on its places.
 pub fn net_schema(vectors: &Value, net: &str) -> Result<Schema, String> {
-    let s = vectors["nets"]
+    let n = vectors["nets"]
         .get(net)
-        .and_then(|n| n.get("schema"))
         .ok_or_else(|| format!("the vectors have no net {net}"))?;
-    serde_json::from_value(s.clone()).map_err(|e| format!("net {net}: {e}"))
+    let mut s: Schema =
+        serde_json::from_value(n["schema"].clone()).map_err(|e| format!("net {net}: {e}"))?;
+    if let Some(cap) = n.get("capacity").and_then(Value::as_object) {
+        for st in &mut s.states {
+            if let Some(c) = cap.get(&st.id).and_then(Value::as_i64) {
+                st.capacity = c;
+            }
+        }
+    }
+    Ok(s)
 }
 
 /// Whether two schemas are the same net, names aside.
@@ -174,368 +191,474 @@ pub fn same_net(a: &Schema, b: &Schema) -> bool {
     a == b
 }
 
-/// The vectors' nets that are this schema.
-pub fn nets_of(vectors: &Value, schema: &Schema) -> Vec<String> {
+/// The vectors' nets that are this program's net: by id for a canonical
+/// standard, by content for a local net.
+pub fn nets_of(vectors: &Value, net_id: &str, schema: &Schema) -> Vec<String> {
     let Some(nets) = vectors["nets"].as_object() else {
         return Vec::new();
     };
+    if net_id.starts_with("pflow/") {
+        return nets.keys().filter(|n| *n == net_id).cloned().collect();
+    }
     nets.keys()
         .filter(|n| net_schema(vectors, n).is_ok_and(|s| same_net(&s, schema)))
         .cloned()
         .collect()
 }
 
-/// Addresses and integer keys a case mentions: the test's key pool.
-#[derive(Default)]
-struct Pool {
-    addresses: BTreeSet<String>,
-    ids: BTreeSet<u64>,
+/// The schema a program's vectors are fired over: the standard instantiated
+/// with the walk's genesis arguments (as the vectors are), normalized.
+pub fn program_schema(schema: &Schema) -> Result<Schema, String> {
+    let s = crate::plan::normalize(schema);
+    s.instantiate(&trace::genesis_args(&s))
 }
 
-impl Pool {
-    fn address(&mut self, v: &Value) -> Result<String, String> {
-        let s = v.as_str().ok_or_else(|| format!("{v} is not an address"))?;
-        self.address_str(s)
-    }
-
-    fn address_str(&mut self, s: &str) -> Result<String, String> {
-        if s == ZERO_ADDRESS {
-            return Ok("zero".into());
-        }
-        let hex = s.strip_prefix("0x").unwrap_or("");
-        if hex.len() != 40 || !hex.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')) {
-            return Err(format!("{s:?} is not a canonical address"));
-        }
-        self.addresses.insert(s.to_string());
-        Ok(s.to_string())
-    }
-
-    fn uint(&mut self, v: &Value) -> Result<u64, String> {
-        v.as_u64().ok_or_else(|| format!("{v} is not a u64"))
-    }
-
-    /// A map key as pflow-cel writes it (a JSON object key).
-    fn key(&mut self, t: Ty, k: &str) -> Result<String, String> {
-        match t {
-            Ty::Pubkey => self.address_str(k),
-            Ty::U64 => {
-                let canonical = k == "0"
-                    || (!k.is_empty()
-                        && !k.starts_with('0')
-                        && k.bytes().all(|b| b.is_ascii_digit()));
-                let n: u64 = k
-                    .parse()
-                    .ok()
-                    .filter(|_| canonical)
-                    .ok_or_else(|| format!("key {k:?} is not a canonical u64"))?;
-                self.ids.insert(n);
-                Ok(n.to_string())
+/// Why a JSON value is not a `t` the program can take.
+fn check_arg(plan: &Plan, t: Ty, v: &Value) -> Result<(), String> {
+    let int_ok = |v: &Value| v.as_i64().is_some_and(|n| n >= 0);
+    match t {
+        Ty::U64 => int_ok(v)
+            .then_some(())
+            .ok_or_else(|| format!("{v} is not a u64 within int64")),
+        Ty::Pubkey => v
+            .as_str()
+            .map(|_| ())
+            .ok_or_else(|| format!("{v} is not an address")),
+        Ty::Bool => v
+            .as_bool()
+            .map(|_| ())
+            .ok_or_else(|| format!("{v} is not a bool")),
+        Ty::Bytes32 => v
+            .as_str()
+            .and_then(parse_bytes32)
+            .map(|_| ())
+            .ok_or_else(|| format!("{v} is not a bytes32")),
+        Ty::VecU64 => match v.as_array() {
+            Some(a) if a.iter().all(int_ok) => Ok(()),
+            _ => Err(format!("{v} is not an array of u64")),
+        },
+        Ty::Struct(si) => {
+            let o = v
+                .as_object()
+                .ok_or_else(|| format!("{v} is not a struct"))?;
+            for (k, e) in o {
+                let f = plan.structs[si]
+                    .fields
+                    .iter()
+                    .find(|f| &f.name == k)
+                    .ok_or_else(|| format!("{k} is not a field of {}", plan.structs[si].name))?;
+                check_arg(plan, f.ty, e)?;
             }
-            Ty::Bool => match k {
-                "true" | "false" => Ok(k.to_string()),
-                _ => Err(format!("key {k:?} is not a bool")),
-            },
+            Ok(())
         }
-    }
-
-    /// A value, as the test's state JSON holds it.
-    fn leaf(&mut self, t: Ty, v: &Value) -> Result<Value, String> {
-        Ok(match t {
-            Ty::U64 => json!(self.uint(v)?),
-            Ty::Pubkey => json!(self.address(v)?),
-            Ty::Bool => json!(v.as_bool().ok_or_else(|| format!("{v} is not a bool"))?),
-        })
+        Ty::Bytes => Ok(()),
+        Ty::Str => v
+            .as_str()
+            .map(|_| ())
+            .ok_or_else(|| format!("{v} is not a string")),
     }
 }
 
-fn is_zero(v: &Value) -> bool {
-    v == &json!(0) || v == &json!("zero") || v == &json!(false)
-}
-
-/// A pflow-cel marking as the program's state: scalars by place id, map
-/// entries keyed `"k1,k2"` (the trace's format). Zero entries are dropped:
-/// an absent entry reads as zero on both sides.
-fn state(plan: &Plan, m: &Value, pool: &mut Pool) -> Result<Value, String> {
-    let obj = m.as_object().ok_or("the marking is not an object")?;
-    let mut out = Map::new();
-    for (place, v) in obj {
-        let si = plan
-            .state(place)
-            .ok_or_else(|| format!("{place}: the program has no such place"))?;
-        let e = |err: String| format!("{place}: {err}");
-        match &plan.states[si].ty {
-            StateTy::Token => {
-                out.insert(place.clone(), pool.leaf(Ty::U64, v).map_err(e)?);
-            }
-            StateTy::Scalar(t) => {
-                out.insert(place.clone(), pool.leaf(*t, v).map_err(e)?);
-            }
-            StateTy::Map { keys, value } => {
-                let mut entries = Map::new();
-                walk(pool, keys, *value, v, &mut Vec::new(), &mut entries).map_err(e)?;
-                out.insert(place.clone(), Value::Object(entries));
+/// Why a canonical marking cannot be written into the program's accounts.
+fn check_marking(plan: &Plan, m: &Marking) -> Result<(), String> {
+    fn leaves(v: &Value, depth: usize, out: &mut Vec<Value>) {
+        if depth == 0 {
+            out.push(v.clone());
+        } else if let Value::Object(o) = v {
+            for e in o.values() {
+                leaves(e, depth - 1, out);
             }
         }
     }
-    Ok(Value::Object(out))
-}
-
-fn walk(
-    pool: &mut Pool,
-    keys: &[Ty],
-    value: Ty,
-    v: &Value,
-    prefix: &mut Vec<String>,
-    out: &mut Map<String, Value>,
-) -> Result<(), String> {
-    if prefix.len() == keys.len() {
-        let leaf = pool.leaf(value, v)?;
-        if !is_zero(&leaf) {
-            out.insert(prefix.join(","), leaf);
+    for st in &plan.states {
+        let Some(v) = m.get(&st.id) else { continue };
+        let (depth, t) = match &st.ty {
+            StateTy::Token => (0, Ty::U64),
+            StateTy::Scalar(t) => (0, *t),
+            StateTy::Map { keys, value } => (keys.len(), *value),
+        };
+        let mut ls = Vec::new();
+        leaves(v, depth, &mut ls);
+        for l in ls {
+            check_arg(plan, t, &l).map_err(|e| format!("{}: {e}", st.id))?;
         }
-        return Ok(());
-    }
-    let obj = v
-        .as_object()
-        .ok_or_else(|| format!("{v} is not a map level"))?;
-    for (k, child) in obj {
-        let key = pool.key(keys[prefix.len()], k)?;
-        prefix.push(key);
-        walk(pool, keys, value, child, prefix, out)?;
-        prefix.pop();
     }
     Ok(())
 }
 
-/// The bindings as the instruction's caller and arguments.
-fn call(a: &ActionPlan, bindings: &Value, pool: &mut Pool) -> Result<(String, Value), String> {
-    let b = bindings
-        .as_object()
-        .ok_or("the bindings are not an object")?;
-    for k in b.keys() {
-        if k != "caller" && a.param(k).is_none() {
-            return Err(format!("binding {k}: `{}` takes no such argument", a.id));
+/// A vector as a call: the canonical input marking and the completed
+/// bindings, or why it cannot be made.
+fn as_call(plan: &Plan, schema: &Schema, f: &Value) -> Result<(Marking, Bindings), String> {
+    let t = f["transition"].as_str().unwrap_or("");
+    let ap = plan
+        .actions
+        .iter()
+        .find(|a| a.id == t)
+        .ok_or_else(|| format!("no instruction {t}"))?;
+    let m: Marking = serde_json::from_value(f["marking_in"].clone())
+        .map_err(|e| format!("{MARKING_PREFIX}: {e}"))?;
+    firing::check_marking(schema, &m, "in").map_err(|v| format!("{MARKING_PREFIX}: {v}"))?;
+    let mc = firing::canonical(schema, &m);
+    check_marking(plan, &mc).map_err(|e| format!("{MARKING_PREFIX}: {e}"))?;
+    let b: Bindings =
+        serde_json::from_value(f["bindings"].clone()).map_err(|e| format!("bindings: {e}"))?;
+    for name in b.keys() {
+        if name == "caller" {
+            continue;
+        }
+        let known = ap
+            .params
+            .iter()
+            .any(|p| &p.name == name && p.kind == ParamKind::Net)
+            || ap.bindings.iter().any(|x| &x.name == name);
+        if !known {
+            return Err(format!("{t} takes no argument {name}"));
         }
     }
-    let caller = match b.get("caller") {
-        None => SIGNER.to_string(),
-        Some(v) => match pool.address(v).map_err(|e| format!("caller: {e}"))? {
-            z if z == "zero" => return Err("caller: the zero address cannot sign".into()),
-            k => k,
-        },
-    };
-    let mut args = Map::new();
-    for p in &a.params {
+    let mut out = Bindings::new();
+    let caller = b.get("caller").cloned().unwrap_or(json!(DEFAULT_CALLER));
+    if caller.as_str().is_none_or(|c| c == ZERO) {
+        return Err(format!("the caller {caller} cannot sign"));
+    }
+    out.insert("caller".into(), caller);
+    for p in &ap.params {
+        if p.kind != ParamKind::Net {
+            continue;
+        }
         let v = b
             .get(&p.name)
-            .ok_or_else(|| format!("missing argument {}", p.name))?;
-        let e = |err: String| format!("{}: {err}", p.name);
-        let s = match p.ty {
-            Ty::U64 => {
-                let n = pool.uint(v).map_err(e)?;
-                pool.ids.insert(n);
-                n.to_string()
-            }
-            Ty::Pubkey => pool.address(v).map_err(e)?,
-            Ty::Bool => v
-                .as_bool()
-                .ok_or_else(|| e(format!("{v} is not a bool")))?
-                .to_string(),
-        };
-        args.insert(p.name.clone(), json!(s));
+            .ok_or_else(|| format!("argument {} is missing", p.name))?;
+        check_arg(plan, p.ty, v).map_err(|e| format!("argument {}: {e}", p.name))?;
+        out.insert(p.name.clone(), v.clone());
     }
-    Ok((caller, Value::Object(args)))
+    for x in &ap.bindings {
+        let v = b.get(&x.name).ok_or_else(|| {
+            format!(
+                "declared binding {} is missing (the program computes it)",
+                x.name
+            )
+        })?;
+        check_arg(plan, x.ty, v).map_err(|e| format!("binding {}: {e}", x.name))?;
+        out.insert(x.name.clone(), v.clone());
+    }
+    Ok((mc, out))
 }
 
-/// One vector in the program's terms.
-fn case(plan: &Plan, f: &Value, skip: Option<&Skip>) -> Value {
-    let mut pool = Pool::default();
-    let transition = f["transition"].as_str().unwrap_or_default();
-    let mut c = json!({
-        "name": f["name"],
-        "net": f["net"],
-        "transition": transition,
-        "note": f["note"],
-        "expect": f["expect"],
-        "skip": skip.map(|s| json!({"category": s.category.as_str(), "reason": s.reason})),
-    });
-    let input = (|| -> Result<(String, Value, Value), String> {
-        let a = plan
-            .actions
-            .iter()
-            .find(|a| a.id == transition)
-            .ok_or_else(|| format!("the program has no instruction `{transition}`"))?;
-        let st =
-            state(plan, &f["marking_in"], &mut pool).map_err(|e| format!("marking_in: {e}"))?;
-        let (caller, args) = call(a, &f["bindings"], &mut pool)?;
-        Ok((caller, args, st))
-    })();
-    match input {
-        Err(e) => {
-            c["encode_error"] = json!(e);
-        }
-        Ok((caller, args, st)) => {
-            c["caller"] = json!(caller);
-            c["args"] = args;
-            c["state_in"] = st;
-            match state(plan, &f["marking_out"], &mut pool) {
-                Ok(out) => c["state_out"] = out,
-                Err(e) => c["out_error"] = json!(format!("marking_out: {e}")),
-            }
-            pool.addresses.insert(SIGNER.to_string());
-            c["addresses"] = json!(pool.addresses);
-            c["ids"] = json!(pool.ids);
-        }
-    }
-    c
+/// Why a vector is not a call, as a short label (the manifest's
+/// `contract` for a `not_a_contract_call`).
+pub fn not_call_label(why: &str) -> String {
+    let l = if why.contains("cannot sign") {
+        "unsignable_caller"
+    } else if why.contains("is missing") {
+        "missing_binding"
+    } else if why.starts_with("no instruction") {
+        "unknown_transition"
+    } else if why.starts_with(MARKING_PREFIX) {
+        "malformed_marking"
+    } else {
+        "malformed_bindings"
+    };
+    l.to_string()
 }
 
-/// The case file for a program: every vector over the net it was generated
-/// from, in the program's terms. `None` when the vectors have no firing of
-/// its net.
-pub fn cases_json(plan: &Plan, schema: &Schema) -> Result<Option<String>, String> {
+/// How a `why` that is about `marking_in` starts.
+const MARKING_PREFIX: &str = "marking_in";
+
+/// The violation kind an outcome of the program means.
+fn verdict_of(plan: &Plan, result: &str) -> &'static str {
+    if result == "ok" {
+        return "valid";
+    }
+    match plan.error_kind(result) {
+        Some(ErrorKind::NotEnabled) => "not_enabled",
+        Some(k) => k.as_str(),
+        None => "unknown",
+    }
+}
+
+/// One case and its summary.
+pub struct Case {
+    pub name: String,
+    pub transition: String,
+    pub expect: String,
+    /// The program's verdict (`valid` or the violation kind), for a call.
+    pub contract: String,
+    pub encodable: bool,
+    pub agrees: bool,
+    pub why: String,
+}
+
+fn expect_str(e: &Value) -> String {
+    if e["valid"].as_bool() == Some(true) {
+        "valid".into()
+    } else {
+        e["violation"].as_str().unwrap_or("invalid").to_string()
+    }
+}
+
+/// The program's cases for the vectors of its net, as `conformance.json`;
+/// `None` when the vectors have no firing of it.
+pub fn cases(plan: &Plan, schema: &Schema) -> Result<Option<(String, Vec<Case>)>, String> {
     let v = vectors()?;
-    let skips = skips()?;
-    let nets = nets_of(&v, schema);
-    let firings: Vec<&Value> = v["firings"]
-        .as_array()
-        .ok_or("firings: not a list")?
-        .iter()
-        .filter(|f| {
-            f["net"]
-                .as_str()
-                .is_some_and(|n| nets.iter().any(|x| x == n))
-        })
-        .collect();
-    if firings.is_empty() {
+    let nets = nets_of(&v, &plan.net_id, schema);
+    if nets.is_empty() {
         return Ok(None);
     }
-    let mut cases = Vec::new();
-    for f in firings {
-        let name = f["name"].as_str().unwrap_or_default();
-        let skip = skips.iter().find(|s| s.vector == name);
-        if let Some(s) = skip {
-            if s.category != Category::Disagreement {
-                return Err(format!(
-                    "testdata/conformance-skips.json: {name} is skipped as {}, but `{}` runs its net",
-                    s.category.as_str(),
-                    plan.crate_name
-                ));
-            }
+    let mine = program_schema(schema)?;
+    for n in &nets {
+        let theirs = crate::plan::normalize(&net_schema(&v, n)?);
+        if !same_net(&theirs, &mine) {
+            return Err(format!(
+                "the vectors' net {n} is not this generator's {}: pflow-rs and the vectors are out of step",
+                plan.net_id
+            ));
         }
-        cases.push(case(plan, f, skip));
+    }
+    let skips = skips()?;
+    let mut out = Vec::new();
+    let mut summary = Vec::new();
+    let mut problems: Vec<String> = Vec::new();
+    for f in v["firings"].as_array().ok_or("firings: not a list")? {
+        let net = f["net"].as_str().unwrap_or("");
+        if !nets.iter().any(|n| n == net) {
+            continue;
+        }
+        let name = f["name"].as_str().unwrap_or("").to_string();
+        let t = f["transition"].as_str().unwrap_or("").to_string();
+        let expect = expect_str(&f["expect"]);
+        let mut case = Map::new();
+        case.insert("name".into(), json!(name));
+        case.insert("net".into(), json!(net));
+        case.insert("transition".into(), json!(t));
+        case.insert("expect".into(), f["expect"].clone());
+        let mut contract = String::new();
+        let (encodable, agrees, why) = match as_call(plan, &mine, f) {
+            // Not a call the program can receive (as pflow-solidity's
+            // `not_a_contract_call`): neither agreement nor disagreement.
+            Err(why) => {
+                case.insert("encodable".into(), json!(false));
+                case.insert("why".into(), json!(why));
+                (false, true, why)
+            }
+            Ok((m, b)) => {
+                let ap = plan.actions.iter().find(|a| a.id == t).unwrap();
+                let r = trace::realize(plan, ap, &m, &b, 0);
+                let caps = BTreeMap::new();
+                let out = firing::propose(&mine, &caps, &m, &t, &r.bindings, &Native);
+                let (result, marking, event, emitted) = match &out {
+                    Ok(next) => (
+                        "ok".to_string(),
+                        json!(next),
+                        trace::expected_event(plan, &mine, ap, &m, &r.bindings, 1)?,
+                        trace::expected_emits(&mine, ap, &m, &r.bindings)?,
+                    ),
+                    Err(viol) => (
+                        trace::expected_error(plan, &mine, ap, &m, &r.bindings, viol)
+                            .map_err(|e| format!("vector {name}: {e}"))?,
+                        Value::Null,
+                        Value::Null,
+                        json!([]),
+                    ),
+                };
+                let got = verdict_of(plan, &result);
+                contract = got.to_string();
+                // A refusal the standard names a custom error for must fail
+                // with that error (an Anchor error code per OZ error name).
+                let want_error = f["expect"]["error"].as_str().unwrap_or("");
+                let error_ok = want_error.is_empty() || result == want_error;
+                let agrees = error_ok
+                    && match expect.as_str() {
+                        "valid" => {
+                            got == "valid" && {
+                                let want: Marking =
+                                    serde_json::from_value(f["marking_out"].clone())
+                                        .map_err(|e| format!("vector {name}: {e}"))?;
+                                json!(firing::canonical(&mine, &want)) == marking
+                            }
+                        }
+                        // A claimed output that is not even a marking of the net
+                        // (the input was checked above): the program's own output
+                        // is a marking of the net, so it differs.
+                        "malformed_marking" => got == "valid",
+                        "marking_mismatch" => {
+                            got == "valid" && {
+                                let want: Marking =
+                                    serde_json::from_value(f["marking_out"].clone())
+                                        .unwrap_or_default();
+                                json!(firing::canonical(&mine, &want)) != marking
+                            }
+                        }
+                        "insufficient_tokens" | "inhibited" => got == "not_enabled",
+                        k => got == k,
+                    };
+                let why = if agrees {
+                    String::new()
+                } else {
+                    let rc: Vec<String> = r
+                        .recomputed
+                        .iter()
+                        .map(|(k, (a, b))| format!("{k}: vector {a}, chain {b}"))
+                        .collect();
+                    let mut w =
+                        format!("the program would end {result} ({got}), the vector says {expect}");
+                    if !error_ok {
+                        w.push_str(&format!(" with {want_error}"));
+                    }
+                    if !rc.is_empty() {
+                        w.push_str(&format!(
+                            " [recomputed {}; clock {}]",
+                            rc.join("; "),
+                            r.clock
+                        ));
+                    }
+                    w
+                };
+                case.insert("encodable".into(), json!(true));
+                case.insert("clock".into(), json!(r.clock));
+                case.insert("bindings".into(), json!(r.bindings));
+                case.insert("marking_in".into(), json!(m));
+                case.insert(
+                    "recomputed".into(),
+                    json!(r
+                        .recomputed
+                        .iter()
+                        .map(|(k, (a, b))| (k.clone(), json!({"vector": a, "chain": b})))
+                        .collect::<Map<_, _>>()),
+                );
+                case.insert(
+                    "predicted".into(),
+                    json!({"result": result, "marking": marking, "event": event, "emitted": emitted}),
+                );
+                (true, agrees, why)
+            }
+        };
+        let listed = skips
+            .iter()
+            .find(|s| s.vector == name && s.category == Category::Disagreement);
+        match (agrees, listed) {
+            (false, None) => {
+                problems.push(format!("vector {name} ({net}) disagrees, unlisted: {why}"))
+            }
+            (true, Some(_)) => problems.push(format!(
+                "vector {name} ({net}) is listed as a disagreement, but the program agrees: \
+                 take it out of testdata/conformance-skips.json"
+            )),
+            _ => {}
+        }
+        case.insert("agrees".into(), json!(agrees));
+        case.insert(
+            "disagreement".into(),
+            listed.map(|s| json!(s.reason)).unwrap_or(Value::Null),
+        );
+        summary.push(Case {
+            name: name.clone(),
+            transition: t,
+            expect,
+            contract,
+            encodable,
+            agrees,
+            why,
+        });
+        out.push(Value::Object(case));
+    }
+    if !problems.is_empty() {
+        return Err(format!(
+            "{}\nA disagreement is a finding: list each in testdata/conformance-skips.json with its reason",
+            problems.join("\n")
+        ));
     }
     let doc = json!({
-        "about": format!(
-            "pflow-cel's conformance vectors for `{}`, translated by pflow-solana from {VECTORS_SOURCE} \
-             (testdata/conformance.json). Generated; do not edit. Addresses are test keys by name, \
-             map entries are keyed \"k1,k2\", and absent entries are zero.",
-            plan.crate_name
-        ),
-        "sha256": VECTORS_SHA256,
-        "nets": nets,
-        "cases": cases,
+        "suite": suite(),
+        "vectors_sha256": VECTORS_SHA256,
+        "cases": out,
     });
     let mut s = serde_json::to_string_pretty(&doc).unwrap();
     s.push('\n');
-    Ok(Some(s))
+    Ok(Some((s, summary)))
 }
 
-/// Where every vector goes.
+/// Which program runs each vector, and which vectors are skipped and why.
 #[derive(Debug, Default)]
 pub struct Audit {
-    /// Program -> the vectors its test runs.
+    /// program -> vectors it runs (sent as calls)
     pub run: BTreeMap<String, Vec<String>>,
-    /// Vectors not run, by skip category and reason.
+    /// program -> vectors that cannot be made as calls (they agree iff invalid)
+    pub not_encodable: BTreeMap<String, Vec<String>>,
+    /// (category, reason) -> vectors skipped for it
     pub skipped: BTreeMap<(String, String), Vec<String>>,
-    /// Vectors run that the skip list says disagree.
+    /// vectors run whose verdict differs from the vector's (listed)
     pub disagreements: Vec<String>,
 }
 
-/// Accounts for every vector: run by the program generated from its net,
-/// or listed in the skip list, and every listed refusal still a refusal.
-pub fn audit() -> Result<Audit, String> {
+/// Accounts for every vector: run by a program, or skipped with a reason
+/// the generator still stands by (each refused net is still refused).
+pub fn audit(programs: &[(&Plan, &Schema)]) -> Result<Audit, String> {
     let v = vectors()?;
     let skips = skips()?;
-    let programs = examples::all();
-    let mut audit = Audit::default();
-    let mut problems = Vec::new();
-
-    // Which program, if any, runs each net; and each net's refusal.
-    let mut runs: BTreeMap<String, String> = BTreeMap::new();
-    let mut refusals: BTreeMap<String, String> = BTreeMap::new();
-    for net in v["nets"].as_object().ok_or("nets: not an object")?.keys() {
-        let schema = net_schema(&v, net)?;
-        match programs.iter().find(|p| same_net(p, &schema)) {
-            Some(p) => {
-                runs.insert(net.clone(), p.name.clone());
+    let mut a = Audit::default();
+    let mut covered: BTreeSet<String> = BTreeSet::new();
+    for (plan, schema) in programs {
+        let Some((_, cases)) = cases(plan, schema)? else {
+            continue;
+        };
+        for c in cases {
+            covered.insert(c.name.clone());
+            if !c.agrees {
+                a.disagreements.push(c.name.clone());
             }
-            None => match crate::generate(&schema) {
-                Err(e) => {
-                    refusals.insert(net.clone(), e);
-                }
-                Ok(_) => problems.push(format!(
-                    "net {net} generates, but no example program is generated from it: add it to examples::all()"
-                )),
-            },
-        }
-    }
-
-    let mut names = BTreeSet::new();
-    for f in v["firings"].as_array().ok_or("firings: not a list")? {
-        let name = f["name"].as_str().unwrap_or_default().to_string();
-        let net = f["net"].as_str().unwrap_or_default();
-        if !names.insert(name.clone()) {
-            problems.push(format!("vector {name} appears twice"));
-        }
-        let skip = skips.iter().find(|s| s.vector == name);
-        if let Some(s) = skip {
-            if s.net != net {
-                problems.push(format!(
-                    "skip {name}: net is {net}, the list says {}",
-                    s.net
-                ));
-            }
-        }
-        match (runs.get(net), skip) {
-            (Some(program), None) => audit.run.entry(program.clone()).or_default().push(name),
-            (Some(program), Some(s)) if s.category == Category::Disagreement => {
-                audit.disagreements.push(name.clone());
-                audit.run.entry(program.clone()).or_default().push(name);
-            }
-            (Some(program), Some(s)) => problems.push(format!(
-                "{name} is skipped as {}, but `{program}` runs its net {net}: remove the skip",
-                s.category.as_str()
-            )),
-            (None, None) => problems.push(format!(
-                "{name}: no program runs net {net} and the skip list does not name it"
-            )),
-            (None, Some(s)) if s.category == Category::Disagreement => problems.push(format!(
-                "{name} is listed as a disagreement, but no program runs net {net}"
-            )),
-            (None, Some(s)) => {
-                let refusal = refusals.get(net).map(String::as_str).unwrap_or("");
-                let want = s.refusal.as_deref().unwrap_or("");
-                if !refusal.contains(want) {
-                    problems.push(format!(
-                        "{name}: the skip list expects net {net} refused with {want:?}, the generator says {refusal:?}"
-                    ));
-                }
-                audit
-                    .skipped
-                    .entry((s.category.as_str().to_string(), s.reason.clone()))
+            if c.encodable {
+                a.run
+                    .entry(plan.crate_name.clone())
                     .or_default()
-                    .push(name);
+                    .push(c.name);
+            } else {
+                a.not_encodable
+                    .entry(plan.crate_name.clone())
+                    .or_default()
+                    .push(c.name);
             }
         }
     }
-    for s in &skips {
-        if !names.contains(&s.vector) {
-            problems.push(format!("skip {}: no such vector", s.vector));
+    let mut problems = Vec::new();
+    for f in v["firings"].as_array().ok_or("firings: not a list")? {
+        let name = f["name"].as_str().unwrap_or("").to_string();
+        let net = f["net"].as_str().unwrap_or("");
+        if covered.contains(&name) {
+            continue;
+        }
+        match skips.iter().find(|s| s.vector == name) {
+            None => {
+                let why = match net_schema(&v, net).and_then(|sch| Plan::from_schema(&sch)) {
+                    Ok(_) => "the net generates, but no program is generated from it".to_string(),
+                    Err(e) => format!("the generator refuses the net: {e}"),
+                };
+                problems.push(format!(
+                    "vector {name} ({net}) is neither run by a program nor listed as skipped ({why})"
+                ))
+            }
+            Some(s) if s.category == Category::Disagreement => problems.push(format!(
+                "vector {name} is listed as a disagreement but no program runs it"
+            )),
+            Some(s) => {
+                let refusal = s.refusal.clone().unwrap_or_default();
+                match net_schema(&v, net).and_then(|sch| Plan::from_schema(&sch)) {
+                    Ok(_) => problems.push(format!(
+                        "vector {name}: net {net} is listed as refused, but it generates now"
+                    )),
+                    Err(e) if !e.contains(&refusal) => problems.push(format!(
+                        "vector {name}: net {net} is refused with {e:?}, not {refusal:?}"
+                    )),
+                    Err(_) => a
+                        .skipped
+                        .entry((s.category.as_str().to_string(), s.reason.clone()))
+                        .or_default()
+                        .push(name),
+                }
+            }
         }
     }
     if problems.is_empty() {
-        Ok(audit)
+        Ok(a)
     } else {
         Err(problems.join("\n"))
     }

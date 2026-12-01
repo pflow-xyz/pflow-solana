@@ -1,426 +1,354 @@
-//! The generator, without a Solana toolchain: plans, guard translation,
-//! refusals, the reference machine and determinism.
+//! The generator's own tests: no Solana toolchain needed. `make verify`
+//! then compiles every program and holds it to its trace and the vectors.
 
 use std::collections::BTreeMap;
 
-use pflow_solana::examples;
-use pflow_solana::harness::Machine;
-use pflow_solana::plan::Plan;
-use pflow_solana::types::Ty;
-use pflow_solana::GuardTranslator;
-use pflow_tokenmodel::{Action, Schema};
+use pflow_solana::examples::{self, Source};
+use pflow_solana::plan::{ErrorKind, Plan};
+use pflow_solana::{conformance, manifest, parity, workspace};
+use pflow_tokenmodel::{standards, Schema};
 
-fn args(pairs: &[(&str, &str)]) -> BTreeMap<String, String> {
-    pairs
-        .iter()
-        .map(|(k, v)| (k.to_string(), v.to_string()))
-        .collect()
+fn source(name: &str) -> Source {
+    examples::by_name(name).unwrap_or_else(|| panic!("no net {name}"))
 }
 
-fn param_types(plan: &Plan, action: &str) -> Vec<(String, Ty)> {
-    let a = plan.actions.iter().find(|a| a.id == action).unwrap();
-    a.params.iter().map(|p| (p.name.clone(), p.ty)).collect()
+fn plan(name: &str) -> Plan {
+    let s = source(name);
+    Plan::new(&s.schema, &s.net_id, &s.element_refs).unwrap()
 }
 
+/// Every generated file parses as Rust.
 #[test]
-fn erc20_signatures_follow_the_solidity_order() {
-    let plan = Plan::from_schema(&examples::erc20()).unwrap();
-    assert_eq!(
-        param_types(&plan, "transfer"),
-        vec![
-            ("from".into(), Ty::Pubkey),
-            ("to".into(), Ty::Pubkey),
-            ("amount".into(), Ty::U64)
-        ]
-    );
-    // `caller` is the signer, never an argument.
-    assert_eq!(
-        param_types(&plan, "transferFrom"),
-        vec![
-            ("from".into(), Ty::Pubkey),
-            ("to".into(), Ty::Pubkey),
-            ("amount".into(), Ty::U64)
-        ]
-    );
-    assert!(
-        plan.actions
-            .iter()
-            .find(|a| a.id == "mint")
-            .unwrap()
-            .privileged
-    );
-}
-
-#[test]
-fn erc721_types_come_from_the_maps() {
-    let plan = Plan::from_schema(&examples::erc721()).unwrap();
-    // tokenId keys map[uint256]address, so it is a u64; the address-valued
-    // output arc defaults to `to`, the bool one to `isApproved`.
-    assert_eq!(
-        param_types(&plan, "approve"),
-        vec![("to".into(), Ty::Pubkey), ("tokenId".into(), Ty::U64)]
-    );
-    assert_eq!(
-        param_types(&plan, "setApprovalForAll"),
-        vec![
-            ("owner".into(), Ty::Pubkey),
-            ("operator".into(), Ty::Pubkey),
-            ("isApproved".into(), Ty::Bool)
-        ]
-    );
-}
-
-#[test]
-fn guards_translate_clause_by_clause() {
-    let t = GuardTranslator::new(&examples::erc20()).unwrap();
-    assert_eq!(
-        t.translate_guard("transfer").unwrap(),
-        vec![
-            "require!((s_balances_from as i128) >= (amount as i128), PflowError::TransferGuard0);",
-            "require!(to != Pubkey::default(), PflowError::TransferGuard1);",
-        ]
-    );
-    let t = GuardTranslator::new(&examples::erc721()).unwrap();
-    // A nested key: operators[owners[tokenId]][caller] is its own entry,
-    // whose PDA is derived from the owners entry's value.
-    assert_eq!(
-        t.translate_guard("approve").unwrap(),
-        vec!["require!((s_owners_token_id == caller) || s_operators_owners_token_id_caller, PflowError::ApproveGuard0);"]
-    );
-}
-
-fn one_action(guard: &str) -> Schema {
-    let mut s = Schema::new("t");
-    s.add_data_state("balances", "map[address]uint256", None, true);
-    s.add_action(Action {
-        id: "go".into(),
-        guard: guard.into(),
-        event_id: String::new(),
-        event_bindings: None,
-    });
-    s
-}
-
-#[test]
-fn untranslatable_guards_are_refused() {
-    for (guard, why) in [
-        ("balances[from] / 2 >= amount", "divides as float64"),
-        ("balances[from] >= 1.5", "fractional"),
-        ("balances >= 1", "without a key"),
-        ("balances[from] == from", "used as both Pubkey and u64"),
-    ] {
-        let err = Plan::from_schema(&one_action(guard)).unwrap_err();
-        assert!(err.contains(why), "{guard}: {err}");
+fn every_net_generates_valid_rust() {
+    for s in examples::all() {
+        let g = workspace::generate_program(&s).unwrap_or_else(|e| panic!("{}: {e}", s.net_id));
+        syn::parse_file(&g.lib_rs).unwrap_or_else(|e| panic!("{} lib.rs: {e}", s.net_id));
+        syn::parse_file(&g.rt_rs).unwrap_or_else(|e| panic!("{} rt.rs: {e}", s.net_id));
     }
+    syn::parse_file(workspace::HARNESS_LIB).unwrap();
+    syn::parse_file(workspace::RECEIVER_LIB).unwrap();
 }
 
+/// The canonical list is generated in full, in order, before the local nets.
 #[test]
-fn an_argument_may_not_shadow_a_state() {
-    let err = Plan::from_schema(&one_action("balances[balances] >= 1")).unwrap_err();
-    assert!(
-        err.contains("map state balances used without a key") || err.contains("name of a state"),
-        "{err}"
-    );
-}
-
-#[test]
-fn machine_fires_erc20_like_the_contract() {
-    let schema = examples::erc20();
-    let plan = Plan::from_schema(&schema).unwrap();
-    let ai = |id: &str| plan.actions.iter().position(|a| a.id == id).unwrap();
-    let mut m = Machine::new(&plan, &schema, "k0");
-
-    // Only the authority mints.
-    assert_eq!(
-        m.fire(ai("mint"), &args(&[("to", "k1"), ("amount", "10")]), "k1"),
-        Err("Unauthorized".into())
-    );
-    m.fire(ai("mint"), &args(&[("to", "k1"), ("amount", "10")]), "k0")
-        .unwrap();
-    // A refused call changes nothing.
-    assert_eq!(
-        m.fire(
-            ai("transfer"),
-            &args(&[("from", "k1"), ("to", "k2"), ("amount", "11")]),
-            "k1"
-        ),
-        Err("TransferGuard0".into())
-    );
-    // from == to: the same entry named twice ends where it started.
-    m.fire(
-        ai("transfer"),
-        &args(&[("from", "k1"), ("to", "k1"), ("amount", "4")]),
-        "k1",
-    )
-    .unwrap();
-    let dump = m.dump();
-    assert_eq!(dump["balances"]["k1"], 10);
-    assert_eq!(dump["totalSupply"], 10);
-    m.fire(
-        ai("transfer"),
-        &args(&[("from", "k1"), ("to", "k2"), ("amount", "4")]),
-        "k1",
-    )
-    .unwrap();
-    assert_eq!(m.dump()["balances"]["k2"], 4);
-    assert_eq!(m.world.seq, 3);
-}
-
-#[test]
-fn machine_uses_the_firing_rule_for_token_states() {
-    let schema = examples::coffeeshop();
-    let plan = Plan::from_schema(&schema).unwrap();
-    let ai = |id: &str| plan.actions.iter().position(|a| a.id == id).unwrap();
-    let mut m = Machine::new(&plan, &schema, "k0");
-    let none = args(&[]);
-    m.fire(ai("brew"), &none, "k1").unwrap(); // beans 10 -> 8, cups 1
-                                              // The inhibitor: no closing with a cup waiting.
-    assert_eq!(m.fire(ai("close"), &none, "k1"), Err("NotEnabled".into()));
-    m.fire(ai("serve"), &args(&[("to", "k2"), ("price", "3")]), "k1")
-        .unwrap();
-    m.fire(ai("close"), &none, "k1").unwrap();
-    // The read arc on `open`: no brewing while closed, and nothing consumed.
-    assert_eq!(m.fire(ai("brew"), &none, "k1"), Err("NotEnabled".into()));
-    let d = m.dump();
-    assert_eq!(
-        (d["beans"].clone(), d["cups"].clone(), d["closed"].clone()),
-        (8.into(), 0.into(), 1.into())
-    );
-    assert_eq!(d["served"]["k2"], 1);
-    assert_eq!(d["revenue"], 3);
+fn every_standard_is_a_program() {
+    let all = examples::all();
+    let ids: Vec<String> = standards::all().into_iter().map(|s| s.id).collect();
+    assert_eq!(ids.len(), 14);
+    for (i, id) in ids.iter().enumerate() {
+        assert_eq!(&all[i].net_id, id);
+        let p = plan(id);
+        assert_eq!(
+            p.actions.len(),
+            all[i].schema.actions.len(),
+            "{id}: one instruction per transition"
+        );
+    }
 }
 
 #[test]
 fn generation_is_deterministic() {
-    for schema in examples::all() {
-        let a = pflow_solana::generate(&schema).unwrap();
-        let b = pflow_solana::generate(&schema).unwrap();
-        assert_eq!(a.lib_rs, b.lib_rs, "{}", schema.name);
-        assert_eq!(a.trace_json, b.trace_json, "{}", schema.name);
-        assert_eq!(a.parity_rs, b.parity_rs, "{}", schema.name);
+    for name in ["pflow/ERC20", "pflow/Combined", "coffeeshop"] {
+        let a = workspace::generate_program(&source(name)).unwrap();
+        let b = workspace::generate_program(&source(name)).unwrap();
+        assert_eq!(a.lib_rs, b.lib_rs);
+        assert_eq!(a.trace_json, b.trace_json);
+        assert_eq!(a.spec_json, b.spec_json);
+        assert_eq!(a.conformance_json, b.conformance_json);
     }
 }
 
+/// Access control comes from the standard's mixins, with OpenZeppelin's
+/// errors; there is no built-in authority.
 #[test]
-fn every_action_is_both_accepted_and_refused_in_its_trace() {
-    for schema in examples::all() {
-        let g = pflow_solana::generate(&schema).unwrap();
-        for a in &g.plan.actions {
-            assert!(
-                g.coverage.ok.get(&a.id).copied().unwrap_or(0) > 0,
-                "{}: {} is never accepted",
-                schema.name,
-                a.id
-            );
-            let refusable = a.privileged || !a.clauses.is_empty() || !a.checks.is_empty();
-            if refusable {
-                assert!(
-                    g.coverage.refused.contains_key(&a.id),
-                    "{}: {} is never refused",
-                    schema.name,
-                    a.id
-                );
-            }
-        }
-    }
-}
-
-#[test]
-fn constraint_checker_catches_what_the_net_allows() {
-    use pflow_solana::constraints::Constraint;
-    // ERC-721's balances move by the `amount` argument (its arcs carry no
-    // weight), so a mint of amount 0 gives a token an owner with balance 0.
-    let schema = examples::erc721();
-    let plan = Plan::from_schema(&schema).unwrap();
-    let ai = |id: &str| plan.actions.iter().position(|a| a.id == id).unwrap();
-    let c = Constraint::parse(
-        "ownership",
-        "forall t: owners[t] != address(0) => balances[owners[t]] >= 1",
-    )
-    .unwrap();
-    let mut m = Machine::new(&plan, &schema, "k0");
-    assert!(c.holds(&m).unwrap());
-    m.fire(
-        ai("mint"),
-        &args(&[("to", "k1"), ("tokenId", "1"), ("amount", "1")]),
-        "k0",
-    )
-    .unwrap();
-    assert!(c.holds(&m).unwrap());
-    m.fire(
-        ai("mint"),
-        &args(&[("to", "k2"), ("tokenId", "2"), ("amount", "0")]),
-        "k0",
-    )
-    .unwrap();
-    assert!(!c.holds(&m).unwrap(), "owner k2 of token 2 has balance 0");
-
-    let schema = examples::erc20();
-    let plan = Plan::from_schema(&schema).unwrap();
-    let mut m = Machine::new(&plan, &schema, "k0");
-    let c = Constraint::parse("conservation", "sum(balances) == totalSupply").unwrap();
-    let mint = plan.actions.iter().position(|a| a.id == "mint").unwrap();
-    m.fire(mint, &args(&[("to", "k1"), ("amount", "7")]), "k0")
-        .unwrap();
-    assert!(c.holds(&m).unwrap());
-    m.world.marking.insert(
-        plan.state("totalSupply").unwrap(),
-        pflow_solana::harness::V::U(8),
-    );
-    assert!(!c.holds(&m).unwrap());
-}
-
-#[test]
-fn every_generated_file_is_valid_rust() {
-    for schema in examples::all() {
-        let g = pflow_solana::generate(&schema).unwrap();
-        for (what, src) in [
-            ("lib.rs", &g.lib_rs),
-            ("rt.rs", &g.rt_rs),
-            ("parity.rs", &g.parity_rs),
-        ] {
-            if let Err(e) = syn::parse_file(src) {
-                panic!("{}: generated {what} does not parse: {e}", schema.name);
-            }
-        }
-    }
-}
-
-#[test]
-fn a_literal_arc_value_is_a_constant_amount() {
-    // bitwrap's ERC-721 moves balances by `value: "1"`, not by an argument.
-    let plan = Plan::from_schema(&examples::bitwrap_erc721()).unwrap();
-    for (name, _) in param_types(&plan, "transferFrom") {
-        assert_ne!(name, "1");
-    }
-    assert!(!param_types(&plan, "transferFrom")
-        .iter()
-        .any(|(n, _)| n == "amount"));
-}
-
-// ---- pflow-cel's conformance vectors ----
-
-use pflow_solana::conformance::{self, Category};
-
-#[test]
-fn conformance_vectors_are_pinned_by_sha256() {
+fn acl_is_the_nets_with_oz_errors() {
+    let p = plan("pflow/ERC20");
+    let mint = p.actions.iter().find(|a| a.id == "mint").unwrap();
+    let acc = mint.access.as_ref().unwrap();
+    assert_eq!(acc.modifier, "onlyRole");
+    assert_eq!(acc.error, "AccessControlUnauthorizedAccount");
+    let transfer = p.actions.iter().find(|a| a.id == "transfer").unwrap();
+    assert!(transfer.access.is_none());
+    assert_eq!(transfer.clauses[0].error, "ERC20InvalidReceiver");
+    assert_eq!(transfer.clauses[1].error, "ERC20InsufficientBalance");
+    let renounce = p.actions.iter().find(|a| a.id == "renounceRole").unwrap();
+    assert_eq!(renounce.clauses[0].error, "AccessControlBadConfirmation");
     assert_eq!(
-        conformance::sha256_hex(conformance::VECTORS.as_bytes()),
-        conformance::VECTORS_SHA256,
-        "testdata/conformance.json drifted from its pin"
+        p.error_kind("AccessControlUnauthorizedAccount"),
+        Some(ErrorKind::Unauthorized)
     );
-    conformance::vectors().unwrap();
-    conformance::skips().unwrap();
+    let o = plan("pflow/Ownable");
+    let t = o
+        .actions
+        .iter()
+        .find(|a| a.id == "transferOwnership")
+        .unwrap();
+    assert_eq!(
+        t.access.as_ref().unwrap().error,
+        "OwnableUnauthorizedAccount"
+    );
+    // The OZ errors and the base errors are in the program; no "Unauthorized".
+    let g = workspace::generate_program(&source("pflow/ERC20")).unwrap();
+    assert!(g.lib_rs.contains("    AccessControlUnauthorizedAccount,"));
+    assert!(!g.lib_rs.contains("    Unauthorized,"));
+    assert!(!g.lib_rs.contains("authority"));
+    // A local net has no access rule at all: mint is open, as its net says.
+    let e = plan("erc20");
+    assert!(e.actions.iter().all(|a| a.access.is_none()));
 }
 
-/// The vendored copy is byte for byte the one in pflow-rs at the rev
-/// `Cargo.toml` pins (found through cargo's checkout of that rev).
+/// The ACL places are accounts like any other, and genesis writes them.
 #[test]
-fn conformance_vectors_are_pflow_rs_at_the_pinned_rev() {
-    let out = std::process::Command::new(env!("CARGO"))
-        .args(["metadata", "--format-version", "1"])
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .output()
-        .expect("cargo metadata");
-    assert!(out.status.success(), "cargo metadata failed");
-    let meta: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
-    let tokenmodel = meta["packages"]
+fn genesis_writes_the_acl() {
+    let p = plan("pflow/AccessControlEnumerable");
+    assert_eq!(
+        p.genesis
+            .iter()
+            .map(|g| g.name.as_str())
+            .collect::<Vec<_>>(),
+        ["defaultAdmin"]
+    );
+    // roles[0][admin] = true, roleMembers[0][1] = admin, roleMemberCount[0] = 1,
+    // roleMemberPositions[0][admin] = 1
+    assert_eq!(p.init_entries.len(), 4);
+    let g = workspace::generate_program(&source("pflow/AccessControlEnumerable")).unwrap();
+    assert!(g
+        .lib_rs
+        .contains("pub fn initialize(ctx: Context<Initialize>, default_admin: Pubkey)"));
+}
+
+/// Each declared binding is computed by the program the way the binding
+/// contract says.
+#[test]
+fn bindings_are_computed_on_chain() {
+    let g = workspace::generate_program(&source("pflow/ERC2612")).unwrap();
+    assert!(g.lib_rs.contains("rt::now()?"));
+    assert!(g.lib_rs.contains("let b_signer: Pubkey = rt::permit_signer(&ctx.accounts.instructions, program_id, ctx.accounts.metadata.name.as_bytes(),"));
+    let g = workspace::generate_program(&source("pflow/ERC4626")).unwrap();
+    assert!(g.lib_rs.contains("rt::max_withdraw("));
+    let g = workspace::generate_program(&source("pflow/ERC5725")).unwrap();
+    assert!(g.lib_rs.contains("rt::vested("));
+    let g = workspace::generate_program(&source("pflow/ERC721")).unwrap();
+    assert!(g
+        .lib_rs
+        .contains("rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true,"));
+    let g = workspace::generate_program(&source("pflow/ERC1363")).unwrap();
+    assert!(g
+        .lib_rs
+        .contains("rt::receiver_accepts(&ctx.accounts.receiver_to, &to, false,"));
+    let g = workspace::generate_program(&source("pflow/ZKPoll")).unwrap();
+    assert!(g.lib_rs.contains("rt::stub_verify(&proof)"));
+}
+
+/// Standards v2.1: OZ's error per clause in OZ's order, declared views,
+/// ERC-165, conditional events and genesis events.
+#[test]
+fn standards_v2_1_surface() {
+    // Clause errors come from Action.errors, in the guard's order.
+    let p = plan("pflow/ERC20");
+    let tf = p.actions.iter().find(|a| a.id == "transferFrom").unwrap();
+    let errs: Vec<&str> = tf.clauses.iter().map(|c| c.error.as_str()).collect();
+    assert_eq!(errs[0], "ERC20InsufficientAllowance");
+    assert_eq!(errs[1], "ERC20InvalidApprover");
+    // A false guard fails with its first clause that does not hold.
+    let g = workspace::generate_program(&source("pflow/ERC20")).unwrap();
+    assert!(g
+        .lib_rs
+        .contains("if g1 == Some(false) || g2 == Some(false)"));
+    assert!(g
+        .lib_rs
+        .contains("require!(g1 == Some(true), PflowError::ERC20InvalidReceiver);"));
+    // Views: name, symbol, decimals from a Metadata account.
+    assert!(g
+        .lib_rs
+        .contains("pub fn name<'info>(ctx: Context<'info, NameView<'info>>) -> Result<String>"));
+    assert!(g.lib_rs.contains(
+        "pub fn decimals<'info>(ctx: Context<'info, DecimalsView<'info>>) -> Result<u8>"
+    ));
+    assert!(g.lib_rs.contains("pub struct Metadata {"));
+    // ERC-165: the declared ids, as a view instruction.
+    assert!(g.lib_rs.contains("pub fn supports_interface(_ctx: Context<SupportsInterface>, interface_id: [u8; 4]) -> Result<bool>"));
+    assert!(g.lib_rs.contains("[0x01, 0xff, 0xc9, 0xa7]"));
+    // Genesis: RoleAdminChanged for MINTER_ROLE.
+    assert!(g.lib_rs.contains("emit!(RoleAdminChanged {"));
+    let p = plan("pflow/ERC721");
+    let uri = p.views.iter().find(|v| v.name == "tokenURI").unwrap();
+    assert_eq!(uri.require.as_ref().unwrap().2, "ERC721NonexistentToken");
+    let g = workspace::generate_program(&source("pflow/ERC721")).unwrap();
+    assert!(g
+        .lib_rs
+        .contains("rt::concat_id(&ctx.accounts.metadata.base_uri, token_id)"));
+    assert!(g.lib_rs.contains("[0x80, 0xac, 0x58, 0xcd]"));
+    // EIP-5192: Locked on a locking safeMint.
+    let p = plan("pflow/ERC5192");
+    let mint = p.actions.iter().find(|a| a.id == "safeMint").unwrap();
+    assert_eq!(mint.emits.len(), 1);
+    assert_eq!(mint.emits[0].name, "Locked");
+    assert!(mint.emits[0].when.is_some());
+    // Ownable, ERC-4626 and ZKPoll declare no interfaces; Ownable no views.
+    assert!(plan("pflow/Ownable").interfaces.is_empty());
+    assert!(plan("pflow/Ownable").views.is_empty());
+    assert!(plan("pflow/ERC4626").interfaces.is_empty());
+    // AccessControlEnumerable keeps EnumerableSet's positions.
+    let p = plan("pflow/AccessControlEnumerable");
+    assert!(p.state("roleMemberPositions").is_some());
+}
+
+/// Batch arcs take `Vec<u64>` arguments and their entries in
+/// remaining_accounts; struct places hold Borsh structs.
+#[test]
+fn batches_and_structs() {
+    let g = workspace::generate_program(&source("pflow/ERC1155")).unwrap();
+    assert!(g.lib_rs.contains("ids: Vec<u64>, values: Vec<u64>"));
+    assert!(g
+        .lib_rs
+        .contains("rt::next_account(ctx.remaining_accounts, &mut cursor)?"));
+    let g = workspace::generate_program(&source("pflow/ERC5725")).unwrap();
+    assert!(g.lib_rs.contains("pub struct VestingSchedule {"));
+    assert!(g.lib_rs.contains("pub value: VestingSchedule,"));
+}
+
+/// Cleared entries are closed.
+#[test]
+fn cleared_entries_are_closed() {
+    let g = workspace::generate_program(&source("pflow/ERC721")).unwrap();
+    assert!(g
+        .lib_rs
+        .contains("rt::close_if_zero(&ctx.accounts.owners_token_id"));
+}
+
+#[test]
+fn refusals_name_the_reason() {
+    let mut s = Schema::new("bad");
+    s.add_data_state("tags", "map[string]bool", None, false);
+    let e = Plan::from_schema(&s).unwrap_err();
+    assert!(e.contains("type \"string\" has no Solana mapping"), "{e}");
+
+    let mut s = Schema::new("bad");
+    s.add_data_state("x", "uint256", None, false);
+    s.add_action(pflow_tokenmodel::Action {
+        id: "f".into(),
+        guard: "x > 0.5".into(),
+        ..Default::default()
+    });
+    let e = Plan::from_schema(&s).unwrap_err();
+    assert!(e.contains("fractional literal"), "{e}");
+
+    let mut s = Schema::new("bad");
+    s.add_data_state("x", "uint256", None, false);
+    s.add_action(pflow_tokenmodel::Action {
+        id: "f".into(),
+        guard: "maxWithdraw(owner) > 0".into(),
+        ..Default::default()
+    });
+    let e = Plan::from_schema(&s).unwrap_err();
+    assert!(
+        e.contains("call maxWithdraw(owner) is not translated"),
+        "{e}"
+    );
+}
+
+/// A legacy net's value-less arcs carry `to`, `isApproved`, the weight or
+/// `amount`, as pflow-rs's firing rule reads them.
+#[test]
+fn value_less_arcs_are_normalized() {
+    let s = pflow_solana::plan::normalize(&examples::erc721());
+    let to_owners: Vec<&str> = s
+        .arcs
+        .iter()
+        .filter(|a| a.target == "owners")
+        .map(|a| a.value.as_str())
+        .collect();
+    assert!(to_owners.iter().all(|v| *v == "to"), "{to_owners:?}");
+}
+
+/// Every vector is accounted for, and the canonical nets skip none.
+#[test]
+fn every_vector_is_accounted_for() {
+    let gs: Vec<_> = examples::all()
+        .iter()
+        .map(|s| workspace::generate_program(s).unwrap())
+        .collect();
+    let pairs: Vec<(&Plan, &Schema)> = gs.iter().map(|g| (&g.plan, &g.source.schema)).collect();
+    let a = conformance::audit(&pairs).unwrap();
+    for ((cat, _), names) in &a.skipped {
+        for n in names {
+            let v = conformance::vectors().unwrap();
+            let net = v["firings"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|f| f["name"] == n.as_str())
+                .unwrap()["net"]
+                .as_str()
+                .unwrap()
+                .to_string();
+            assert!(!net.starts_with("pflow/"), "{n} ({net}) is skipped ({cat})");
+        }
+    }
+    // Every pflow/* vector reaches a program.
+    let runs: usize = gs
+        .iter()
+        .filter(|g| g.plan.net_id.starts_with("pflow/"))
+        .map(|g| g.cases.len())
+        .sum();
+    let v = conformance::vectors().unwrap();
+    let want = v["firings"]
         .as_array()
         .unwrap()
         .iter()
-        .find(|p| p["name"] == "pflow-tokenmodel")
-        .expect("pflow-tokenmodel in the dependency graph");
-    let manifest = std::path::PathBuf::from(tokenmodel["manifest_path"].as_str().unwrap());
-    let theirs = manifest
-        .parent()
-        .unwrap()
-        .join("../pflow-cel/testdata/conformance.json");
-    let theirs = std::fs::read(&theirs).unwrap_or_else(|e| panic!("{}: {e}", theirs.display()));
-    assert_eq!(
-        conformance::sha256_hex(&theirs),
-        conformance::VECTORS_SHA256,
-        "pflow-rs at the pinned rev has different vectors: copy them to testdata/ and review"
-    );
+        .filter(|f| f["net"].as_str().unwrap_or("").starts_with("pflow/"))
+        .count();
+    assert_eq!(runs, want);
 }
 
-/// Every vector is run by the program generated from its net, or listed in
-/// testdata/conformance-skips.json with a reason; every listed net is still
-/// refused, with the refusal the list names.
+/// The manifest realizes every counted element of every standard, and is
+/// tied to the standards dump.
 #[test]
-fn every_conformance_vector_is_run_or_skipped() {
-    let audit = conformance::audit().unwrap_or_else(|e| panic!("{e}"));
-    let v = conformance::vectors().unwrap();
-    let total = v["firings"].as_array().unwrap().len();
-    let run: usize = audit.run.values().map(Vec::len).sum();
-    let skipped: usize = audit.skipped.values().map(Vec::len).sum();
-    assert_eq!(run + skipped, total);
-    // The nets this backend runs today.
-    let programs: Vec<&str> = audit.run.keys().map(String::as_str).collect();
+fn manifest_has_no_gaps() {
+    let gs: Vec<_> = examples::all()
+        .iter()
+        .filter(|s| s.is_standard())
+        .map(|s| workspace::generate_program(s).unwrap())
+        .collect();
+    let refs: Vec<&workspace::Generated> = gs.iter().collect();
+    let m = manifest::manifest(&refs).unwrap();
+    assert_eq!(m["format"], "pflow-contract-manifest");
+    assert_eq!(m["kind"], "realizations");
+    assert_eq!(m["backend"], "anchor");
     assert_eq!(
-        programs,
-        vec!["bitwrap_erc721", "erc1155", "erc20", "erc721", "gate"]
+        m["standards_sha256"].as_str().unwrap(),
+        conformance::sha256_hex(standards::dump().as_bytes())
     );
-    // Each program's generated case file holds exactly its vectors.
-    for schema in examples::all() {
-        let g = pflow_solana::generate(&schema).unwrap();
-        let want = audit.run.get(&schema.name).cloned().unwrap_or_default();
-        let got: Vec<String> = g
-            .conformance_json
-            .map(|c| {
-                let c: serde_json::Value = serde_json::from_str(&c).unwrap();
-                c["cases"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .map(|c| c["name"].as_str().unwrap().to_string())
-                    .collect()
-            })
-            .unwrap_or_default();
-        assert_eq!(got, want, "{}", schema.name);
+    let nets = m["nets"].as_array().unwrap();
+    assert_eq!(nets.len(), 14);
+    for n in nets {
+        assert_eq!(n["status"], "generated", "{}", n["net"]);
+        assert_eq!(n["gaps"], serde_json::json!([]), "{}: gaps", n["net"]);
     }
-    // Only disagreements are listed for nets a program runs.
-    for s in conformance::skips().unwrap() {
-        if audit.run.values().flatten().any(|n| *n == s.vector) {
-            assert_eq!(s.category, Category::Disagreement, "{}", s.vector);
-        }
-    }
+    let table = parity::table(&refs);
+    assert_eq!(table.lines().count(), 2 + 14);
 }
 
+/// The committed manifest and README table are what the generator makes
+/// (the `check` command does this too; this keeps `cargo test` honest).
 #[test]
-fn a_vector_that_cannot_be_called_is_said_so() {
-    let g = pflow_solana::generate(&examples::erc20()).unwrap();
-    let c: serde_json::Value = serde_json::from_str(&g.conformance_json.unwrap()).unwrap();
-    let case = |name: &str| -> serde_json::Value {
-        c["cases"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|c| c["name"] == name)
-            .unwrap()
-            .clone()
-    };
-    assert_eq!(
-        case("erc20-transfer-negative-amount")["encode_error"],
-        "amount: -5 is not a u64"
+fn committed_manifest_is_fresh() {
+    let gs: Vec<_> = examples::all()
+        .iter()
+        .map(|s| workspace::generate_program(s).unwrap())
+        .collect();
+    let refs: Vec<&workspace::Generated> = gs.iter().collect();
+    let want = workspace::pretty_canonical(&manifest::manifest(&refs).unwrap());
+    let have = std::fs::read_to_string(manifest::PATH).unwrap();
+    assert!(
+        want == have,
+        "manifests/anchor.json is stale: run make generate"
     );
+    let readme = std::fs::read_to_string("README.md").unwrap();
     assert_eq!(
-        case("erc20-unknown-transition")["encode_error"],
-        "the program has no instruction `transfr`"
+        parity::splice(&readme, &parity::table(&refs)).unwrap(),
+        readme
     );
-    assert_eq!(
-        case("erc20-transfer-shadowing")["encode_error"],
-        "binding balances: `transfer` takes no such argument"
-    );
-    // A tampered output still runs: the program's own output decides.
-    let t = case("erc20-transfer-tampered-recipient");
-    assert!(t["encode_error"].is_null());
-    assert_eq!(
-        t["state_out"]["balances"]["0x00000000000000000000000000000000000000b0"],
-        66
-    );
-    // An output naming a place the program does not have cannot be equalled.
-    assert_eq!(
-        case("erc20-unknown-place-out")["out_error"],
-        "marking_out: fees: the program has no such place"
-    );
+    let _ = BTreeMap::<u8, u8>::new();
 }

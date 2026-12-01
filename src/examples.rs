@@ -1,6 +1,8 @@
 //! The nets this repository generates and verifies.
 //!
-//! The ERC nets are pflow-tokenmodel's (`pflow_tokenmodel::erc`: go-pflow's
+//! First the canonical standards, `pflow_tokenmodel::standards::all()`
+//! (`pflow/Ownable` ... `pflow/Combined`), the list every backend
+//! implements identically. Then this repository's local nets: the ERC nets are pflow-tokenmodel's (`pflow_tokenmodel::erc`: go-pflow's
 //! `examples/erc` and bitwrap-io's `erc/` templates), the same schemas pflow-solidity
 //! generates from, so the two backends can be compared program for
 //! contract. `coffeeshop` is this crate's own: the ERC nets have no token
@@ -9,12 +11,45 @@
 //! pflow-cel's token-state net, taken from its conformance vectors, so the
 //! vectors' firings of it run against a program too.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
-use pflow_tokenmodel::{erc, Action, Arc, ArcType, Schema};
+use pflow_tokenmodel::{erc, standards, Action, Arc, ArcType, Schema};
 
-/// Every example, by program name, in the order the README lists them.
-pub fn all() -> Vec<Schema> {
+/// A net to generate: its id (`pflow/ERC20`, or a local net's name), its
+/// schema, and the EIP / OpenZeppelin IRIs its standard keys by element id.
+#[derive(Debug, Clone)]
+pub struct Source {
+    pub net_id: String,
+    pub schema: Schema,
+    pub element_refs: BTreeMap<String, Vec<String>>,
+}
+
+impl Source {
+    pub fn is_standard(&self) -> bool {
+        self.net_id.starts_with("pflow/")
+    }
+}
+
+/// Every net: the canonical standards in list order, then the local nets.
+pub fn all() -> Vec<Source> {
+    let mut v: Vec<Source> = standards::all()
+        .into_iter()
+        .map(|s| Source {
+            net_id: s.id.clone(),
+            element_refs: s.element_refs.clone(),
+            schema: s.schema,
+        })
+        .collect();
+    v.extend(local().into_iter().map(|s| Source {
+        net_id: s.name.clone(),
+        schema: s,
+        element_refs: BTreeMap::new(),
+    }));
+    v
+}
+
+/// This repository's own nets, by program name.
+pub fn local() -> Vec<Schema> {
     vec![
         erc20(),
         erc721(),
@@ -27,8 +62,10 @@ pub fn all() -> Vec<Schema> {
     ]
 }
 
-pub fn by_name(name: &str) -> Option<Schema> {
-    all().into_iter().find(|s| s.name == name)
+pub fn by_name(name: &str) -> Option<Source> {
+    all()
+        .into_iter()
+        .find(|s| s.net_id == name || crate::plan::crate_name(&s.net_id, &s.schema.name) == name)
 }
 
 /// ERC-20 fungible token (SPL-Token-shaped on Solana: u64 amounts).
@@ -67,6 +104,7 @@ fn action(id: &str, guard: &str) -> Action {
         guard: guard.into(),
         event_id: String::new(),
         event_bindings: None::<HashMap<String, String>>,
+        ..Default::default()
     }
 }
 
@@ -148,9 +186,8 @@ pub fn coffeeshop() -> Schema {
 }
 
 /// pflow-cel's `Gate` net (`pflow-cel/Gate` in `testdata/conformance.json`):
-/// weighted, read and inhibitor arcs on token states. The vectors give it
-/// place capacities as well, which a tokenmodel schema cannot carry, so the
-/// program enforces none (see `testdata/conformance-skips.json`).
+/// weighted, read and inhibitor arcs on token states, and place
+/// capacities, which the program enforces.
 pub fn gate() -> Schema {
     let v = crate::conformance::vectors().expect("pinned conformance vectors");
     let mut s = crate::conformance::net_schema(&v, "pflow-cel/Gate").expect("pflow-cel/Gate");

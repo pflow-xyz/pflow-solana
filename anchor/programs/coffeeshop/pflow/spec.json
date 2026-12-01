@@ -1,0 +1,329 @@
+{
+  "actions": {
+    "brew": {
+      "args": [],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ]
+        ],
+        "name": "BrewEvent"
+      },
+      "fn": "brew",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [],
+      "views": []
+    },
+    "close": {
+      "args": [],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ]
+        ],
+        "name": "CloseEvent"
+      },
+      "fn": "close",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [],
+      "views": []
+    },
+    "refund": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "price",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "price",
+            "u64"
+          ]
+        ],
+        "name": "RefundEvent"
+      },
+      "fn": "refund",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "served"
+        }
+      ],
+      "views": []
+    },
+    "reopen": {
+      "args": [],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ]
+        ],
+        "name": "ReopenEvent"
+      },
+      "fn": "reopen",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [],
+      "views": []
+    },
+    "restock": {
+      "args": [],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ]
+        ],
+        "name": "RestockEvent"
+      },
+      "fn": "restock",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [],
+      "views": []
+    },
+    "serve": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "price",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "price",
+            "u64"
+          ]
+        ],
+        "name": "ServeEvent"
+      },
+      "fn": "serve",
+      "instructions": false,
+      "metadata": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "served"
+        }
+      ],
+      "views": []
+    }
+  },
+  "errors": [
+    {
+      "code": 6000,
+      "kind": "not_enabled",
+      "name": "NotEnabled"
+    },
+    {
+      "code": 6001,
+      "kind": "capacity_exceeded",
+      "name": "CapacityExceeded"
+    },
+    {
+      "code": 6002,
+      "kind": "underflow",
+      "name": "Underflow"
+    },
+    {
+      "code": 6003,
+      "kind": "overflow",
+      "name": "Overflow"
+    },
+    {
+      "code": 6004,
+      "kind": "wrong_account",
+      "name": "WrongAccount"
+    },
+    {
+      "code": 6005,
+      "kind": "malformed_bindings",
+      "name": "MalformedBindings"
+    },
+    {
+      "code": 6006,
+      "kind": "guard_error",
+      "name": "GuardError"
+    },
+    {
+      "code": 6007,
+      "kind": "malformed_bindings",
+      "name": "StringTooLong"
+    },
+    {
+      "code": 6008,
+      "kind": "guard_false",
+      "name": "ServeGuard1"
+    },
+    {
+      "code": 6009,
+      "kind": "guard_false",
+      "name": "ServeGuard2"
+    },
+    {
+      "code": 6010,
+      "kind": "guard_false",
+      "name": "RefundGuard1"
+    },
+    {
+      "code": 6011,
+      "kind": "guard_false",
+      "name": "RefundGuard2"
+    }
+  ],
+  "events": [],
+  "genesis": [],
+  "genesis_args": {},
+  "init_entries": [],
+  "interfaces": false,
+  "metadata": [],
+  "name": "coffeeshop",
+  "net": "coffeeshop",
+  "permit_domain": {
+    "lit": "coffeeshop"
+  },
+  "program": "coffeeshop",
+  "program_id": "69nZUtXfi2ZpZBvBtm8gUtUFwJ9V4trx9dtANWPLeQC",
+  "states": [
+    {
+      "id": "beans",
+      "kind": "token",
+      "ty": "u64"
+    },
+    {
+      "id": "cups",
+      "kind": "token",
+      "ty": "u64"
+    },
+    {
+      "id": "open",
+      "kind": "token",
+      "ty": "u64"
+    },
+    {
+      "id": "closed",
+      "kind": "token",
+      "ty": "u64"
+    },
+    {
+      "entry": "ServedEntry",
+      "id": "served",
+      "keys": [
+        "address"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    },
+    {
+      "id": "revenue",
+      "kind": "scalar",
+      "ty": "u64"
+    }
+  ],
+  "structs": {},
+  "views": []
+}

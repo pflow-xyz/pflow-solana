@@ -1,0 +1,330 @@
+{
+  "cases": [
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x000000000000000000000000000000000000c0de"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "done": 0,
+        "lock": 0,
+        "permit": 2,
+        "ready": 2
+      },
+      "name": "gate-step",
+      "net": "pflow-cel/Gate",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "caller": "0x000000000000000000000000000000000000c0de",
+            "seq": 1
+          },
+          "name": "StepEvent"
+        },
+        "marking": {
+          "done": 1,
+          "lock": 0,
+          "permit": 2,
+          "ready": 1
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "step"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x000000000000000000000000000000000000c0de"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "lock",
+        "valid": false,
+        "violation": "inhibited"
+      },
+      "marking_in": {
+        "done": 0,
+        "lock": 1,
+        "permit": 2,
+        "ready": 2
+      },
+      "name": "gate-step-inhibited",
+      "net": "pflow-cel/Gate",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "NotEnabled"
+      },
+      "recomputed": {},
+      "transition": "step"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x000000000000000000000000000000000000c0de"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "permit",
+        "valid": false,
+        "violation": "insufficient_tokens"
+      },
+      "marking_in": {
+        "done": 0,
+        "lock": 0,
+        "permit": 1,
+        "ready": 2
+      },
+      "name": "gate-step-read-short",
+      "net": "pflow-cel/Gate",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "NotEnabled"
+      },
+      "recomputed": {},
+      "transition": "step"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x000000000000000000000000000000000000c0de"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "permit",
+        "valid": false,
+        "violation": "marking_mismatch"
+      },
+      "marking_in": {
+        "done": 0,
+        "lock": 0,
+        "permit": 2,
+        "ready": 2
+      },
+      "name": "gate-step-read-consumed",
+      "net": "pflow-cel/Gate",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "caller": "0x000000000000000000000000000000000000c0de",
+            "seq": 1
+          },
+          "name": "StepEvent"
+        },
+        "marking": {
+          "done": 1,
+          "lock": 0,
+          "permit": 2,
+          "ready": 1
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "step"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x000000000000000000000000000000000000c0de"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "ready",
+        "valid": false,
+        "violation": "marking_mismatch"
+      },
+      "marking_in": {
+        "done": 0,
+        "lock": 0,
+        "permit": 2,
+        "ready": 2
+      },
+      "name": "gate-step-tampered",
+      "net": "pflow-cel/Gate",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "caller": "0x000000000000000000000000000000000000c0de",
+            "seq": 1
+          },
+          "name": "StepEvent"
+        },
+        "marking": {
+          "done": 1,
+          "lock": 0,
+          "permit": 2,
+          "ready": 1
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "step"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x000000000000000000000000000000000000c0de"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "ready",
+        "valid": false,
+        "violation": "insufficient_tokens"
+      },
+      "marking_in": {
+        "done": 0,
+        "lock": 0,
+        "permit": 0,
+        "ready": 1
+      },
+      "name": "gate-pair-short",
+      "net": "pflow-cel/Gate",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "NotEnabled"
+      },
+      "recomputed": {},
+      "transition": "pair"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x000000000000000000000000000000000000c0de"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "done",
+        "valid": false,
+        "violation": "capacity_exceeded"
+      },
+      "marking_in": {
+        "done": 2,
+        "lock": 0,
+        "permit": 0,
+        "ready": 2
+      },
+      "name": "gate-pair-over-capacity",
+      "net": "pflow-cel/Gate",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "CapacityExceeded"
+      },
+      "recomputed": {},
+      "transition": "pair"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x000000000000000000000000000000000000c0de"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "done": 0,
+        "lock": 0,
+        "permit": 0,
+        "ready": 3
+      },
+      "name": "gate-cycle-at-capacity",
+      "net": "pflow-cel/Gate",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "caller": "0x000000000000000000000000000000000000c0de",
+            "seq": 1
+          },
+          "name": "CycleEvent"
+        },
+        "marking": {
+          "done": 0,
+          "lock": 0,
+          "permit": 0,
+          "ready": 3
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "cycle"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x000000000000000000000000000000000000c0de"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "ready",
+        "valid": false,
+        "violation": "capacity_exceeded"
+      },
+      "marking_in": {
+        "done": 0,
+        "lock": 0,
+        "permit": 0,
+        "ready": 3
+      },
+      "name": "gate-refill-at-capacity",
+      "net": "pflow-cel/Gate",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "CapacityExceeded"
+      },
+      "recomputed": {},
+      "transition": "refill"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "ready",
+        "valid": false,
+        "violation": "malformed_marking"
+      },
+      "name": "gate-negative-tokens",
+      "net": "pflow-cel/Gate",
+      "transition": "refill",
+      "why": "marking_in: malformed_marking at ready: in: want a non-negative integer"
+    }
+  ],
+  "suite": "pflow-cel/conformance.json@3",
+  "vectors_sha256": "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418"
+}
