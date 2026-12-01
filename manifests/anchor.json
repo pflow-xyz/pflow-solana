@@ -141,6 +141,24 @@
           "text": "let access: Option<bool> = Some(s_roles_role_admin_role_caller);\nrequire!(access != Some(false), PflowError::AccessControlUnauthorizedAccount);"
         },
         {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControl#arc:grantRole->roles",
+          "symbol": "pflow_access_control.grant_role",
+          "text": "// output arc roles[role][account]\ne.value = true;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControl#arc:roles->renounceRole",
+          "symbol": "pflow_access_control.renounce_role",
+          "text": "// input arc roles[role][callerConfirmation]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControl#arc:roles->revokeRole",
+          "symbol": "pflow_access_control.revoke_role",
+          "text": "// input arc roles[role][account]\ne.value = false;"
+        },
+        {
           "artifact_kind": "anchor.require",
           "element": "pflow/AccessControl#clause:grantRole/1",
           "symbol": "pflow_access_control.grant_role.g1",
@@ -201,13 +219,13 @@
           "text": "let g1: Option<bool> = Some(s_roles_role_account);\nrequire!(g1 == Some(true), PflowError::RevokeRoleGuard1);"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/AccessControl#interface:IAccessControl",
           "symbol": "pflow_access_control.supports_interface",
           "text": "interface_id == [0x79, 0x65, 0xdb, 0x0b] /* IAccessControl */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/AccessControl#interface:IERC165",
           "symbol": "pflow_access_control.supports_interface",
           "text": "interface_id == [0x01, 0xff, 0xc9, 0xa7] /* IERC165 */"
@@ -223,6 +241,12 @@
           "element": "pflow/AccessControl#place:roles",
           "symbol": "pflow_access_control.RolesEntry",
           "text": null
+        },
+        {
+          "artifact_kind": "anchor.constant",
+          "element": "pflow/AccessControl#role:DEFAULT_ADMIN_ROLE",
+          "symbol": "pflow_access_control",
+          "text": "[0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8]"
         },
         {
           "artifact_kind": "anchor.instruction",
@@ -547,6 +571,102 @@
           "text": "let access: Option<bool> = Some(s_roles_role_admin_role_caller);\nrequire!(access != Some(false), PflowError::AccessControlUnauthorizedAccount);"
         },
         {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControlEnumerable#arc:grantRole->roleMemberCount",
+          "symbol": "pflow_access_control_enumerable.grant_role",
+          "text": "// output arc roleMemberCount[role]\ne.value = rt::credit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControlEnumerable#arc:grantRole->roleMemberPositions",
+          "symbol": "pflow_access_control_enumerable.grant_role",
+          "text": "// output arc roleMemberPositions[role][account]\ne.value = rt::credit(e.value, index)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControlEnumerable#arc:grantRole->roleMembers",
+          "symbol": "pflow_access_control_enumerable.grant_role",
+          "text": "// output arc roleMembers[role][index]\ne.value = account;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControlEnumerable#arc:grantRole->roles",
+          "symbol": "pflow_access_control_enumerable.grant_role",
+          "text": "// output arc roles[role][account]\ne.value = true;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControlEnumerable#arc:renounceRole->roleMembers",
+          "symbol": "pflow_access_control_enumerable.renounce_role",
+          "text": "// output arc roleMembers[role][index]\ne.value = moved;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControlEnumerable#arc:revokeRole->roleMembers",
+          "symbol": "pflow_access_control_enumerable.revoke_role",
+          "text": "// output arc roleMembers[role][index]\ne.value = moved;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControlEnumerable#arc:roleMemberCount->renounceRole",
+          "symbol": "pflow_access_control_enumerable.renounce_role",
+          "text": "// input arc roleMemberCount[role]\ne.value = rt::debit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControlEnumerable#arc:roleMemberCount->revokeRole",
+          "symbol": "pflow_access_control_enumerable.revoke_role",
+          "text": "// input arc roleMemberCount[role]\ne.value = rt::debit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControlEnumerable#arc:roleMemberPositions->renounceRole",
+          "symbol": "pflow_access_control_enumerable.renounce_role",
+          "text": "// input arc roleMemberPositions[role][callerConfirmation]\ne.value = rt::debit(e.value, index)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControlEnumerable#arc:roleMemberPositions->renounceRole~2",
+          "symbol": "pflow_access_control_enumerable.renounce_role",
+          "text": "// input arc roleMemberPositions[role][moved]\ne.value = rt::debit(e.value, shift)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControlEnumerable#arc:roleMemberPositions->revokeRole",
+          "symbol": "pflow_access_control_enumerable.revoke_role",
+          "text": "// input arc roleMemberPositions[role][account]\ne.value = rt::debit(e.value, index)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControlEnumerable#arc:roleMemberPositions->revokeRole~2",
+          "symbol": "pflow_access_control_enumerable.revoke_role",
+          "text": "// input arc roleMemberPositions[role][moved]\ne.value = rt::debit(e.value, shift)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControlEnumerable#arc:roleMembers->renounceRole",
+          "symbol": "pflow_access_control_enumerable.renounce_role",
+          "text": "// input arc roleMembers[role][count]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControlEnumerable#arc:roleMembers->revokeRole",
+          "symbol": "pflow_access_control_enumerable.revoke_role",
+          "text": "// input arc roleMembers[role][count]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControlEnumerable#arc:roles->renounceRole",
+          "symbol": "pflow_access_control_enumerable.renounce_role",
+          "text": "// input arc roles[role][callerConfirmation]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/AccessControlEnumerable#arc:roles->revokeRole",
+          "symbol": "pflow_access_control_enumerable.revoke_role",
+          "text": "// input arc roles[role][account]\ne.value = false;"
+        },
+        {
           "artifact_kind": "anchor.require",
           "element": "pflow/AccessControlEnumerable#clause:grantRole/1",
           "symbol": "pflow_access_control_enumerable.grant_role.g1",
@@ -661,19 +781,19 @@
           "text": "let g1: Option<bool> = Some(s_roles_role_account);\nrequire!(g1 == Some(true), PflowError::RevokeRoleGuard1);\nlet g2: Option<bool> = rt::eq(Some(index as i64), Some(s_role_member_positions_role_account as i64));\nrequire!(g2 == Some(true), PflowError::RevokeRoleGuard2);\nlet g3: Option<bool> = rt::eq(Some(count as i64), Some(s_role_member_count_role as i64));\nrequire!(g3 == Some(true), PflowError::RevokeRoleGuard3);\nlet g4: Option<bool> = rt::eq(Some(shift as i64), rt::sub(Some(s_role_member_count_role as i64), Some(index as i64)));\nrequire!(g4 == Some(true), PflowError::RevokeRoleGuard4);\nlet g5: Option<bool> = rt::or(rt::and(rt::eq(Some(index as i64), Some(count as i64)), Some(moved == Pubkey::default())), rt::and(rt::not(rt::eq(Some(index as i64), Some(count as i64))), Some(moved == s_role_members_role_count)));\nrequire!(g5 == Some(true), PflowError::RevokeRoleGuard5);"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/AccessControlEnumerable#interface:IAccessControl",
           "symbol": "pflow_access_control_enumerable.supports_interface",
           "text": "interface_id == [0x79, 0x65, 0xdb, 0x0b] /* IAccessControl */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/AccessControlEnumerable#interface:IAccessControlEnumerable",
           "symbol": "pflow_access_control_enumerable.supports_interface",
           "text": "interface_id == [0x5a, 0x05, 0x18, 0x0f] /* IAccessControlEnumerable */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/AccessControlEnumerable#interface:IERC165",
           "symbol": "pflow_access_control_enumerable.supports_interface",
           "text": "interface_id == [0x01, 0xff, 0xc9, 0xa7] /* IERC165 */"
@@ -707,6 +827,12 @@
           "element": "pflow/AccessControlEnumerable#place:roles",
           "symbol": "pflow_access_control_enumerable.RolesEntry",
           "text": null
+        },
+        {
+          "artifact_kind": "anchor.constant",
+          "element": "pflow/AccessControlEnumerable#role:DEFAULT_ADMIN_ROLE",
+          "symbol": "pflow_access_control_enumerable",
+          "text": "[0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8]"
         },
         {
           "artifact_kind": "anchor.instruction",
@@ -1646,7 +1772,32 @@
         }
       ],
       "file": "anchor/programs/pflow_combined/src/lib.rs",
-      "gaps": [],
+      "gaps": [
+        {
+          "element": "pflow/Combined#constraint:fungibleConservation",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        },
+        {
+          "element": "pflow/Combined#constraint:tokenTokenSupply",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        },
+        {
+          "element": "pflow/Combined#constraint:vaultSharesConservation",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        },
+        {
+          "element": "pflow/Combined#constraint:vestClaimedWithinTotal",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        },
+        {
+          "element": "pflow/Combined#constraint:vestOwnership",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        },
+        {
+          "element": "pflow/Combined#constraint:vestSupply",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        }
+      ],
       "net": "pflow/Combined",
       "realizations": [
         {
@@ -1786,6 +1937,540 @@
           "element": "pflow/Combined#acl:vestTransferFrom/3",
           "symbol": "pflow_combined.vest_transfer_from.g3",
           "text": "let g3: Option<bool> = rt::or(rt::or(Some(caller == s_vest_owners_token_id), Some(s_vest_token_approvals_token_id == caller)), Some(s_vest_operator_approvals_vest_owners_token_id_caller));\nrequire!(g3 == Some(true), PflowError::ERC721InsufficientApproval);"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:allowances->approve",
+          "symbol": "pflow_combined.approve",
+          "text": "// input arc allowances[caller][spender]\ne.value = rt::debit(e.value, current)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:allowances->transferFrom",
+          "symbol": "pflow_combined.transfer_from",
+          "text": "// input arc allowances[from][caller]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:approve->allowances",
+          "symbol": "pflow_combined.approve",
+          "text": "// output arc allowances[caller][spender]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:balances->burn",
+          "symbol": "pflow_combined.burn",
+          "text": "// input arc balances[caller]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:balances->transfer",
+          "symbol": "pflow_combined.transfer",
+          "text": "// input arc balances[caller]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:balances->transferFrom",
+          "symbol": "pflow_combined.transfer_from",
+          "text": "// input arc balances[from]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:balances->vaultDeposit",
+          "symbol": "pflow_combined.vault_deposit",
+          "text": "// input arc balances[caller]\ne.value = rt::debit(e.value, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:balances->vaultMint",
+          "symbol": "pflow_combined.vault_mint",
+          "text": "// input arc balances[caller]\ne.value = rt::debit(e.value, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:balances->vestCreate",
+          "symbol": "pflow_combined.vest_create",
+          "text": "// input arc balances[caller]\ne.value = rt::debit(e.value, total)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:grantRole->roles",
+          "symbol": "pflow_combined.grant_role",
+          "text": "// output arc roles[role][account]\ne.value = true;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:mint->balances",
+          "symbol": "pflow_combined.mint",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:mint->totalSupply",
+          "symbol": "pflow_combined.mint",
+          "text": "// output arc totalSupply\nctx.accounts.marking.total_supply = rt::credit(ctx.accounts.marking.total_supply, amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:roles->renounceRole",
+          "symbol": "pflow_combined.renounce_role",
+          "text": "// input arc roles[role][callerConfirmation]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:roles->revokeRole",
+          "symbol": "pflow_combined.revoke_role",
+          "text": "// input arc roles[role][account]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:tokenBalances->tokenBurn",
+          "symbol": "pflow_combined.token_burn",
+          "text": "// input arc tokenBalances[id][account]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:tokenBalances->tokenBurnBatch",
+          "symbol": "pflow_combined.token_burn_batch",
+          "text": "// batch input arc on tokenBalances"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:tokenBalances->tokenSafeBatchTransferFrom",
+          "symbol": "pflow_combined.token_safe_batch_transfer_from",
+          "text": "// batch input arc on tokenBalances"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:tokenBalances->tokenSafeTransferFrom",
+          "symbol": "pflow_combined.token_safe_transfer_from",
+          "text": "// input arc tokenBalances[id][from]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:tokenMint->tokenBalances",
+          "symbol": "pflow_combined.token_mint",
+          "text": "// output arc tokenBalances[id][to]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:tokenMint->tokenSupply",
+          "symbol": "pflow_combined.token_mint",
+          "text": "// output arc tokenSupply[id]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:tokenMintBatch->tokenBalances",
+          "symbol": "pflow_combined.token_mint_batch",
+          "text": "// batch output arc on tokenBalances"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:tokenMintBatch->tokenSupply",
+          "symbol": "pflow_combined.token_mint_batch",
+          "text": "// batch output arc on tokenSupply"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:tokenOperatorApprovals->tokenSetApprovalForAll",
+          "symbol": "pflow_combined.token_set_approval_for_all",
+          "text": "// input arc tokenOperatorApprovals[caller][operator]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:tokenSafeBatchTransferFrom->tokenBalances",
+          "symbol": "pflow_combined.token_safe_batch_transfer_from",
+          "text": "// batch output arc on tokenBalances"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:tokenSafeTransferFrom->tokenBalances",
+          "symbol": "pflow_combined.token_safe_transfer_from",
+          "text": "// output arc tokenBalances[id][to]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:tokenSetApprovalForAll->tokenOperatorApprovals",
+          "symbol": "pflow_combined.token_set_approval_for_all",
+          "text": "// output arc tokenOperatorApprovals[caller][operator]\ne.value = approved;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:tokenSupply->tokenBurn",
+          "symbol": "pflow_combined.token_burn",
+          "text": "// input arc tokenSupply[id]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:tokenSupply->tokenBurnBatch",
+          "symbol": "pflow_combined.token_burn_batch",
+          "text": "// batch input arc on tokenSupply"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:totalSupply->burn",
+          "symbol": "pflow_combined.burn",
+          "text": "// input arc totalSupply\nctx.accounts.marking.total_supply = rt::debit(ctx.accounts.marking.total_supply, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:transfer->balances",
+          "symbol": "pflow_combined.transfer",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:transferFrom->balances",
+          "symbol": "pflow_combined.transfer_from",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultAllowances->vaultApprove",
+          "symbol": "pflow_combined.vault_approve",
+          "text": "// input arc vaultAllowances[caller][spender]\ne.value = rt::debit(e.value, current)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultAllowances->vaultRedeem",
+          "symbol": "pflow_combined.vault_redeem",
+          "text": "// input arc vaultAllowances[shareOwner][caller]\ne.value = rt::debit(e.value, allowance_spent)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultAllowances->vaultTransferFrom",
+          "symbol": "pflow_combined.vault_transfer_from",
+          "text": "// input arc vaultAllowances[from][caller]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultAllowances->vaultWithdraw",
+          "symbol": "pflow_combined.vault_withdraw",
+          "text": "// input arc vaultAllowances[shareOwner][caller]\ne.value = rt::debit(e.value, allowance_spent)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultApprove->vaultAllowances",
+          "symbol": "pflow_combined.vault_approve",
+          "text": "// output arc vaultAllowances[caller][spender]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultBalances->vaultRedeem",
+          "symbol": "pflow_combined.vault_redeem",
+          "text": "// input arc vaultBalances[shareOwner]\ne.value = rt::debit(e.value, shares)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultBalances->vaultTransfer",
+          "symbol": "pflow_combined.vault_transfer",
+          "text": "// input arc vaultBalances[caller]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultBalances->vaultTransferFrom",
+          "symbol": "pflow_combined.vault_transfer_from",
+          "text": "// input arc vaultBalances[from]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultBalances->vaultWithdraw",
+          "symbol": "pflow_combined.vault_withdraw",
+          "text": "// input arc vaultBalances[shareOwner]\ne.value = rt::debit(e.value, shares)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultDeposit->vaultBalances",
+          "symbol": "pflow_combined.vault_deposit",
+          "text": "// output arc vaultBalances[receiver]\ne.value = rt::credit(e.value, shares)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultDeposit->vaultTotalAssets",
+          "symbol": "pflow_combined.vault_deposit",
+          "text": "// output arc vaultTotalAssets\nctx.accounts.marking.vault_total_assets = rt::credit(ctx.accounts.marking.vault_total_assets, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultDeposit->vaultTotalSupply",
+          "symbol": "pflow_combined.vault_deposit",
+          "text": "// output arc vaultTotalSupply\nctx.accounts.marking.vault_total_supply = rt::credit(ctx.accounts.marking.vault_total_supply, shares)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultHarvest->totalSupply",
+          "symbol": "pflow_combined.vault_harvest",
+          "text": "// output arc totalSupply\nctx.accounts.marking.total_supply = rt::credit(ctx.accounts.marking.total_supply, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultHarvest->vaultTotalAssets",
+          "symbol": "pflow_combined.vault_harvest",
+          "text": "// output arc vaultTotalAssets\nctx.accounts.marking.vault_total_assets = rt::credit(ctx.accounts.marking.vault_total_assets, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultMint->vaultBalances",
+          "symbol": "pflow_combined.vault_mint",
+          "text": "// output arc vaultBalances[receiver]\ne.value = rt::credit(e.value, shares)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultMint->vaultTotalAssets",
+          "symbol": "pflow_combined.vault_mint",
+          "text": "// output arc vaultTotalAssets\nctx.accounts.marking.vault_total_assets = rt::credit(ctx.accounts.marking.vault_total_assets, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultMint->vaultTotalSupply",
+          "symbol": "pflow_combined.vault_mint",
+          "text": "// output arc vaultTotalSupply\nctx.accounts.marking.vault_total_supply = rt::credit(ctx.accounts.marking.vault_total_supply, shares)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultRedeem->balances",
+          "symbol": "pflow_combined.vault_redeem",
+          "text": "// output arc balances[receiver]\ne.value = rt::credit(e.value, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultTotalAssets->vaultRedeem",
+          "symbol": "pflow_combined.vault_redeem",
+          "text": "// input arc vaultTotalAssets\nctx.accounts.marking.vault_total_assets = rt::debit(ctx.accounts.marking.vault_total_assets, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultTotalAssets->vaultWithdraw",
+          "symbol": "pflow_combined.vault_withdraw",
+          "text": "// input arc vaultTotalAssets\nctx.accounts.marking.vault_total_assets = rt::debit(ctx.accounts.marking.vault_total_assets, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultTotalSupply->vaultRedeem",
+          "symbol": "pflow_combined.vault_redeem",
+          "text": "// input arc vaultTotalSupply\nctx.accounts.marking.vault_total_supply = rt::debit(ctx.accounts.marking.vault_total_supply, shares)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultTotalSupply->vaultWithdraw",
+          "symbol": "pflow_combined.vault_withdraw",
+          "text": "// input arc vaultTotalSupply\nctx.accounts.marking.vault_total_supply = rt::debit(ctx.accounts.marking.vault_total_supply, shares)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultTransfer->vaultBalances",
+          "symbol": "pflow_combined.vault_transfer",
+          "text": "// output arc vaultBalances[to]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultTransferFrom->vaultBalances",
+          "symbol": "pflow_combined.vault_transfer_from",
+          "text": "// output arc vaultBalances[to]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vaultWithdraw->balances",
+          "symbol": "pflow_combined.vault_withdraw",
+          "text": "// output arc balances[receiver]\ne.value = rt::credit(e.value, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestApprove->vestTokenApprovals",
+          "symbol": "pflow_combined.vest_approve",
+          "text": "// output arc vestTokenApprovals[tokenId]\ne.value = to;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestBalances->vestBurn",
+          "symbol": "pflow_combined.vest_burn",
+          "text": "// input arc vestBalances[from]\ne.value = rt::debit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestBalances->vestSafeTransferFrom",
+          "symbol": "pflow_combined.vest_safe_transfer_from",
+          "text": "// input arc vestBalances[from]\ne.value = rt::debit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestBalances->vestTransferFrom",
+          "symbol": "pflow_combined.vest_transfer_from",
+          "text": "// input arc vestBalances[from]\ne.value = rt::debit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestClaim->balances",
+          "symbol": "pflow_combined.vest_claim",
+          "text": "// output arc balances[caller]\ne.value = rt::credit(e.value, claim_amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestClaim->vestClaimed",
+          "symbol": "pflow_combined.vest_claim",
+          "text": "// output arc vestClaimed[tokenId]\ne.value = rt::credit(e.value, claim_amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestClaimed->vestBurn",
+          "symbol": "pflow_combined.vest_burn",
+          "text": "// input arc vestClaimed[tokenId]\ne.value = rt::debit(e.value, claimed_amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestCreate->vestBalances",
+          "symbol": "pflow_combined.vest_create",
+          "text": "// output arc vestBalances[beneficiary]\ne.value = rt::credit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestCreate->vestCreators",
+          "symbol": "pflow_combined.vest_create",
+          "text": "// output arc vestCreators[tokenId]\ne.value = caller;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestCreate->vestNextTokenId",
+          "symbol": "pflow_combined.vest_create",
+          "text": "// output arc vestNextTokenId\nctx.accounts.marking.vest_next_token_id = rt::credit(ctx.accounts.marking.vest_next_token_id, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestCreate->vestOwners",
+          "symbol": "pflow_combined.vest_create",
+          "text": "// output arc vestOwners[tokenId]\ne.value = beneficiary;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestCreate->vestSchedules",
+          "symbol": "pflow_combined.vest_create",
+          "text": "// output arc vestSchedules[tokenId]\ne.value = schedule;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestCreate->vestTotalLocked",
+          "symbol": "pflow_combined.vest_create",
+          "text": "// output arc vestTotalLocked\nctx.accounts.marking.vest_total_locked = rt::credit(ctx.accounts.marking.vest_total_locked, total)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestCreators->vestBurn",
+          "symbol": "pflow_combined.vest_burn",
+          "text": "// input arc vestCreators[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestOperatorApprovals->vestSetApprovalForAll",
+          "symbol": "pflow_combined.vest_set_approval_for_all",
+          "text": "// input arc vestOperatorApprovals[caller][operator]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestOwners->vestBurn",
+          "symbol": "pflow_combined.vest_burn",
+          "text": "// input arc vestOwners[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestOwners->vestSafeTransferFrom",
+          "symbol": "pflow_combined.vest_safe_transfer_from",
+          "text": "// input arc vestOwners[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestOwners->vestTransferFrom",
+          "symbol": "pflow_combined.vest_transfer_from",
+          "text": "// input arc vestOwners[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestRevoke->balances",
+          "symbol": "pflow_combined.vest_revoke",
+          "text": "// output arc balances[caller]\ne.value = rt::credit(e.value, unvested_amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestRevoke->vestSchedules",
+          "symbol": "pflow_combined.vest_revoke",
+          "text": "// output arc vestSchedules[tokenId]\ne.value = revoked;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestSafeTransferFrom->vestBalances",
+          "symbol": "pflow_combined.vest_safe_transfer_from",
+          "text": "// output arc vestBalances[to]\ne.value = rt::credit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestSafeTransferFrom->vestOwners",
+          "symbol": "pflow_combined.vest_safe_transfer_from",
+          "text": "// output arc vestOwners[tokenId]\ne.value = to;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestSchedules->vestBurn",
+          "symbol": "pflow_combined.vest_burn",
+          "text": "// input arc vestSchedules[tokenId]\ne.value = VestingSchedule::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestSchedules->vestRevoke",
+          "symbol": "pflow_combined.vest_revoke",
+          "text": "// input arc vestSchedules[tokenId]\ne.value = VestingSchedule::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestSetApprovalForAll->vestOperatorApprovals",
+          "symbol": "pflow_combined.vest_set_approval_for_all",
+          "text": "// output arc vestOperatorApprovals[caller][operator]\ne.value = approved;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestTokenApprovals->vestApprove",
+          "symbol": "pflow_combined.vest_approve",
+          "text": "// input arc vestTokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestTokenApprovals->vestBurn",
+          "symbol": "pflow_combined.vest_burn",
+          "text": "// input arc vestTokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestTokenApprovals->vestSafeTransferFrom",
+          "symbol": "pflow_combined.vest_safe_transfer_from",
+          "text": "// input arc vestTokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestTokenApprovals->vestTransferFrom",
+          "symbol": "pflow_combined.vest_transfer_from",
+          "text": "// input arc vestTokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestTotalLocked->vestClaim",
+          "symbol": "pflow_combined.vest_claim",
+          "text": "// input arc vestTotalLocked\nctx.accounts.marking.vest_total_locked = rt::debit(ctx.accounts.marking.vest_total_locked, claim_amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestTotalLocked->vestRevoke",
+          "symbol": "pflow_combined.vest_revoke",
+          "text": "// input arc vestTotalLocked\nctx.accounts.marking.vest_total_locked = rt::debit(ctx.accounts.marking.vest_total_locked, unvested_amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestTransferFrom->vestBalances",
+          "symbol": "pflow_combined.vest_transfer_from",
+          "text": "// output arc vestBalances[to]\ne.value = rt::credit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Combined#arc:vestTransferFrom->vestOwners",
+          "symbol": "pflow_combined.vest_transfer_from",
+          "text": "// output arc vestOwners[tokenId]\ne.value = to;"
         },
         {
           "artifact_kind": "anchor.require",
@@ -2646,13 +3331,13 @@
           "text": "let g1: Option<bool> = rt::not(Some(to == Pubkey::default()));\nrequire!(g1 == Some(true), PflowError::ERC721InvalidReceiver);\nlet g2: Option<bool> = rt::not(Some(s_vest_owners_token_id == Pubkey::default()));\nrequire!(g2 == Some(true), PflowError::ERC721NonexistentToken);\nlet g3: Option<bool> = rt::or(rt::or(Some(caller == s_vest_owners_token_id), Some(s_vest_token_approvals_token_id == caller)), Some(s_vest_operator_approvals_vest_owners_token_id_caller));\nrequire!(g3 == Some(true), PflowError::ERC721InsufficientApproval);\nlet g4: Option<bool> = Some(s_vest_owners_token_id == from);\nrequire!(g4 == Some(true), PflowError::ERC721IncorrectOwner);"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/Combined#interface:IAccessControl",
           "symbol": "pflow_combined.supports_interface",
           "text": "interface_id == [0x79, 0x65, 0xdb, 0x0b] /* IAccessControl */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/Combined#interface:IERC165",
           "symbol": "pflow_combined.supports_interface",
           "text": "interface_id == [0x01, 0xff, 0xc9, 0xa7] /* IERC165 */"
@@ -2782,6 +3467,18 @@
           "element": "pflow/Combined#place:vestTotalLocked",
           "symbol": "pflow_combined.Marking.vest_total_locked",
           "text": null
+        },
+        {
+          "artifact_kind": "anchor.constant",
+          "element": "pflow/Combined#role:DEFAULT_ADMIN_ROLE",
+          "symbol": "pflow_combined",
+          "text": "[0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8]"
+        },
+        {
+          "artifact_kind": "anchor.constant",
+          "element": "pflow/Combined#role:MINTER_ROLE",
+          "symbol": "pflow_combined",
+          "text": "[159u8, 45u8, 240u8, 254u8, 210u8, 199u8, 118u8, 72u8, 222u8, 88u8, 96u8, 164u8, 204u8, 80u8, 140u8, 208u8, 129u8, 140u8, 133u8, 184u8, 184u8, 161u8, 171u8, 76u8, 238u8, 239u8, 141u8, 152u8, 28u8, 137u8, 86u8, 166u8]"
         },
         {
           "artifact_kind": "anchor.instruction",
@@ -3156,19 +3853,19 @@
           "text": null
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/Combined#view:decimals",
           "symbol": "pflow_combined.decimals",
           "text": "returns u8 as return data"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/Combined#view:name",
           "symbol": "pflow_combined.name",
           "text": "returns String as return data"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/Combined#view:symbol",
           "symbol": "pflow_combined.symbol",
           "text": "returns String as return data"
@@ -4103,7 +4800,12 @@
         }
       ],
       "file": "anchor/programs/pflow_erc1155/src/lib.rs",
-      "gaps": [],
+      "gaps": [
+        {
+          "element": "pflow/ERC1155#constraint:tokenSupply",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        }
+      ],
       "net": "pflow/ERC1155",
       "realizations": [
         {
@@ -4159,6 +4861,108 @@
           "element": "pflow/ERC1155#acl:safeTransferFrom/1",
           "symbol": "pflow_erc1155.safe_transfer_from.g1",
           "text": "let g1: Option<bool> = rt::or(Some(caller == from), Some(s_operator_approvals_from_caller));\nrequire!(g1 == Some(true), PflowError::ERC1155MissingApprovalForAll);"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1155#arc:balances->burn",
+          "symbol": "pflow_erc1155.burn",
+          "text": "// input arc balances[id][account]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1155#arc:balances->burnBatch",
+          "symbol": "pflow_erc1155.burn_batch",
+          "text": "// batch input arc on balances"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1155#arc:balances->safeBatchTransferFrom",
+          "symbol": "pflow_erc1155.safe_batch_transfer_from",
+          "text": "// batch input arc on balances"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1155#arc:balances->safeTransferFrom",
+          "symbol": "pflow_erc1155.safe_transfer_from",
+          "text": "// input arc balances[id][from]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1155#arc:grantRole->roles",
+          "symbol": "pflow_erc1155.grant_role",
+          "text": "// output arc roles[role][account]\ne.value = true;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1155#arc:mint->balances",
+          "symbol": "pflow_erc1155.mint",
+          "text": "// output arc balances[id][to]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1155#arc:mint->tokenSupply",
+          "symbol": "pflow_erc1155.mint",
+          "text": "// output arc tokenSupply[id]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1155#arc:mintBatch->balances",
+          "symbol": "pflow_erc1155.mint_batch",
+          "text": "// batch output arc on balances"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1155#arc:mintBatch->tokenSupply",
+          "symbol": "pflow_erc1155.mint_batch",
+          "text": "// batch output arc on tokenSupply"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1155#arc:operatorApprovals->setApprovalForAll",
+          "symbol": "pflow_erc1155.set_approval_for_all",
+          "text": "// input arc operatorApprovals[caller][operator]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1155#arc:roles->renounceRole",
+          "symbol": "pflow_erc1155.renounce_role",
+          "text": "// input arc roles[role][callerConfirmation]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1155#arc:roles->revokeRole",
+          "symbol": "pflow_erc1155.revoke_role",
+          "text": "// input arc roles[role][account]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1155#arc:safeBatchTransferFrom->balances",
+          "symbol": "pflow_erc1155.safe_batch_transfer_from",
+          "text": "// batch output arc on balances"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1155#arc:safeTransferFrom->balances",
+          "symbol": "pflow_erc1155.safe_transfer_from",
+          "text": "// output arc balances[id][to]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1155#arc:setApprovalForAll->operatorApprovals",
+          "symbol": "pflow_erc1155.set_approval_for_all",
+          "text": "// output arc operatorApprovals[caller][operator]\ne.value = approved;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1155#arc:tokenSupply->burn",
+          "symbol": "pflow_erc1155.burn",
+          "text": "// input arc tokenSupply[id]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1155#arc:tokenSupply->burnBatch",
+          "symbol": "pflow_erc1155.burn_batch",
+          "text": "// batch input arc on tokenSupply"
         },
         {
           "artifact_kind": "anchor.require",
@@ -4413,25 +5217,25 @@
           "text": "let g1: Option<bool> = rt::not(Some(operator == Pubkey::default()));\nrequire!(g1 == Some(true), PflowError::ERC1155InvalidOperator);"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC1155#interface:IAccessControl",
           "symbol": "pflow_erc1155.supports_interface",
           "text": "interface_id == [0x79, 0x65, 0xdb, 0x0b] /* IAccessControl */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC1155#interface:IERC1155",
           "symbol": "pflow_erc1155.supports_interface",
           "text": "interface_id == [0xd9, 0xb6, 0x7a, 0x26] /* IERC1155 */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC1155#interface:IERC1155MetadataURI",
           "symbol": "pflow_erc1155.supports_interface",
           "text": "interface_id == [0x0e, 0x89, 0x34, 0x1c] /* IERC1155MetadataURI */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC1155#interface:IERC165",
           "symbol": "pflow_erc1155.supports_interface",
           "text": "interface_id == [0x01, 0xff, 0xc9, 0xa7] /* IERC165 */"
@@ -4465,6 +5269,18 @@
           "element": "pflow/ERC1155#place:tokenSupply",
           "symbol": "pflow_erc1155.TokenSupplyEntry",
           "text": null
+        },
+        {
+          "artifact_kind": "anchor.constant",
+          "element": "pflow/ERC1155#role:DEFAULT_ADMIN_ROLE",
+          "symbol": "pflow_erc1155",
+          "text": "[0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8]"
+        },
+        {
+          "artifact_kind": "anchor.constant",
+          "element": "pflow/ERC1155#role:MINTER_ROLE",
+          "symbol": "pflow_erc1155",
+          "text": "[159u8, 45u8, 240u8, 254u8, 210u8, 199u8, 118u8, 72u8, 222u8, 88u8, 96u8, 164u8, 204u8, 80u8, 140u8, 208u8, 129u8, 140u8, 133u8, 184u8, 184u8, 161u8, 171u8, 76u8, 238u8, 239u8, 141u8, 152u8, 28u8, 137u8, 86u8, 166u8]"
         },
         {
           "artifact_kind": "anchor.instruction",
@@ -4587,7 +5403,7 @@
           "text": null
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC1155#view:uri",
           "symbol": "pflow_erc1155.uri",
           "text": "returns String as return data"
@@ -5169,7 +5985,16 @@
         }
       ],
       "file": "anchor/programs/pflow_erc1363/src/lib.rs",
-      "gaps": [],
+      "gaps": [
+        {
+          "element": "pflow/ERC1363#constraint:conservation",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        },
+        {
+          "element": "pflow/ERC1363#constraint:non_negative",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        }
+      ],
       "net": "pflow/ERC1363",
       "realizations": [
         {
@@ -5207,6 +6032,132 @@
           "element": "pflow/ERC1363#acl:transferFromAndCall/1",
           "symbol": "pflow_erc1363.transfer_from_and_call.g1",
           "text": "let g1: Option<bool> = rt::ge(Some(s_allowances_from_caller as i64), Some(value as i64));\nrequire!(g1 == Some(true), PflowError::ERC20InsufficientAllowance);"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:allowances->approve",
+          "symbol": "pflow_erc1363.approve",
+          "text": "// input arc allowances[caller][spender]\ne.value = rt::debit(e.value, current)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:allowances->approveAndCall",
+          "symbol": "pflow_erc1363.approve_and_call",
+          "text": "// input arc allowances[caller][spender]\ne.value = rt::debit(e.value, current)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:allowances->transferFrom",
+          "symbol": "pflow_erc1363.transfer_from",
+          "text": "// input arc allowances[from][caller]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:allowances->transferFromAndCall",
+          "symbol": "pflow_erc1363.transfer_from_and_call",
+          "text": "// input arc allowances[from][caller]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:approve->allowances",
+          "symbol": "pflow_erc1363.approve",
+          "text": "// output arc allowances[caller][spender]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:approveAndCall->allowances",
+          "symbol": "pflow_erc1363.approve_and_call",
+          "text": "// output arc allowances[caller][spender]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:balances->burn",
+          "symbol": "pflow_erc1363.burn",
+          "text": "// input arc balances[caller]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:balances->transfer",
+          "symbol": "pflow_erc1363.transfer",
+          "text": "// input arc balances[caller]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:balances->transferAndCall",
+          "symbol": "pflow_erc1363.transfer_and_call",
+          "text": "// input arc balances[caller]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:balances->transferFrom",
+          "symbol": "pflow_erc1363.transfer_from",
+          "text": "// input arc balances[from]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:balances->transferFromAndCall",
+          "symbol": "pflow_erc1363.transfer_from_and_call",
+          "text": "// input arc balances[from]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:grantRole->roles",
+          "symbol": "pflow_erc1363.grant_role",
+          "text": "// output arc roles[role][account]\ne.value = true;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:mint->balances",
+          "symbol": "pflow_erc1363.mint",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:mint->totalSupply",
+          "symbol": "pflow_erc1363.mint",
+          "text": "// output arc totalSupply\nctx.accounts.marking.total_supply = rt::credit(ctx.accounts.marking.total_supply, amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:roles->renounceRole",
+          "symbol": "pflow_erc1363.renounce_role",
+          "text": "// input arc roles[role][callerConfirmation]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:roles->revokeRole",
+          "symbol": "pflow_erc1363.revoke_role",
+          "text": "// input arc roles[role][account]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:totalSupply->burn",
+          "symbol": "pflow_erc1363.burn",
+          "text": "// input arc totalSupply\nctx.accounts.marking.total_supply = rt::debit(ctx.accounts.marking.total_supply, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:transfer->balances",
+          "symbol": "pflow_erc1363.transfer",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:transferAndCall->balances",
+          "symbol": "pflow_erc1363.transfer_and_call",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:transferFrom->balances",
+          "symbol": "pflow_erc1363.transfer_from",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC1363#arc:transferFromAndCall->balances",
+          "symbol": "pflow_erc1363.transfer_from_and_call",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, value)?;"
         },
         {
           "artifact_kind": "anchor.require",
@@ -5455,19 +6406,19 @@
           "text": "let g1: Option<bool> = rt::ge(Some(s_allowances_from_caller as i64), Some(value as i64));\nrequire!(g1 == Some(true), PflowError::ERC20InsufficientAllowance);\nlet g2: Option<bool> = rt::not(Some(from == Pubkey::default()));\nrequire!(g2 == Some(true), PflowError::ERC20InvalidApprover);\nlet g3: Option<bool> = rt::not(Some(to == Pubkey::default()));\nrequire!(g3 == Some(true), PflowError::ERC20InvalidReceiver);\nlet g4: Option<bool> = rt::ge(Some(s_balances_from as i64), Some(value as i64));\nrequire!(g4 == Some(true), PflowError::ERC20InsufficientBalance);\nlet g5: Option<bool> = Some(b_receiver_accepted);\nrequire!(g5 == Some(true), PflowError::ERC1363InvalidReceiver);"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC1363#interface:IAccessControl",
           "symbol": "pflow_erc1363.supports_interface",
           "text": "interface_id == [0x79, 0x65, 0xdb, 0x0b] /* IAccessControl */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC1363#interface:IERC1363",
           "symbol": "pflow_erc1363.supports_interface",
           "text": "interface_id == [0xb0, 0x20, 0x2a, 0x11] /* IERC1363 */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC1363#interface:IERC165",
           "symbol": "pflow_erc1363.supports_interface",
           "text": "interface_id == [0x01, 0xff, 0xc9, 0xa7] /* IERC165 */"
@@ -5501,6 +6452,18 @@
           "element": "pflow/ERC1363#place:totalSupply",
           "symbol": "pflow_erc1363.Marking.total_supply",
           "text": null
+        },
+        {
+          "artifact_kind": "anchor.constant",
+          "element": "pflow/ERC1363#role:DEFAULT_ADMIN_ROLE",
+          "symbol": "pflow_erc1363",
+          "text": "[0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8]"
+        },
+        {
+          "artifact_kind": "anchor.constant",
+          "element": "pflow/ERC1363#role:MINTER_ROLE",
+          "symbol": "pflow_erc1363",
+          "text": "[159u8, 45u8, 240u8, 254u8, 210u8, 199u8, 118u8, 72u8, 222u8, 88u8, 96u8, 164u8, 204u8, 80u8, 140u8, 208u8, 129u8, 140u8, 133u8, 184u8, 184u8, 161u8, 171u8, 76u8, 238u8, 239u8, 141u8, 152u8, 28u8, 137u8, 86u8, 166u8]"
         },
         {
           "artifact_kind": "anchor.instruction",
@@ -5635,19 +6598,19 @@
           "text": null
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC1363#view:decimals",
           "symbol": "pflow_erc1363.decimals",
           "text": "returns u8 as return data"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC1363#view:name",
           "symbol": "pflow_erc1363.name",
           "text": "returns String as return data"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC1363#view:symbol",
           "symbol": "pflow_erc1363.symbol",
           "text": "returns String as return data"
@@ -6122,7 +7085,16 @@
         }
       ],
       "file": "anchor/programs/pflow_erc20/src/lib.rs",
-      "gaps": [],
+      "gaps": [
+        {
+          "element": "pflow/ERC20#constraint:conservation",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        },
+        {
+          "element": "pflow/ERC20#constraint:non_negative",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        }
+      ],
       "net": "pflow/ERC20",
       "realizations": [
         {
@@ -6154,6 +7126,90 @@
           "element": "pflow/ERC20#acl:transferFrom/1",
           "symbol": "pflow_erc20.transfer_from.g1",
           "text": "let g1: Option<bool> = rt::ge(Some(s_allowances_from_caller as i64), Some(value as i64));\nrequire!(g1 == Some(true), PflowError::ERC20InsufficientAllowance);"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC20#arc:allowances->approve",
+          "symbol": "pflow_erc20.approve",
+          "text": "// input arc allowances[caller][spender]\ne.value = rt::debit(e.value, current)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC20#arc:allowances->transferFrom",
+          "symbol": "pflow_erc20.transfer_from",
+          "text": "// input arc allowances[from][caller]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC20#arc:approve->allowances",
+          "symbol": "pflow_erc20.approve",
+          "text": "// output arc allowances[caller][spender]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC20#arc:balances->burn",
+          "symbol": "pflow_erc20.burn",
+          "text": "// input arc balances[caller]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC20#arc:balances->transfer",
+          "symbol": "pflow_erc20.transfer",
+          "text": "// input arc balances[caller]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC20#arc:balances->transferFrom",
+          "symbol": "pflow_erc20.transfer_from",
+          "text": "// input arc balances[from]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC20#arc:grantRole->roles",
+          "symbol": "pflow_erc20.grant_role",
+          "text": "// output arc roles[role][account]\ne.value = true;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC20#arc:mint->balances",
+          "symbol": "pflow_erc20.mint",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC20#arc:mint->totalSupply",
+          "symbol": "pflow_erc20.mint",
+          "text": "// output arc totalSupply\nctx.accounts.marking.total_supply = rt::credit(ctx.accounts.marking.total_supply, amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC20#arc:roles->renounceRole",
+          "symbol": "pflow_erc20.renounce_role",
+          "text": "// input arc roles[role][callerConfirmation]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC20#arc:roles->revokeRole",
+          "symbol": "pflow_erc20.revoke_role",
+          "text": "// input arc roles[role][account]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC20#arc:totalSupply->burn",
+          "symbol": "pflow_erc20.burn",
+          "text": "// input arc totalSupply\nctx.accounts.marking.total_supply = rt::debit(ctx.accounts.marking.total_supply, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC20#arc:transfer->balances",
+          "symbol": "pflow_erc20.transfer",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC20#arc:transferFrom->balances",
+          "symbol": "pflow_erc20.transfer_from",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, value)?;"
         },
         {
           "artifact_kind": "anchor.require",
@@ -6318,13 +7374,13 @@
           "text": "let g1: Option<bool> = rt::ge(Some(s_allowances_from_caller as i64), Some(value as i64));\nrequire!(g1 == Some(true), PflowError::ERC20InsufficientAllowance);\nlet g2: Option<bool> = rt::not(Some(from == Pubkey::default()));\nrequire!(g2 == Some(true), PflowError::ERC20InvalidApprover);\nlet g3: Option<bool> = rt::not(Some(to == Pubkey::default()));\nrequire!(g3 == Some(true), PflowError::ERC20InvalidReceiver);\nlet g4: Option<bool> = rt::ge(Some(s_balances_from as i64), Some(value as i64));\nrequire!(g4 == Some(true), PflowError::ERC20InsufficientBalance);"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC20#interface:IAccessControl",
           "symbol": "pflow_erc20.supports_interface",
           "text": "interface_id == [0x79, 0x65, 0xdb, 0x0b] /* IAccessControl */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC20#interface:IERC165",
           "symbol": "pflow_erc20.supports_interface",
           "text": "interface_id == [0x01, 0xff, 0xc9, 0xa7] /* IERC165 */"
@@ -6358,6 +7414,18 @@
           "element": "pflow/ERC20#place:totalSupply",
           "symbol": "pflow_erc20.Marking.total_supply",
           "text": null
+        },
+        {
+          "artifact_kind": "anchor.constant",
+          "element": "pflow/ERC20#role:DEFAULT_ADMIN_ROLE",
+          "symbol": "pflow_erc20",
+          "text": "[0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8]"
+        },
+        {
+          "artifact_kind": "anchor.constant",
+          "element": "pflow/ERC20#role:MINTER_ROLE",
+          "symbol": "pflow_erc20",
+          "text": "[159u8, 45u8, 240u8, 254u8, 210u8, 199u8, 118u8, 72u8, 222u8, 88u8, 96u8, 164u8, 204u8, 80u8, 140u8, 208u8, 129u8, 140u8, 133u8, 184u8, 184u8, 161u8, 171u8, 76u8, 238u8, 239u8, 141u8, 152u8, 28u8, 137u8, 86u8, 166u8]"
         },
         {
           "artifact_kind": "anchor.instruction",
@@ -6456,19 +7524,19 @@
           "text": null
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC20#view:decimals",
           "symbol": "pflow_erc20.decimals",
           "text": "returns u8 as return data"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC20#view:name",
           "symbol": "pflow_erc20.name",
           "text": "returns String as return data"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC20#view:symbol",
           "symbol": "pflow_erc20.symbol",
           "text": "returns String as return data"
@@ -6914,7 +7982,16 @@
         }
       ],
       "file": "anchor/programs/pflow_erc2612/src/lib.rs",
-      "gaps": [],
+      "gaps": [
+        {
+          "element": "pflow/ERC2612#constraint:conservation",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        },
+        {
+          "element": "pflow/ERC2612#constraint:non_negative",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        }
+      ],
       "net": "pflow/ERC2612",
       "realizations": [
         {
@@ -6946,6 +8023,108 @@
           "element": "pflow/ERC2612#acl:transferFrom/1",
           "symbol": "pflow_erc2612.transfer_from.g1",
           "text": "let g1: Option<bool> = rt::ge(Some(s_allowances_from_caller as i64), Some(value as i64));\nrequire!(g1 == Some(true), PflowError::ERC20InsufficientAllowance);"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC2612#arc:allowances->approve",
+          "symbol": "pflow_erc2612.approve",
+          "text": "// input arc allowances[caller][spender]\ne.value = rt::debit(e.value, current)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC2612#arc:allowances->permit",
+          "symbol": "pflow_erc2612.permit",
+          "text": "// input arc allowances[owner][spender]\ne.value = rt::debit(e.value, current)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC2612#arc:allowances->transferFrom",
+          "symbol": "pflow_erc2612.transfer_from",
+          "text": "// input arc allowances[from][caller]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC2612#arc:approve->allowances",
+          "symbol": "pflow_erc2612.approve",
+          "text": "// output arc allowances[caller][spender]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC2612#arc:balances->burn",
+          "symbol": "pflow_erc2612.burn",
+          "text": "// input arc balances[caller]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC2612#arc:balances->transfer",
+          "symbol": "pflow_erc2612.transfer",
+          "text": "// input arc balances[caller]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC2612#arc:balances->transferFrom",
+          "symbol": "pflow_erc2612.transfer_from",
+          "text": "// input arc balances[from]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC2612#arc:grantRole->roles",
+          "symbol": "pflow_erc2612.grant_role",
+          "text": "// output arc roles[role][account]\ne.value = true;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC2612#arc:mint->balances",
+          "symbol": "pflow_erc2612.mint",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC2612#arc:mint->totalSupply",
+          "symbol": "pflow_erc2612.mint",
+          "text": "// output arc totalSupply\nctx.accounts.marking.total_supply = rt::credit(ctx.accounts.marking.total_supply, amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC2612#arc:permit->allowances",
+          "symbol": "pflow_erc2612.permit",
+          "text": "// output arc allowances[owner][spender]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC2612#arc:permit->nonces",
+          "symbol": "pflow_erc2612.permit",
+          "text": "// output arc nonces[owner]\ne.value = rt::credit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC2612#arc:roles->renounceRole",
+          "symbol": "pflow_erc2612.renounce_role",
+          "text": "// input arc roles[role][callerConfirmation]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC2612#arc:roles->revokeRole",
+          "symbol": "pflow_erc2612.revoke_role",
+          "text": "// input arc roles[role][account]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC2612#arc:totalSupply->burn",
+          "symbol": "pflow_erc2612.burn",
+          "text": "// input arc totalSupply\nctx.accounts.marking.total_supply = rt::debit(ctx.accounts.marking.total_supply, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC2612#arc:transfer->balances",
+          "symbol": "pflow_erc2612.transfer",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC2612#arc:transferFrom->balances",
+          "symbol": "pflow_erc2612.transfer_from",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, value)?;"
         },
         {
           "artifact_kind": "anchor.require",
@@ -7146,13 +8325,13 @@
           "text": "let g1: Option<bool> = rt::ge(Some(s_allowances_from_caller as i64), Some(value as i64));\nrequire!(g1 == Some(true), PflowError::ERC20InsufficientAllowance);\nlet g2: Option<bool> = rt::not(Some(from == Pubkey::default()));\nrequire!(g2 == Some(true), PflowError::ERC20InvalidApprover);\nlet g3: Option<bool> = rt::not(Some(to == Pubkey::default()));\nrequire!(g3 == Some(true), PflowError::ERC20InvalidReceiver);\nlet g4: Option<bool> = rt::ge(Some(s_balances_from as i64), Some(value as i64));\nrequire!(g4 == Some(true), PflowError::ERC20InsufficientBalance);"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC2612#interface:IAccessControl",
           "symbol": "pflow_erc2612.supports_interface",
           "text": "interface_id == [0x79, 0x65, 0xdb, 0x0b] /* IAccessControl */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC2612#interface:IERC165",
           "symbol": "pflow_erc2612.supports_interface",
           "text": "interface_id == [0x01, 0xff, 0xc9, 0xa7] /* IERC165 */"
@@ -7192,6 +8371,18 @@
           "element": "pflow/ERC2612#place:totalSupply",
           "symbol": "pflow_erc2612.Marking.total_supply",
           "text": null
+        },
+        {
+          "artifact_kind": "anchor.constant",
+          "element": "pflow/ERC2612#role:DEFAULT_ADMIN_ROLE",
+          "symbol": "pflow_erc2612",
+          "text": "[0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8]"
+        },
+        {
+          "artifact_kind": "anchor.constant",
+          "element": "pflow/ERC2612#role:MINTER_ROLE",
+          "symbol": "pflow_erc2612",
+          "text": "[159u8, 45u8, 240u8, 254u8, 210u8, 199u8, 118u8, 72u8, 222u8, 88u8, 96u8, 164u8, 204u8, 80u8, 140u8, 208u8, 129u8, 140u8, 133u8, 184u8, 184u8, 161u8, 171u8, 76u8, 238u8, 239u8, 141u8, 152u8, 28u8, 137u8, 86u8, 166u8]"
         },
         {
           "artifact_kind": "anchor.instruction",
@@ -7302,19 +8493,19 @@
           "text": null
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC2612#view:decimals",
           "symbol": "pflow_erc2612.decimals",
           "text": "returns u8 as return data"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC2612#view:name",
           "symbol": "pflow_erc2612.name",
           "text": "returns String as return data"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC2612#view:symbol",
           "symbol": "pflow_erc2612.symbol",
           "text": "returns String as return data"
@@ -7826,7 +9017,16 @@
         }
       ],
       "file": "anchor/programs/pflow_erc4626/src/lib.rs",
-      "gaps": [],
+      "gaps": [
+        {
+          "element": "pflow/ERC4626#constraint:assets",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        },
+        {
+          "element": "pflow/ERC4626#constraint:shares",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        }
+      ],
       "net": "pflow/ERC4626",
       "realizations": [
         {
@@ -7882,6 +9082,198 @@
           "element": "pflow/ERC4626#acl:withdraw/4",
           "symbol": "pflow_erc4626.withdraw.g4",
           "text": "let g4: Option<bool> = rt::or(rt::and(Some(caller == share_owner), rt::eq(Some(allowance_spent as i64), Some(0i64))), rt::and(rt::not(Some(caller == share_owner)), rt::eq(Some(allowance_spent as i64), Some(shares as i64))));\nrequire!(g4 == Some(true), PflowError::WithdrawGuard4);"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:allowances->approve",
+          "symbol": "pflow_erc4626.approve",
+          "text": "// input arc allowances[caller][spender]\ne.value = rt::debit(e.value, current)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:allowances->redeem",
+          "symbol": "pflow_erc4626.redeem",
+          "text": "// input arc allowances[shareOwner][caller]\ne.value = rt::debit(e.value, allowance_spent)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:allowances->transferFrom",
+          "symbol": "pflow_erc4626.transfer_from",
+          "text": "// input arc allowances[from][caller]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:allowances->withdraw",
+          "symbol": "pflow_erc4626.withdraw",
+          "text": "// input arc allowances[shareOwner][caller]\ne.value = rt::debit(e.value, allowance_spent)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:approve->allowances",
+          "symbol": "pflow_erc4626.approve",
+          "text": "// output arc allowances[caller][spender]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:assetBalances->deposit",
+          "symbol": "pflow_erc4626.deposit",
+          "text": "// input arc assetBalances[caller]\ne.value = rt::debit(e.value, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:assetBalances->mint",
+          "symbol": "pflow_erc4626.mint",
+          "text": "// input arc assetBalances[caller]\ne.value = rt::debit(e.value, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:balances->redeem",
+          "symbol": "pflow_erc4626.redeem",
+          "text": "// input arc balances[shareOwner]\ne.value = rt::debit(e.value, shares)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:balances->transfer",
+          "symbol": "pflow_erc4626.transfer",
+          "text": "// input arc balances[caller]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:balances->transferFrom",
+          "symbol": "pflow_erc4626.transfer_from",
+          "text": "// input arc balances[from]\ne.value = rt::debit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:balances->withdraw",
+          "symbol": "pflow_erc4626.withdraw",
+          "text": "// input arc balances[shareOwner]\ne.value = rt::debit(e.value, shares)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:deposit->balances",
+          "symbol": "pflow_erc4626.deposit",
+          "text": "// output arc balances[receiver]\ne.value = rt::credit(e.value, shares)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:deposit->totalAssets",
+          "symbol": "pflow_erc4626.deposit",
+          "text": "// output arc totalAssets\nctx.accounts.marking.total_assets = rt::credit(ctx.accounts.marking.total_assets, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:deposit->totalSupply",
+          "symbol": "pflow_erc4626.deposit",
+          "text": "// output arc totalSupply\nctx.accounts.marking.total_supply = rt::credit(ctx.accounts.marking.total_supply, shares)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:fundAssets->assetBalances",
+          "symbol": "pflow_erc4626.fund_assets",
+          "text": "// output arc assetBalances[to]\ne.value = rt::credit(e.value, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:fundAssets->assetSupply",
+          "symbol": "pflow_erc4626.fund_assets",
+          "text": "// output arc assetSupply\nctx.accounts.marking.asset_supply = rt::credit(ctx.accounts.marking.asset_supply, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:harvest->assetSupply",
+          "symbol": "pflow_erc4626.harvest",
+          "text": "// output arc assetSupply\nctx.accounts.marking.asset_supply = rt::credit(ctx.accounts.marking.asset_supply, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:harvest->totalAssets",
+          "symbol": "pflow_erc4626.harvest",
+          "text": "// output arc totalAssets\nctx.accounts.marking.total_assets = rt::credit(ctx.accounts.marking.total_assets, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:mint->balances",
+          "symbol": "pflow_erc4626.mint",
+          "text": "// output arc balances[receiver]\ne.value = rt::credit(e.value, shares)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:mint->totalAssets",
+          "symbol": "pflow_erc4626.mint",
+          "text": "// output arc totalAssets\nctx.accounts.marking.total_assets = rt::credit(ctx.accounts.marking.total_assets, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:mint->totalSupply",
+          "symbol": "pflow_erc4626.mint",
+          "text": "// output arc totalSupply\nctx.accounts.marking.total_supply = rt::credit(ctx.accounts.marking.total_supply, shares)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:owner->renounceOwnership",
+          "symbol": "pflow_erc4626.renounce_ownership",
+          "text": "// input arc owner\nctx.accounts.marking.owner = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:owner->transferOwnership",
+          "symbol": "pflow_erc4626.transfer_ownership",
+          "text": "// input arc owner\nctx.accounts.marking.owner = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:redeem->assetBalances",
+          "symbol": "pflow_erc4626.redeem",
+          "text": "// output arc assetBalances[receiver]\ne.value = rt::credit(e.value, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:totalAssets->redeem",
+          "symbol": "pflow_erc4626.redeem",
+          "text": "// input arc totalAssets\nctx.accounts.marking.total_assets = rt::debit(ctx.accounts.marking.total_assets, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:totalAssets->withdraw",
+          "symbol": "pflow_erc4626.withdraw",
+          "text": "// input arc totalAssets\nctx.accounts.marking.total_assets = rt::debit(ctx.accounts.marking.total_assets, assets)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:totalSupply->redeem",
+          "symbol": "pflow_erc4626.redeem",
+          "text": "// input arc totalSupply\nctx.accounts.marking.total_supply = rt::debit(ctx.accounts.marking.total_supply, shares)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:totalSupply->withdraw",
+          "symbol": "pflow_erc4626.withdraw",
+          "text": "// input arc totalSupply\nctx.accounts.marking.total_supply = rt::debit(ctx.accounts.marking.total_supply, shares)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:transfer->balances",
+          "symbol": "pflow_erc4626.transfer",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:transferFrom->balances",
+          "symbol": "pflow_erc4626.transfer_from",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, value)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:transferOwnership->owner",
+          "symbol": "pflow_erc4626.transfer_ownership",
+          "text": "// output arc owner\nctx.accounts.marking.owner = new_owner;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4626#arc:withdraw->assetBalances",
+          "symbol": "pflow_erc4626.withdraw",
+          "text": "// output arc assetBalances[receiver]\ne.value = rt::credit(e.value, assets)?;"
         },
         {
           "artifact_kind": "anchor.require",
@@ -8286,19 +9678,19 @@
           "text": null
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC4626#view:decimals",
           "symbol": "pflow_erc4626.decimals",
           "text": "returns u8 as return data"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC4626#view:name",
           "symbol": "pflow_erc4626.name",
           "text": "returns String as return data"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC4626#view:symbol",
           "symbol": "pflow_erc4626.symbol",
           "text": "returns String as return data"
@@ -8887,7 +10279,20 @@
         }
       ],
       "file": "anchor/programs/pflow_erc4907/src/lib.rs",
-      "gaps": [],
+      "gaps": [
+        {
+          "element": "pflow/ERC4907#constraint:ownership",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        },
+        {
+          "element": "pflow/ERC4907#constraint:supply",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        },
+        {
+          "element": "pflow/ERC4907#constraint:usersOwned",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        }
+      ],
       "net": "pflow/ERC4907",
       "realizations": [
         {
@@ -8943,6 +10348,198 @@
           "element": "pflow/ERC4907#acl:transferFrom/3",
           "symbol": "pflow_erc4907.transfer_from.g3",
           "text": "let g3: Option<bool> = rt::or(rt::or(Some(caller == s_owners_token_id), Some(s_token_approvals_token_id == caller)), Some(s_operator_approvals_owners_token_id_caller));\nrequire!(g3 == Some(true), PflowError::ERC721InsufficientApproval);"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:approve->tokenApprovals",
+          "symbol": "pflow_erc4907.approve",
+          "text": "// output arc tokenApprovals[tokenId]\ne.value = to;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:balances->burn",
+          "symbol": "pflow_erc4907.burn",
+          "text": "// input arc balances[from]\ne.value = rt::debit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:balances->safeTransferFrom",
+          "symbol": "pflow_erc4907.safe_transfer_from",
+          "text": "// input arc balances[from]\ne.value = rt::debit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:balances->transferFrom",
+          "symbol": "pflow_erc4907.transfer_from",
+          "text": "// input arc balances[from]\ne.value = rt::debit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:grantRole->roles",
+          "symbol": "pflow_erc4907.grant_role",
+          "text": "// output arc roles[role][account]\ne.value = true;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:operatorApprovals->setApprovalForAll",
+          "symbol": "pflow_erc4907.set_approval_for_all",
+          "text": "// input arc operatorApprovals[caller][operator]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:owners->burn",
+          "symbol": "pflow_erc4907.burn",
+          "text": "// input arc owners[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:owners->safeTransferFrom",
+          "symbol": "pflow_erc4907.safe_transfer_from",
+          "text": "// input arc owners[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:owners->transferFrom",
+          "symbol": "pflow_erc4907.transfer_from",
+          "text": "// input arc owners[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:roles->renounceRole",
+          "symbol": "pflow_erc4907.renounce_role",
+          "text": "// input arc roles[role][callerConfirmation]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:roles->revokeRole",
+          "symbol": "pflow_erc4907.revoke_role",
+          "text": "// input arc roles[role][account]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:safeMint->balances",
+          "symbol": "pflow_erc4907.safe_mint",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:safeMint->owners",
+          "symbol": "pflow_erc4907.safe_mint",
+          "text": "// output arc owners[tokenId]\ne.value = to;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:safeTransferFrom->balances",
+          "symbol": "pflow_erc4907.safe_transfer_from",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:safeTransferFrom->owners",
+          "symbol": "pflow_erc4907.safe_transfer_from",
+          "text": "// output arc owners[tokenId]\ne.value = to;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:setApprovalForAll->operatorApprovals",
+          "symbol": "pflow_erc4907.set_approval_for_all",
+          "text": "// output arc operatorApprovals[caller][operator]\ne.value = approved;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:setUser->userExpires",
+          "symbol": "pflow_erc4907.set_user",
+          "text": "// output arc userExpires[tokenId]\ne.value = rt::credit(e.value, expires)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:setUser->users",
+          "symbol": "pflow_erc4907.set_user",
+          "text": "// output arc users[tokenId]\ne.value = user;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:tokenApprovals->approve",
+          "symbol": "pflow_erc4907.approve",
+          "text": "// input arc tokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:tokenApprovals->burn",
+          "symbol": "pflow_erc4907.burn",
+          "text": "// input arc tokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:tokenApprovals->safeTransferFrom",
+          "symbol": "pflow_erc4907.safe_transfer_from",
+          "text": "// input arc tokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:tokenApprovals->transferFrom",
+          "symbol": "pflow_erc4907.transfer_from",
+          "text": "// input arc tokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:transferFrom->balances",
+          "symbol": "pflow_erc4907.transfer_from",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:transferFrom->owners",
+          "symbol": "pflow_erc4907.transfer_from",
+          "text": "// output arc owners[tokenId]\ne.value = to;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:userExpires->burn",
+          "symbol": "pflow_erc4907.burn",
+          "text": "// input arc userExpires[tokenId]\ne.value = rt::debit(e.value, current_expires)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:userExpires->safeTransferFrom",
+          "symbol": "pflow_erc4907.safe_transfer_from",
+          "text": "// input arc userExpires[tokenId]\ne.value = rt::debit(e.value, current_expires)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:userExpires->setUser",
+          "symbol": "pflow_erc4907.set_user",
+          "text": "// input arc userExpires[tokenId]\ne.value = rt::debit(e.value, current_expires)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:userExpires->transferFrom",
+          "symbol": "pflow_erc4907.transfer_from",
+          "text": "// input arc userExpires[tokenId]\ne.value = rt::debit(e.value, current_expires)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:users->burn",
+          "symbol": "pflow_erc4907.burn",
+          "text": "// input arc users[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:users->safeTransferFrom",
+          "symbol": "pflow_erc4907.safe_transfer_from",
+          "text": "// input arc users[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:users->setUser",
+          "symbol": "pflow_erc4907.set_user",
+          "text": "// input arc users[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC4907#arc:users->transferFrom",
+          "symbol": "pflow_erc4907.transfer_from",
+          "text": "// input arc users[tokenId]\ne.value = Pubkey::default();"
         },
         {
           "artifact_kind": "anchor.require",
@@ -9215,31 +10812,31 @@
           "text": "let g1: Option<bool> = rt::not(Some(to == Pubkey::default()));\nrequire!(g1 == Some(true), PflowError::ERC721InvalidReceiver);\nlet g2: Option<bool> = rt::not(Some(s_owners_token_id == Pubkey::default()));\nrequire!(g2 == Some(true), PflowError::ERC721NonexistentToken);\nlet g3: Option<bool> = rt::or(rt::or(Some(caller == s_owners_token_id), Some(s_token_approvals_token_id == caller)), Some(s_operator_approvals_owners_token_id_caller));\nrequire!(g3 == Some(true), PflowError::ERC721InsufficientApproval);\nlet g4: Option<bool> = Some(s_owners_token_id == from);\nrequire!(g4 == Some(true), PflowError::ERC721IncorrectOwner);\nlet g5: Option<bool> = rt::eq(Some(current_expires as i64), Some(s_user_expires_token_id as i64));\nrequire!(g5 == Some(true), PflowError::TransferFromGuard5);"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC4907#interface:IAccessControl",
           "symbol": "pflow_erc4907.supports_interface",
           "text": "interface_id == [0x79, 0x65, 0xdb, 0x0b] /* IAccessControl */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC4907#interface:IERC165",
           "symbol": "pflow_erc4907.supports_interface",
           "text": "interface_id == [0x01, 0xff, 0xc9, 0xa7] /* IERC165 */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC4907#interface:IERC4907",
           "symbol": "pflow_erc4907.supports_interface",
           "text": "interface_id == [0xad, 0x09, 0x2b, 0x5c] /* IERC4907 */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC4907#interface:IERC721",
           "symbol": "pflow_erc4907.supports_interface",
           "text": "interface_id == [0x80, 0xac, 0x58, 0xcd] /* IERC721 */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC4907#interface:IERC721Metadata",
           "symbol": "pflow_erc4907.supports_interface",
           "text": "interface_id == [0x5b, 0x5e, 0x13, 0x9f] /* IERC721Metadata */"
@@ -9291,6 +10888,18 @@
           "element": "pflow/ERC4907#place:users",
           "symbol": "pflow_erc4907.UsersEntry",
           "text": null
+        },
+        {
+          "artifact_kind": "anchor.constant",
+          "element": "pflow/ERC4907#role:DEFAULT_ADMIN_ROLE",
+          "symbol": "pflow_erc4907",
+          "text": "[0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8]"
+        },
+        {
+          "artifact_kind": "anchor.constant",
+          "element": "pflow/ERC4907#role:MINTER_ROLE",
+          "symbol": "pflow_erc4907",
+          "text": "[159u8, 45u8, 240u8, 254u8, 210u8, 199u8, 118u8, 72u8, 222u8, 88u8, 96u8, 164u8, 204u8, 80u8, 140u8, 208u8, 129u8, 140u8, 133u8, 184u8, 184u8, 161u8, 171u8, 76u8, 238u8, 239u8, 141u8, 152u8, 28u8, 137u8, 86u8, 166u8]"
         },
         {
           "artifact_kind": "anchor.instruction",
@@ -9413,19 +11022,19 @@
           "text": null
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC4907#view:name",
           "symbol": "pflow_erc4907.name",
           "text": "returns String as return data"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC4907#view:symbol",
           "symbol": "pflow_erc4907.symbol",
           "text": "returns String as return data"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC4907#view:tokenURI",
           "symbol": "pflow_erc4907.token_uri",
           "text": "returns String as return data"
@@ -9938,7 +11547,20 @@
         }
       ],
       "file": "anchor/programs/pflow_erc5192/src/lib.rs",
-      "gaps": [],
+      "gaps": [
+        {
+          "element": "pflow/ERC5192#constraint:lockedOwned",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        },
+        {
+          "element": "pflow/ERC5192#constraint:ownership",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        },
+        {
+          "element": "pflow/ERC5192#constraint:supply",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        }
+      ],
       "net": "pflow/ERC5192",
       "realizations": [
         {
@@ -9988,6 +11610,150 @@
           "element": "pflow/ERC5192#acl:transferFrom/3",
           "symbol": "pflow_erc5192.transfer_from.g3",
           "text": "let g3: Option<bool> = rt::or(rt::or(Some(caller == s_owners_token_id), Some(s_token_approvals_token_id == caller)), Some(s_operator_approvals_owners_token_id_caller));\nrequire!(g3 == Some(true), PflowError::ERC721InsufficientApproval);"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:approve->tokenApprovals",
+          "symbol": "pflow_erc5192.approve",
+          "text": "// output arc tokenApprovals[tokenId]\ne.value = to;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:balances->burn",
+          "symbol": "pflow_erc5192.burn",
+          "text": "// input arc balances[from]\ne.value = rt::debit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:balances->safeTransferFrom",
+          "symbol": "pflow_erc5192.safe_transfer_from",
+          "text": "// input arc balances[from]\ne.value = rt::debit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:balances->transferFrom",
+          "symbol": "pflow_erc5192.transfer_from",
+          "text": "// input arc balances[from]\ne.value = rt::debit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:grantRole->roles",
+          "symbol": "pflow_erc5192.grant_role",
+          "text": "// output arc roles[role][account]\ne.value = true;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:locked->burn",
+          "symbol": "pflow_erc5192.burn",
+          "text": "// input arc locked[tokenId]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:operatorApprovals->setApprovalForAll",
+          "symbol": "pflow_erc5192.set_approval_for_all",
+          "text": "// input arc operatorApprovals[caller][operator]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:owners->burn",
+          "symbol": "pflow_erc5192.burn",
+          "text": "// input arc owners[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:owners->safeTransferFrom",
+          "symbol": "pflow_erc5192.safe_transfer_from",
+          "text": "// input arc owners[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:owners->transferFrom",
+          "symbol": "pflow_erc5192.transfer_from",
+          "text": "// input arc owners[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:roles->renounceRole",
+          "symbol": "pflow_erc5192.renounce_role",
+          "text": "// input arc roles[role][callerConfirmation]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:roles->revokeRole",
+          "symbol": "pflow_erc5192.revoke_role",
+          "text": "// input arc roles[role][account]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:safeMint->balances",
+          "symbol": "pflow_erc5192.safe_mint",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:safeMint->locked",
+          "symbol": "pflow_erc5192.safe_mint",
+          "text": "// output arc locked[tokenId]\ne.value = lock;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:safeMint->owners",
+          "symbol": "pflow_erc5192.safe_mint",
+          "text": "// output arc owners[tokenId]\ne.value = to;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:safeTransferFrom->balances",
+          "symbol": "pflow_erc5192.safe_transfer_from",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:safeTransferFrom->owners",
+          "symbol": "pflow_erc5192.safe_transfer_from",
+          "text": "// output arc owners[tokenId]\ne.value = to;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:setApprovalForAll->operatorApprovals",
+          "symbol": "pflow_erc5192.set_approval_for_all",
+          "text": "// output arc operatorApprovals[caller][operator]\ne.value = approved;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:tokenApprovals->approve",
+          "symbol": "pflow_erc5192.approve",
+          "text": "// input arc tokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:tokenApprovals->burn",
+          "symbol": "pflow_erc5192.burn",
+          "text": "// input arc tokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:tokenApprovals->safeTransferFrom",
+          "symbol": "pflow_erc5192.safe_transfer_from",
+          "text": "// input arc tokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:tokenApprovals->transferFrom",
+          "symbol": "pflow_erc5192.transfer_from",
+          "text": "// input arc tokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:transferFrom->balances",
+          "symbol": "pflow_erc5192.transfer_from",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5192#arc:transferFrom->owners",
+          "symbol": "pflow_erc5192.transfer_from",
+          "text": "// output arc owners[tokenId]\ne.value = to;"
         },
         {
           "artifact_kind": "anchor.require",
@@ -10230,31 +11996,31 @@
           "text": "let g1: Option<bool> = rt::not(Some(to == Pubkey::default()));\nrequire!(g1 == Some(true), PflowError::ERC721InvalidReceiver);\nlet g2: Option<bool> = rt::not(Some(s_owners_token_id == Pubkey::default()));\nrequire!(g2 == Some(true), PflowError::ERC721NonexistentToken);\nlet g3: Option<bool> = rt::or(rt::or(Some(caller == s_owners_token_id), Some(s_token_approvals_token_id == caller)), Some(s_operator_approvals_owners_token_id_caller));\nrequire!(g3 == Some(true), PflowError::ERC721InsufficientApproval);\nlet g4: Option<bool> = Some(s_owners_token_id == from);\nrequire!(g4 == Some(true), PflowError::ERC721IncorrectOwner);\nlet g5: Option<bool> = rt::not(Some(s_locked_token_id));\nrequire!(g5 == Some(true), PflowError::TransferFromGuard5);"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC5192#interface:IAccessControl",
           "symbol": "pflow_erc5192.supports_interface",
           "text": "interface_id == [0x79, 0x65, 0xdb, 0x0b] /* IAccessControl */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC5192#interface:IERC165",
           "symbol": "pflow_erc5192.supports_interface",
           "text": "interface_id == [0x01, 0xff, 0xc9, 0xa7] /* IERC165 */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC5192#interface:IERC5192",
           "symbol": "pflow_erc5192.supports_interface",
           "text": "interface_id == [0xb4, 0x5a, 0x3c, 0x0e] /* IERC5192 */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC5192#interface:IERC721",
           "symbol": "pflow_erc5192.supports_interface",
           "text": "interface_id == [0x80, 0xac, 0x58, 0xcd] /* IERC721 */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC5192#interface:IERC721Metadata",
           "symbol": "pflow_erc5192.supports_interface",
           "text": "interface_id == [0x5b, 0x5e, 0x13, 0x9f] /* IERC721Metadata */"
@@ -10300,6 +12066,18 @@
           "element": "pflow/ERC5192#place:tokenApprovals",
           "symbol": "pflow_erc5192.TokenApprovalsEntry",
           "text": null
+        },
+        {
+          "artifact_kind": "anchor.constant",
+          "element": "pflow/ERC5192#role:DEFAULT_ADMIN_ROLE",
+          "symbol": "pflow_erc5192",
+          "text": "[0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8]"
+        },
+        {
+          "artifact_kind": "anchor.constant",
+          "element": "pflow/ERC5192#role:MINTER_ROLE",
+          "symbol": "pflow_erc5192",
+          "text": "[159u8, 45u8, 240u8, 254u8, 210u8, 199u8, 118u8, 72u8, 222u8, 88u8, 96u8, 164u8, 204u8, 80u8, 140u8, 208u8, 129u8, 140u8, 133u8, 184u8, 184u8, 161u8, 171u8, 76u8, 238u8, 239u8, 141u8, 152u8, 28u8, 137u8, 86u8, 166u8]"
         },
         {
           "artifact_kind": "anchor.instruction",
@@ -10410,19 +12188,19 @@
           "text": null
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC5192#view:name",
           "symbol": "pflow_erc5192.name",
           "text": "returns String as return data"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC5192#view:symbol",
           "symbol": "pflow_erc5192.symbol",
           "text": "returns String as return data"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC5192#view:tokenURI",
           "symbol": "pflow_erc5192.token_uri",
           "text": "returns String as return data"
@@ -11053,7 +12831,24 @@
         }
       ],
       "file": "anchor/programs/pflow_erc5725/src/lib.rs",
-      "gaps": [],
+      "gaps": [
+        {
+          "element": "pflow/ERC5725#constraint:claimedWithinTotal",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        },
+        {
+          "element": "pflow/ERC5725#constraint:locked",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        },
+        {
+          "element": "pflow/ERC5725#constraint:ownership",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        },
+        {
+          "element": "pflow/ERC5725#constraint:supply",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        }
+      ],
       "net": "pflow/ERC5725",
       "realizations": [
         {
@@ -11109,6 +12904,240 @@
           "element": "pflow/ERC5725#acl:transferOwnership/onlyOwner",
           "symbol": "pflow_erc5725.transfer_ownership.access",
           "text": "let access: Option<bool> = Some(caller == ctx.accounts.marking.owner);\nrequire!(access != Some(false), PflowError::OwnableUnauthorizedAccount);"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:approve->tokenApprovals",
+          "symbol": "pflow_erc5725.approve",
+          "text": "// output arc tokenApprovals[tokenId]\ne.value = to;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:balances->burn",
+          "symbol": "pflow_erc5725.burn",
+          "text": "// input arc balances[from]\ne.value = rt::debit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:balances->safeTransferFrom",
+          "symbol": "pflow_erc5725.safe_transfer_from",
+          "text": "// input arc balances[from]\ne.value = rt::debit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:balances->transferFrom",
+          "symbol": "pflow_erc5725.transfer_from",
+          "text": "// input arc balances[from]\ne.value = rt::debit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:claim->claimed",
+          "symbol": "pflow_erc5725.claim",
+          "text": "// output arc claimed[tokenId]\ne.value = rt::credit(e.value, claim_amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:claim->payoutBalances",
+          "symbol": "pflow_erc5725.claim",
+          "text": "// output arc payoutBalances[caller]\ne.value = rt::credit(e.value, claim_amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:claimed->burn",
+          "symbol": "pflow_erc5725.burn",
+          "text": "// input arc claimed[tokenId]\ne.value = rt::debit(e.value, claimed_amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:create->balances",
+          "symbol": "pflow_erc5725.create",
+          "text": "// output arc balances[beneficiary]\ne.value = rt::credit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:create->creators",
+          "symbol": "pflow_erc5725.create",
+          "text": "// output arc creators[tokenId]\ne.value = caller;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:create->nextTokenId",
+          "symbol": "pflow_erc5725.create",
+          "text": "// output arc nextTokenId\nctx.accounts.marking.next_token_id = rt::credit(ctx.accounts.marking.next_token_id, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:create->owners",
+          "symbol": "pflow_erc5725.create",
+          "text": "// output arc owners[tokenId]\ne.value = beneficiary;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:create->schedules",
+          "symbol": "pflow_erc5725.create",
+          "text": "// output arc schedules[tokenId]\ne.value = schedule;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:create->totalLocked",
+          "symbol": "pflow_erc5725.create",
+          "text": "// output arc totalLocked\nctx.accounts.marking.total_locked = rt::credit(ctx.accounts.marking.total_locked, total)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:creators->burn",
+          "symbol": "pflow_erc5725.burn",
+          "text": "// input arc creators[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:fundPayout->payoutBalances",
+          "symbol": "pflow_erc5725.fund_payout",
+          "text": "// output arc payoutBalances[to]\ne.value = rt::credit(e.value, amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:fundPayout->payoutSupply",
+          "symbol": "pflow_erc5725.fund_payout",
+          "text": "// output arc payoutSupply\nctx.accounts.marking.payout_supply = rt::credit(ctx.accounts.marking.payout_supply, amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:operatorApprovals->setApprovalForAll",
+          "symbol": "pflow_erc5725.set_approval_for_all",
+          "text": "// input arc operatorApprovals[caller][operator]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:owner->renounceOwnership",
+          "symbol": "pflow_erc5725.renounce_ownership",
+          "text": "// input arc owner\nctx.accounts.marking.owner = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:owner->transferOwnership",
+          "symbol": "pflow_erc5725.transfer_ownership",
+          "text": "// input arc owner\nctx.accounts.marking.owner = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:owners->burn",
+          "symbol": "pflow_erc5725.burn",
+          "text": "// input arc owners[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:owners->safeTransferFrom",
+          "symbol": "pflow_erc5725.safe_transfer_from",
+          "text": "// input arc owners[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:owners->transferFrom",
+          "symbol": "pflow_erc5725.transfer_from",
+          "text": "// input arc owners[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:payoutBalances->create",
+          "symbol": "pflow_erc5725.create",
+          "text": "// input arc payoutBalances[caller]\ne.value = rt::debit(e.value, total)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:revoke->payoutBalances",
+          "symbol": "pflow_erc5725.revoke",
+          "text": "// output arc payoutBalances[caller]\ne.value = rt::credit(e.value, unvested_amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:revoke->schedules",
+          "symbol": "pflow_erc5725.revoke",
+          "text": "// output arc schedules[tokenId]\ne.value = revoked;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:safeTransferFrom->balances",
+          "symbol": "pflow_erc5725.safe_transfer_from",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:safeTransferFrom->owners",
+          "symbol": "pflow_erc5725.safe_transfer_from",
+          "text": "// output arc owners[tokenId]\ne.value = to;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:schedules->burn",
+          "symbol": "pflow_erc5725.burn",
+          "text": "// input arc schedules[tokenId]\ne.value = VestingSchedule::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:schedules->revoke",
+          "symbol": "pflow_erc5725.revoke",
+          "text": "// input arc schedules[tokenId]\ne.value = VestingSchedule::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:setApprovalForAll->operatorApprovals",
+          "symbol": "pflow_erc5725.set_approval_for_all",
+          "text": "// output arc operatorApprovals[caller][operator]\ne.value = approved;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:tokenApprovals->approve",
+          "symbol": "pflow_erc5725.approve",
+          "text": "// input arc tokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:tokenApprovals->burn",
+          "symbol": "pflow_erc5725.burn",
+          "text": "// input arc tokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:tokenApprovals->safeTransferFrom",
+          "symbol": "pflow_erc5725.safe_transfer_from",
+          "text": "// input arc tokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:tokenApprovals->transferFrom",
+          "symbol": "pflow_erc5725.transfer_from",
+          "text": "// input arc tokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:totalLocked->claim",
+          "symbol": "pflow_erc5725.claim",
+          "text": "// input arc totalLocked\nctx.accounts.marking.total_locked = rt::debit(ctx.accounts.marking.total_locked, claim_amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:totalLocked->revoke",
+          "symbol": "pflow_erc5725.revoke",
+          "text": "// input arc totalLocked\nctx.accounts.marking.total_locked = rt::debit(ctx.accounts.marking.total_locked, unvested_amount)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:transferFrom->balances",
+          "symbol": "pflow_erc5725.transfer_from",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:transferFrom->owners",
+          "symbol": "pflow_erc5725.transfer_from",
+          "text": "// output arc owners[tokenId]\ne.value = to;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC5725#arc:transferOwnership->owner",
+          "symbol": "pflow_erc5725.transfer_ownership",
+          "text": "// output arc owner\nctx.accounts.marking.owner = new_owner;"
         },
         {
           "artifact_kind": "anchor.require",
@@ -11447,19 +13476,19 @@
           "text": "let g1: Option<bool> = rt::not(Some(new_owner == Pubkey::default()));\nrequire!(g1 == Some(true), PflowError::OwnableInvalidOwner);"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC5725#interface:IERC165",
           "symbol": "pflow_erc5725.supports_interface",
           "text": "interface_id == [0x01, 0xff, 0xc9, 0xa7] /* IERC165 */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC5725#interface:IERC721",
           "symbol": "pflow_erc5725.supports_interface",
           "text": "interface_id == [0x80, 0xac, 0x58, 0xcd] /* IERC721 */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC5725#interface:IERC721Metadata",
           "symbol": "pflow_erc5725.supports_interface",
           "text": "interface_id == [0x5b, 0x5e, 0x13, 0x9f] /* IERC721Metadata */"
@@ -11669,19 +13698,19 @@
           "text": null
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC5725#view:name",
           "symbol": "pflow_erc5725.name",
           "text": "returns String as return data"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC5725#view:symbol",
           "symbol": "pflow_erc5725.symbol",
           "text": "returns String as return data"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC5725#view:tokenURI",
           "symbol": "pflow_erc5725.token_uri",
           "text": "returns String as return data"
@@ -12212,7 +14241,16 @@
         }
       ],
       "file": "anchor/programs/pflow_erc721/src/lib.rs",
-      "gaps": [],
+      "gaps": [
+        {
+          "element": "pflow/ERC721#constraint:ownership",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        },
+        {
+          "element": "pflow/ERC721#constraint:supply",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        }
+      ],
       "net": "pflow/ERC721",
       "realizations": [
         {
@@ -12262,6 +14300,138 @@
           "element": "pflow/ERC721#acl:transferFrom/3",
           "symbol": "pflow_erc721.transfer_from.g3",
           "text": "let g3: Option<bool> = rt::or(rt::or(Some(caller == s_owners_token_id), Some(s_token_approvals_token_id == caller)), Some(s_operator_approvals_owners_token_id_caller));\nrequire!(g3 == Some(true), PflowError::ERC721InsufficientApproval);"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:approve->tokenApprovals",
+          "symbol": "pflow_erc721.approve",
+          "text": "// output arc tokenApprovals[tokenId]\ne.value = to;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:balances->burn",
+          "symbol": "pflow_erc721.burn",
+          "text": "// input arc balances[from]\ne.value = rt::debit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:balances->safeTransferFrom",
+          "symbol": "pflow_erc721.safe_transfer_from",
+          "text": "// input arc balances[from]\ne.value = rt::debit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:balances->transferFrom",
+          "symbol": "pflow_erc721.transfer_from",
+          "text": "// input arc balances[from]\ne.value = rt::debit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:grantRole->roles",
+          "symbol": "pflow_erc721.grant_role",
+          "text": "// output arc roles[role][account]\ne.value = true;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:operatorApprovals->setApprovalForAll",
+          "symbol": "pflow_erc721.set_approval_for_all",
+          "text": "// input arc operatorApprovals[caller][operator]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:owners->burn",
+          "symbol": "pflow_erc721.burn",
+          "text": "// input arc owners[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:owners->safeTransferFrom",
+          "symbol": "pflow_erc721.safe_transfer_from",
+          "text": "// input arc owners[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:owners->transferFrom",
+          "symbol": "pflow_erc721.transfer_from",
+          "text": "// input arc owners[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:roles->renounceRole",
+          "symbol": "pflow_erc721.renounce_role",
+          "text": "// input arc roles[role][callerConfirmation]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:roles->revokeRole",
+          "symbol": "pflow_erc721.revoke_role",
+          "text": "// input arc roles[role][account]\ne.value = false;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:safeMint->balances",
+          "symbol": "pflow_erc721.safe_mint",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:safeMint->owners",
+          "symbol": "pflow_erc721.safe_mint",
+          "text": "// output arc owners[tokenId]\ne.value = to;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:safeTransferFrom->balances",
+          "symbol": "pflow_erc721.safe_transfer_from",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:safeTransferFrom->owners",
+          "symbol": "pflow_erc721.safe_transfer_from",
+          "text": "// output arc owners[tokenId]\ne.value = to;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:setApprovalForAll->operatorApprovals",
+          "symbol": "pflow_erc721.set_approval_for_all",
+          "text": "// output arc operatorApprovals[caller][operator]\ne.value = approved;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:tokenApprovals->approve",
+          "symbol": "pflow_erc721.approve",
+          "text": "// input arc tokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:tokenApprovals->burn",
+          "symbol": "pflow_erc721.burn",
+          "text": "// input arc tokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:tokenApprovals->safeTransferFrom",
+          "symbol": "pflow_erc721.safe_transfer_from",
+          "text": "// input arc tokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:tokenApprovals->transferFrom",
+          "symbol": "pflow_erc721.transfer_from",
+          "text": "// input arc tokenApprovals[tokenId]\ne.value = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:transferFrom->balances",
+          "symbol": "pflow_erc721.transfer_from",
+          "text": "// output arc balances[to]\ne.value = rt::credit(e.value, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ERC721#arc:transferFrom->owners",
+          "symbol": "pflow_erc721.transfer_from",
+          "text": "// output arc owners[tokenId]\ne.value = to;"
         },
         {
           "artifact_kind": "anchor.require",
@@ -12486,25 +14656,25 @@
           "text": "let g1: Option<bool> = rt::not(Some(to == Pubkey::default()));\nrequire!(g1 == Some(true), PflowError::ERC721InvalidReceiver);\nlet g2: Option<bool> = rt::not(Some(s_owners_token_id == Pubkey::default()));\nrequire!(g2 == Some(true), PflowError::ERC721NonexistentToken);\nlet g3: Option<bool> = rt::or(rt::or(Some(caller == s_owners_token_id), Some(s_token_approvals_token_id == caller)), Some(s_operator_approvals_owners_token_id_caller));\nrequire!(g3 == Some(true), PflowError::ERC721InsufficientApproval);\nlet g4: Option<bool> = Some(s_owners_token_id == from);\nrequire!(g4 == Some(true), PflowError::ERC721IncorrectOwner);"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC721#interface:IAccessControl",
           "symbol": "pflow_erc721.supports_interface",
           "text": "interface_id == [0x79, 0x65, 0xdb, 0x0b] /* IAccessControl */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC721#interface:IERC165",
           "symbol": "pflow_erc721.supports_interface",
           "text": "interface_id == [0x01, 0xff, 0xc9, 0xa7] /* IERC165 */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC721#interface:IERC721",
           "symbol": "pflow_erc721.supports_interface",
           "text": "interface_id == [0x80, 0xac, 0x58, 0xcd] /* IERC721 */"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC721#interface:IERC721Metadata",
           "symbol": "pflow_erc721.supports_interface",
           "text": "interface_id == [0x5b, 0x5e, 0x13, 0x9f] /* IERC721Metadata */"
@@ -12544,6 +14714,18 @@
           "element": "pflow/ERC721#place:tokenApprovals",
           "symbol": "pflow_erc721.TokenApprovalsEntry",
           "text": null
+        },
+        {
+          "artifact_kind": "anchor.constant",
+          "element": "pflow/ERC721#role:DEFAULT_ADMIN_ROLE",
+          "symbol": "pflow_erc721",
+          "text": "[0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8]"
+        },
+        {
+          "artifact_kind": "anchor.constant",
+          "element": "pflow/ERC721#role:MINTER_ROLE",
+          "symbol": "pflow_erc721",
+          "text": "[159u8, 45u8, 240u8, 254u8, 210u8, 199u8, 118u8, 72u8, 222u8, 88u8, 96u8, 164u8, 204u8, 80u8, 140u8, 208u8, 129u8, 140u8, 133u8, 184u8, 184u8, 161u8, 171u8, 76u8, 238u8, 239u8, 141u8, 152u8, 28u8, 137u8, 86u8, 166u8]"
         },
         {
           "artifact_kind": "anchor.instruction",
@@ -12654,19 +14836,19 @@
           "text": null
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC721#view:name",
           "symbol": "pflow_erc721.name",
           "text": "returns String as return data"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC721#view:symbol",
           "symbol": "pflow_erc721.symbol",
           "text": "returns String as return data"
         },
         {
-          "artifact_kind": "anchor.instruction",
+          "artifact_kind": "anchor.view",
           "element": "pflow/ERC721#view:tokenURI",
           "symbol": "pflow_erc721.token_uri",
           "text": "returns String as return data"
@@ -13020,6 +15202,24 @@
           "text": "let access: Option<bool> = Some(caller == ctx.accounts.marking.owner);\nrequire!(access != Some(false), PflowError::OwnableUnauthorizedAccount);"
         },
         {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Ownable#arc:owner->renounceOwnership",
+          "symbol": "pflow_ownable.renounce_ownership",
+          "text": "// input arc owner\nctx.accounts.marking.owner = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Ownable#arc:owner->transferOwnership",
+          "symbol": "pflow_ownable.transfer_ownership",
+          "text": "// input arc owner\nctx.accounts.marking.owner = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/Ownable#arc:transferOwnership->owner",
+          "symbol": "pflow_ownable.transfer_ownership",
+          "text": "// output arc owner\nctx.accounts.marking.owner = new_owner;"
+        },
+        {
           "artifact_kind": "anchor.require",
           "element": "pflow/Ownable#clause:transferOwnership/1",
           "symbol": "pflow_ownable.transfer_ownership.g1",
@@ -13332,7 +15532,12 @@
         }
       ],
       "file": "anchor/programs/pflow_zkpoll/src/lib.rs",
-      "gaps": [],
+      "gaps": [
+        {
+          "element": "pflow/ZKPoll#constraint:oneVotePerSlot",
+          "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"
+        }
+      ],
       "net": "pflow/ZKPoll",
       "realizations": [
         {
@@ -13364,6 +15569,66 @@
           "element": "pflow/ZKPoll#acl:transferOwnership/onlyOwner",
           "symbol": "pflow_zkpoll.transfer_ownership.access",
           "text": "let access: Option<bool> = Some(caller == ctx.accounts.marking.owner);\nrequire!(access != Some(false), PflowError::OwnableUnauthorizedAccount);"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ZKPoll#arc:castVote->nullifiers",
+          "symbol": "pflow_zkpoll.cast_vote",
+          "text": "// output arc nullifiers[nullifier]\ne.value = true;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ZKPoll#arc:castVote->tallies",
+          "symbol": "pflow_zkpoll.cast_vote",
+          "text": "// output arc tallies[choice]\ne.value = rt::credit(e.value, weight)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ZKPoll#arc:closePoll->pollConfig",
+          "symbol": "pflow_zkpoll.close_poll",
+          "text": "// output arc pollConfig\nctx.accounts.marking.poll_config = rt::credit(ctx.accounts.marking.poll_config, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ZKPoll#arc:createPoll->pollConfig",
+          "symbol": "pflow_zkpoll.create_poll",
+          "text": "// output arc pollConfig\nctx.accounts.marking.poll_config = rt::credit(ctx.accounts.marking.poll_config, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ZKPoll#arc:owner->renounceOwnership",
+          "symbol": "pflow_zkpoll.renounce_ownership",
+          "text": "// input arc owner\nctx.accounts.marking.owner = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ZKPoll#arc:owner->transferOwnership",
+          "symbol": "pflow_zkpoll.transfer_ownership",
+          "text": "// input arc owner\nctx.accounts.marking.owner = Pubkey::default();"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ZKPoll#arc:registerVoter->registrySlots",
+          "symbol": "pflow_zkpoll.register_voter",
+          "text": "ctx.accounts.marking.registry_slots = rt::credit(ctx.accounts.marking.registry_slots, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ZKPoll#arc:registerVoter->voterRegistry",
+          "symbol": "pflow_zkpoll.register_voter",
+          "text": "// output arc voterRegistry[commitment]\ne.value = rt::credit(e.value, weight)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ZKPoll#arc:registrySlots->castVote",
+          "symbol": "pflow_zkpoll.cast_vote",
+          "text": "ctx.accounts.marking.registry_slots = rt::debit(ctx.accounts.marking.registry_slots, 1)?;"
+        },
+        {
+          "artifact_kind": "anchor.statement",
+          "element": "pflow/ZKPoll#arc:transferOwnership->owner",
+          "symbol": "pflow_zkpoll.transfer_ownership",
+          "text": "// output arc owner\nctx.accounts.marking.owner = new_owner;"
         },
         {
           "artifact_kind": "anchor.require",
@@ -13815,6 +16080,6 @@
     "source_path": "src",
     "source_repo": "pflow-xyz/pflow-solana"
   },
-  "standards_sha256": "dcd0d54cb93ec94616b4bfb319e459b2af170d3439ffc62b56f0fe52a15f0c21",
-  "version": 1.1
+  "standards_sha256": "7bf2026829de1da4687435e9bedebd10fd7cfb27bff661a5420c382d44154c1f",
+  "version": 1.2
 }

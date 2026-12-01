@@ -1,5 +1,5 @@
 //! The anchor realizations manifest for the pflow ontology's contract graph:
-//! format `pflow-contract-manifest`, version 1.1, kind `realizations`
+//! format `pflow-contract-manifest`, version 1.2, kind `realizations`
 //! (stackdump/ontology-pflow-xyz `docs/contract-manifest.md`).
 //!
 //! One entry per canonical standard. Each element of the standard (its id
@@ -7,18 +7,25 @@
 //! generator emitted for it: a place to its account (`anchor.account`), a
 //! transition to its instruction and the harness test that runs it, a
 //! guard, a guard clause or an access modifier to its checks
-//! (`anchor.require`, with the code), an event to its `#[event]`. A
-//! realization is only written when the generated source is seen to contain
-//! it. What the programs emit that no element accounts for (`initialize`,
+//! (`anchor.require`, with the code), an event to its `#[event]`; (1.2) a
+//! view, and an ERC-165 interface `supports_interface` reports, to its
+//! read-only instruction (`anchor.view`), an arc to the account update its
+//! instruction makes (`anchor.statement`), and a role to its id, as the
+//! bytes the program writes (`anchor.constant`). A realization is only
+//! written when the generated source is seen to contain it; every other
+//! element is a gap, with the reason (the constraints, which the harness
+//! traces check and the programs do not). What the programs emit that no element accounts for (`initialize`,
 //! the marking account, the fixed errors) is listed as an extra, and the
 //! conformance vectors each program ran, with their results, are listed per
-//! net. `standards_sha256` is the sha256 of `standards::dump()`, the bytes
-//! of pflow-rs's `crates/pflow-tokenmodel/testdata/standards.json`.
+//! net. `standards_sha256` is the sha256 of the ontology's standards dump,
+//! pflow-rs's `crates/pflow-contract-manifest/manifests/standards.json`
+//! (`pflow_contract_manifest::standards()`, canonical), at the rev
+//! `Cargo.toml` pins.
 //!
 //! `manifests/anchor.json` is committed; `make check` regenerates it and
 //! fails on any difference.
 
-use pflow_tokenmodel::standards;
+use pflow_tokenmodel::{standards, ArcType, Kind};
 use serde_json::{json, Value};
 
 use crate::codegen;
@@ -65,6 +72,69 @@ fn check_text(lib: &str, fn_name: &str, var: &str) -> Option<String> {
         })
         .collect();
     (lines.len() == 2).then(|| lines.join("\n"))
+}
+
+/// The format version the manifest is written in (`"version": 1.2`).
+pub const VERSION: f64 = 1.2;
+
+/// The sha256 of the ontology's standards dump (pflow-contract-manifest's
+/// `standards.json`), which the manifest is made against.
+pub fn standards_sha256() -> String {
+    let std = pflow_contract_manifest::to_canonical(&pflow_contract_manifest::standards());
+    conformance::sha256_hex(std.as_bytes())
+}
+
+/// The trimmed lines of the handler `fn_name`'s body.
+fn handler_lines<'a>(lib: &'a str, fn_name: &str) -> Vec<&'a str> {
+    let Some(start) = lib.find(&format!("pub fn {fn_name}<'info>(")) else {
+        return Vec::new();
+    };
+    let body = &lib[start..];
+    let end = body.find("\n    }\n").unwrap_or(body.len());
+    body[..end].lines().map(str::trim).collect()
+}
+
+/// The source of one arc in its instruction: the `n`-th (0-based) comment
+/// that starts it, and the line that updates the account, if any.
+fn arc_text(
+    lines: &[&str],
+    starts: &dyn Fn(&str) -> bool,
+    n: usize,
+    update: &dyn Fn(&str) -> bool,
+) -> Option<String> {
+    let i = lines
+        .iter()
+        .enumerate()
+        .filter(|(_, l)| starts(l))
+        .nth(n)?
+        .0;
+    let mut text = vec![lines[i]];
+    if let Some(u) = lines[i + 1..]
+        .iter()
+        .take(4)
+        .take_while(|l| !l.starts_with("//"))
+        .find(|l| update(l))
+    {
+        text.push(u);
+    }
+    Some(text.join("\n"))
+}
+
+/// A role id (`0x` and 64 hex digits) as the program writes it:
+/// `[159u8, 45u8, ...]`.
+fn role_literal(id: &str) -> Option<String> {
+    let hex = id.strip_prefix("0x")?;
+    if hex.len() != 64 {
+        return None;
+    }
+    let bytes: Option<Vec<String>> = (0..32)
+        .map(|i| {
+            u8::from_str_radix(&hex[2 * i..2 * i + 2], 16)
+                .ok()
+                .map(|b| b.to_string())
+        })
+        .collect();
+    Some(format!("[{}u8]", bytes?.join("u8, ")))
 }
 
 fn net_entry(g: &Generated) -> Result<Value, String> {
@@ -207,7 +277,7 @@ fn net_entry(g: &Generated) -> Result<Value, String> {
         )) {
             realizations.push(row(
                 el,
-                "anchor.instruction",
+                "anchor.view",
                 format!("{cn}.{f}"),
                 Some(format!("returns {} as return data", v.rust_ret())),
             ));
@@ -224,13 +294,99 @@ fn net_entry(g: &Generated) -> Result<Value, String> {
         if seen(&format!("[{hex}]")) {
             realizations.push(row(
                 el,
-                "anchor.instruction",
+                "anchor.view",
                 format!("{cn}.supports_interface"),
                 Some(format!("interface_id == [{hex}] /* {name} */")),
             ));
         } else {
             gaps.push(json!({"element": el, "reason": "supports_interface does not report it"}));
         }
+    }
+    // Arcs (1.2): the account update each arc compiles to in its
+    // transition's instruction, found by the comment the generator writes
+    // before it; the k-th arc between the same place and transition is the
+    // k-th such comment.
+    let mut pairs: std::collections::BTreeMap<(String, String), usize> = Default::default();
+    for arc in &schema.arcs {
+        let pair = (arc.source.clone(), arc.target.clone());
+        let k = pairs.entry(pair).or_insert(0);
+        *k += 1;
+        let local = if *k == 1 {
+            format!("{}->{}", arc.source, arc.target)
+        } else {
+            format!("{}->{}~{k}", arc.source, arc.target)
+        };
+        let el = id("arc", &local);
+        let input = schema.states.iter().any(|s| s.id == arc.source);
+        let (place, action) = if input {
+            (&arc.source, &arc.target)
+        } else {
+            (&arc.target, &arc.source)
+        };
+        let n = *k - 1;
+        let state = g.plan.states.iter().find(|s| &s.id == place);
+        let found = match (g.plan.actions.iter().find(|a| &a.id == action), state) {
+            (Some(a), Some(st)) => {
+                let lines = handler_lines(lib, &a.fn_name);
+                let f = a.fn_name.trim_start_matches("r#");
+                let token = schema
+                    .states
+                    .iter()
+                    .any(|s| &s.id == place && s.kind == Kind::Token);
+                let dir = if input { "input" } else { "output" };
+                let text = if token {
+                    let what = match (input, &arc.typ) {
+                        (true, ArcType::Read) => "read arc from",
+                        (true, ArcType::Inhibitor) => "inhibitor arc from",
+                        _ => "",
+                    };
+                    let upd = format!("ctx.accounts.marking.{} = rt::", st.field);
+                    let fold = if input { "rt::debit(" } else { "rt::credit(" };
+                    if what.is_empty() {
+                        // Tokens: the net change of the place, one line.
+                        lines
+                            .iter()
+                            .find(|l| l.starts_with(&upd) && l.contains(fold))
+                            .map(|l| l.to_string())
+                    } else {
+                        let head = format!("// {what} {place} (weight");
+                        arc_text(&lines, &|l: &str| l.starts_with(&head), 0, &|l: &str| {
+                            l.starts_with("require!(")
+                        })
+                    }
+                } else if arc.batch {
+                    let head = format!("// batch {dir} arc on {place}");
+                    arc_text(&lines, &|l: &str| l == head, n, &|_| false)
+                } else {
+                    let head = format!("// {dir} arc {place}");
+                    arc_text(
+                        &lines,
+                        &|l: &str| l == head || l.starts_with(&format!("{head}[")),
+                        n,
+                        &|l: &str| l.contains(" = ") && !l.starts_with("let "),
+                    )
+                };
+                text.map(|t| (format!("{cn}.{f}"), t))
+            }
+            _ => None,
+        };
+        match found {
+            Some((sym, text)) => realizations.push(row(el, "anchor.statement", sym, Some(text))),
+            None => gaps.push(json!({"element": el, "reason": "no account update for this arc found in its instruction"})),
+        }
+    }
+    // Roles (1.2): the id, as the bytes the program writes.
+    for r in &schema.roles {
+        let el = id("role", &r.name);
+        match role_literal(&r.id).filter(|lit| seen(lit)) {
+            Some(lit) => realizations.push(row(el, "anchor.constant", cn.to_string(), Some(lit))),
+            None => gaps
+                .push(json!({"element": el, "reason": "the program never writes this role's id"})),
+        }
+    }
+    // Constraints: checked over the harness traces, not by the program.
+    for c in &schema.constraints {
+        gaps.push(json!({"element": id("constraint", &c.id), "reason": "an invariant over the marking: the harness checks it along each net's trace (src/trace.rs), the program does not"}));
     }
     extras.push(extra(
         net.clone(),
@@ -357,7 +513,7 @@ pub fn manifest(programs: &[&Generated]) -> Result<Value, String> {
             "source_path": "src",
             "checked_by": "make verify: anchor build of every program, then LiteSVM over its net's trace and every vector marked agree or known_disagreement, and the mutants",
         },
-        "standards_sha256": conformance::sha256_hex(standards::dump().as_bytes()),
-        "version": 1.1,
+        "standards_sha256": standards_sha256(),
+        "version": VERSION,
     }))
 }
