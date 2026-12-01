@@ -18,6 +18,7 @@ bitwrap_erc20 = "874JC6PYypBCxEpgCg7z1pvHgSXoSn46trqjLJpPHYak"
 bitwrap_erc721 = "5RJuWT5bMXpMucH7JgeGxU6ShTC36CKrF2XebBDiBQZj"
 bitwrap_erc1155 = "B5AjfPEgYnaJMMXbTRuhGn9yY79TYhwUmGbXLpR2UGGE"
 coffeeshop = "69nZUtXfi2ZpZBvBtm8gUtUFwJ9V4trx9dtANWPLeQC"
+gate = "4d7jkdCYyhcFz6fPP7isgupfcPSEWhoqcfyyzDrdrFF4"
 
 [provider]
 cluster = "localnet"

@@ -17,6 +17,7 @@ use pflow_tokenmodel::Schema;
 use sha2::{Digest, Sha256};
 
 use crate::codegen;
+use crate::conformance;
 use crate::harness::{self, Coverage};
 use crate::plan::Plan;
 use crate::testgen;
@@ -58,6 +59,9 @@ pub struct Generated {
     pub cargo_toml: String,
     pub parity_rs: String,
     pub trace_json: String,
+    /// pflow-cel's conformance vectors for this net, in the program's terms
+    /// (`None` when the vectors have no firing of it).
+    pub conformance_json: Option<String>,
     pub coverage: Coverage,
 }
 
@@ -68,12 +72,14 @@ pub fn generate_program(schema: &Schema) -> Result<Generated, String> {
     let (trace, coverage) = harness::trace(&plan, schema, MIN_STEPS, MAX_STEPS);
     let mut trace_json = serde_json::to_string_pretty(&trace).unwrap();
     trace_json.push('\n');
+    let conformance_json = conformance::cases_json(&plan, schema)?;
     Ok(Generated {
         lib_rs: prog.lib_rs,
         rt_rs: prog.rt_rs,
         cargo_toml: program_cargo_toml(&plan),
-        parity_rs: testgen::generate(&plan),
+        parity_rs: testgen::generate(&plan, conformance_json.is_some()),
         trace_json,
+        conformance_json,
         coverage,
         plan,
     })
@@ -115,6 +121,7 @@ solana-message = "4"
 solana-transaction = "4"
 solana-signer = "3"
 solana-keypair = "3"
+solana-account = "4"
 serde_json = "1"
 base64 = "0.22"
 
@@ -221,6 +228,9 @@ pub fn write_workspace(root: &Path, programs: &[&Generated]) -> Result<(), Strin
         write(&dir.join("src/rt.rs"), &g.rt_rs)?;
         write(&dir.join("tests/parity.rs"), &g.parity_rs)?;
         write(&dir.join("tests/trace.json"), &g.trace_json)?;
+        if let Some(c) = &g.conformance_json {
+            write(&dir.join("tests/conformance.json"), c)?;
+        }
     }
     Ok(())
 }

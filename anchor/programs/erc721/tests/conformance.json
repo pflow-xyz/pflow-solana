@@ -1,0 +1,47 @@
+{
+  "about": "pflow-cel's conformance vectors for `erc721`, translated by pflow-solana from pflow-rs crates/pflow-cel/testdata/conformance.json (testdata/conformance.json). Generated; do not edit. Addresses are test keys by name, map entries are keyed \"k1,k2\", and absent entries are zero.",
+  "cases": [
+    {
+      "addresses": [
+        "0x00000000000000000000000000000000000000a1",
+        "signer"
+      ],
+      "args": {
+        "amount": "1",
+        "to": "0x00000000000000000000000000000000000000a1",
+        "tokenId": "7"
+      },
+      "caller": "signer",
+      "expect": {
+        "at": "amount",
+        "valid": false,
+        "violation": "malformed_bindings"
+      },
+      "ids": [
+        1,
+        7
+      ],
+      "name": "erc721-go-pflow-mint",
+      "net": "go-pflow/ERC721Token",
+      "note": "go-pflow's ERC-721 arcs carry no value, so mint assigns the default `amount` to an address map",
+      "skip": {
+        "category": "disagreement",
+        "reason": "go-pflow's ERC-721 mint arc into owners (map[uint256]address) carries no value. pflow-cel defaults it to `amount`, an integer that cannot go into an address map, so the firing is malformed; pflow-solana (like pflow-solidity) defaults a value-less address output arc to `to`, so the program accepts and reaches marking_out."
+      },
+      "state_in": {},
+      "state_out": {
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 1
+        },
+        "owners": {
+          "7": "0x00000000000000000000000000000000000000a1"
+        }
+      },
+      "transition": "mint"
+    }
+  ],
+  "nets": [
+    "go-pflow/ERC721Token"
+  ],
+  "sha256": "408e941244762de2ce0604c8715655a5c0c04621f7b5e9a4013eab7e15ef07c6"
+}

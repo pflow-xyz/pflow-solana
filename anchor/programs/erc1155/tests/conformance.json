@@ -1,0 +1,104 @@
+{
+  "about": "pflow-cel's conformance vectors for `erc1155`, translated by pflow-solana from pflow-rs crates/pflow-cel/testdata/conformance.json (testdata/conformance.json). Generated; do not edit. Addresses are test keys by name, map entries are keyed \"k1,k2\", and absent entries are zero.",
+  "cases": [
+    {
+      "addresses": [
+        "0x00000000000000000000000000000000000000a1",
+        "0x00000000000000000000000000000000000000b0",
+        "0x00000000000000000000000000000000000000c3",
+        "signer"
+      ],
+      "args": {
+        "amount": "4",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000b0",
+        "tokenId": "1"
+      },
+      "caller": "0x00000000000000000000000000000000000000c3",
+      "expect": {
+        "valid": true
+      },
+      "ids": [
+        1,
+        4
+      ],
+      "name": "erc1155-transfer-by-operator",
+      "net": "go-pflow/ERC1155Token",
+      "note": "4 of token 1 from A to B by A's operator C",
+      "skip": null,
+      "state_in": {
+        "balances": {
+          "1,0x00000000000000000000000000000000000000a1": 10
+        },
+        "operators": {
+          "0x00000000000000000000000000000000000000a1,0x00000000000000000000000000000000000000c3": true
+        },
+        "tokenSupply": {
+          "1": 10
+        }
+      },
+      "state_out": {
+        "balances": {
+          "1,0x00000000000000000000000000000000000000a1": 6,
+          "1,0x00000000000000000000000000000000000000b0": 4
+        },
+        "operators": {
+          "0x00000000000000000000000000000000000000a1,0x00000000000000000000000000000000000000c3": true
+        },
+        "tokenSupply": {
+          "1": 10
+        }
+      },
+      "transition": "safeTransferFrom"
+    },
+    {
+      "addresses": [
+        "0x00000000000000000000000000000000000000a1",
+        "0x00000000000000000000000000000000000000b0",
+        "signer"
+      ],
+      "args": {
+        "amount": "1",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000b0",
+        "tokenId": "2"
+      },
+      "caller": "0x00000000000000000000000000000000000000a1",
+      "expect": {
+        "at": "safeTransferFrom",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "ids": [
+        1,
+        2
+      ],
+      "name": "erc1155-transfer-wrong-token",
+      "net": "go-pflow/ERC1155Token",
+      "note": "A holds token 1, not token 2",
+      "skip": null,
+      "state_in": {
+        "balances": {
+          "1,0x00000000000000000000000000000000000000a1": 10
+        },
+        "tokenSupply": {
+          "1": 10
+        }
+      },
+      "state_out": {
+        "balances": {
+          "1,0x00000000000000000000000000000000000000a1": 10,
+          "2,0x00000000000000000000000000000000000000b0": 1
+        },
+        "tokenSupply": {
+          "1": 10
+        }
+      },
+      "transition": "safeTransferFrom"
+    }
+  ],
+  "nets": [
+    "go-pflow/ERC1155Token"
+  ],
+  "sha256": "408e941244762de2ce0604c8715655a5c0c04621f7b5e9a4013eab7e15ef07c6"
+}

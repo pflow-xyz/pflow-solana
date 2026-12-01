@@ -3,7 +3,8 @@
 #   1. the generator's own tests
 #   2. the committed programs are exactly what the nets generate
 #   3. anchor build compiles every generated program (and its IDL)
-#   4. each program's parity test replays its net's trace in LiteSVM
+#   4. each program's parity test replays its net's trace in LiteSVM, and
+#      holds the program to pflow-cel's conformance vectors for its net
 #   5. mutants: a deliberately broken program must fail its parity test
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -34,10 +35,12 @@ cargo run --quiet -- keys --out anchor
 touch anchor/programs/*/src/*.rs
 (cd anchor && anchor build --tools-version "${PLATFORM_TOOLS_VERSION}")
 
-step "parity: each program against its net, in LiteSVM"
+step "parity and conformance: each program against its net and pflow-cel's vectors, in LiteSVM"
 mkdir -p target
 (cd anchor && cargo test --quiet -- --nocapture 2>&1 | tee ../target/parity.log)
 grep -E "steps match the net" target/parity.log
+step "conformance: pflow-cel's vectors (testdata/conformance.json)"
+grep -E "KNOWN DISAGREEMENT|: conformance: " target/parity.log
 
 step "mutants: the parity tests must catch a broken program"
 ./scripts/mutants.sh

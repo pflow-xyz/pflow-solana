@@ -14,7 +14,8 @@
 //! - [`harness`] fires the same plan in pflow ([`harness::Machine`]) and
 //!   records a trace,
 //! - [`testgen`] prints the LiteSVM test that replays that trace against
-//!   the compiled program,
+//!   the compiled program, and holds the program to pflow-cel's
+//!   conformance vectors ([`conformance`]),
 //! - [`workspace`] writes it all as an Anchor workspace.
 //!
 //! ```no_run
@@ -24,6 +25,7 @@
 //! ```
 
 pub mod codegen;
+pub mod conformance;
 pub mod constraints;
 pub mod examples;
 pub mod expr;

@@ -5,15 +5,22 @@
 //! refused with the same error code, leave every account (the marking and
 //! each map entry over the test pool, including entries that must not
 //! exist) as the net left it, and when accepted emit the same event.
+//!
+//! When pflow-cel's conformance vectors fire the program's net, the same
+//! file also holds the program to them ([`crate::conformance`]): each vector's
+//! `marking_in` is written into the program's accounts, the instruction is
+//! called with its bindings, and the program's verdict (accepted, and its
+//! accounts then equal `marking_out`) must be pflow-cel's.
 
 use std::fmt::Write as _;
 
 use crate::codegen::{entry_ty, seed_const, GENERATOR};
+use crate::conformance::VECTORS_SHA256;
 use crate::harness::pool_keys;
 use crate::plan::{ActionPlan, KeyRef, Plan};
 use crate::types::{StateTy, Ty};
 
-pub fn generate(plan: &Plan) -> String {
+pub fn generate(plan: &Plan, conformance: bool) -> String {
     let mut o = String::new();
     let w = &mut o;
     let c = &plan.crate_name;
@@ -361,6 +368,9 @@ pub fn generate(plan: &Plan) -> String {
     writeln!(w, "    }}").unwrap();
     writeln!(w, "    println!(\"{c}: {{}} steps match the net ({{accepted}} accepted, {{refused}} refused)\", accepted + refused);").unwrap();
     writeln!(w, "}}").unwrap();
+    if conformance {
+        conformance_test(w, plan);
+    }
     o
 }
 
@@ -557,4 +567,400 @@ fn find_event<T: AnchorDeserialize>(logs: &[String], disc: &[u8]) -> Option<T> {
         .and_then(|b| T::try_from_slice(&b[disc.len()..]).ok())
 }
 
+"#;
+
+/// The conformance test: state setup and comparison for this plan's
+/// accounts, then the generic runner ([`CONFORMANCE`]).
+fn conformance_test(w: &mut String, plan: &Plan) {
+    let c = &plan.crate_name;
+    w.push_str(CONFORMANCE_PRELUDE);
+
+    // ---- writing a vector's marking_in into the accounts ----
+    writeln!(
+        w,
+        "/// Writes a vector's input marking into the program's accounts, with"
+    )
+    .unwrap();
+    writeln!(
+        w,
+        "/// `authority` as the marking's authority. Absent places and entries are zero."
+    )
+    .unwrap();
+    writeln!(
+        w,
+        "fn set_state(env: &mut Env, s: &Value, authority: Pubkey) {{"
+    )
+    .unwrap();
+    writeln!(w, "    let (marking_key, bump) = Pubkey::find_program_address(&[program::MARKING_SEED], &program::ID);").unwrap();
+    writeln!(w, "    let m = program::Marking {{").unwrap();
+    writeln!(w, "        authority,").unwrap();
+    writeln!(w, "        event_sequence: 0,").unwrap();
+    writeln!(w, "        bump,").unwrap();
+    for s in &plan.states {
+        let v = match s.ty {
+            StateTy::Token | StateTy::Scalar(Ty::U64) => format!(
+                "s.get(\"{}\").map(|v| v.as_u64().unwrap()).unwrap_or(0)",
+                s.id
+            ),
+            StateTy::Scalar(Ty::Pubkey) => format!(
+                "s.get(\"{}\").map(|v| env.addr(v.as_str().unwrap())).unwrap_or_default()",
+                s.id
+            ),
+            StateTy::Scalar(Ty::Bool) => format!(
+                "s.get(\"{}\").map(|v| v.as_bool().unwrap()).unwrap_or(false)",
+                s.id
+            ),
+            StateTy::Map { .. } => continue,
+        };
+        writeln!(w, "        {}: {v},", s.field).unwrap();
+    }
+    writeln!(w, "    }};").unwrap();
+    writeln!(w, "    put(env, marking_key, &m);").unwrap();
+    for s in &plan.states {
+        let StateTy::Map { keys, value } = &s.ty else {
+            continue;
+        };
+        let f = s.field.trim_start_matches("r#");
+        writeln!(
+            w,
+            "    for (k, v) in s.get(\"{}\").and_then(|v| v.as_object()).into_iter().flatten() {{",
+            s.id
+        )
+        .unwrap();
+        writeln!(w, "        let k: Vec<&str> = k.split(',').collect();").unwrap();
+        writeln!(w, "        let key = pda_{f}({});", key_args(keys)).unwrap();
+        let val = match value {
+            Ty::U64 => "v.as_u64().unwrap()",
+            Ty::Pubkey => "env.addr(v.as_str().unwrap())",
+            Ty::Bool => "v.as_bool().unwrap()",
+        };
+        writeln!(w, "        let value = {val};").unwrap();
+        writeln!(
+            w,
+            "        put(env, key, &program::{} {{ value }});",
+            entry_ty(&s.id)
+        )
+        .unwrap();
+        writeln!(w, "    }}").unwrap();
+    }
+    writeln!(w, "}}").unwrap();
+    writeln!(w).unwrap();
+
+    // ---- comparing the accounts with marking_out ----
+    writeln!(
+        w,
+        "/// The first place where the program's accounts differ from `want` (a"
+    )
+    .unwrap();
+    writeln!(
+        w,
+        "/// vector's output marking), over every entry the key pool can name."
+    )
+    .unwrap();
+    writeln!(w, "fn state_diff(env: &Env, want: &Value, addrs: &[String], ids: &[u64]) -> Option<String> {{").unwrap();
+    writeln!(w, "    let m = marking(env);").unwrap();
+    for s in &plan.states {
+        let (got, wanted) = match &s.ty {
+            StateTy::Token | StateTy::Scalar(Ty::U64) => (
+                format!("m.{}.to_string()", s.field),
+                format!(
+                    "want.get(\"{}\").map(|v| v.as_u64().unwrap()).unwrap_or(0).to_string()",
+                    s.id
+                ),
+            ),
+            StateTy::Scalar(Ty::Pubkey) => (
+                format!("env.name_of(&m.{})", s.field),
+                format!(
+                    "want.get(\"{}\").map(|v| v.as_str().unwrap().to_string()).unwrap_or_else(|| \"zero\".into())",
+                    s.id
+                ),
+            ),
+            StateTy::Scalar(Ty::Bool) => (
+                format!("m.{}.to_string()", s.field),
+                format!(
+                    "want.get(\"{}\").map(|v| v.as_bool().unwrap()).unwrap_or(false).to_string()",
+                    s.id
+                ),
+            ),
+            StateTy::Map { keys, value } => {
+                let f = s.field.trim_start_matches("r#");
+                let kinds: Vec<&str> = keys
+                    .iter()
+                    .map(|k| match k {
+                        Ty::Pubkey => "Key::Addr",
+                        Ty::U64 => "Key::Id",
+                        Ty::Bool => "Key::Bool",
+                    })
+                    .collect();
+                writeln!(
+                    w,
+                    "    for k in tuples(&[{}], addrs, ids) {{",
+                    kinds.join(", ")
+                )
+                .unwrap();
+                writeln!(w, "        let k: Vec<&str> = k.iter().map(String::as_str).collect();").unwrap();
+                let (got, wanted) = match value {
+                    Ty::U64 => (
+                        format!("read_{f}(env, {}).to_string()", key_args(keys)),
+                        "w.map(|v| v.as_u64().unwrap()).unwrap_or(0).to_string()",
+                    ),
+                    Ty::Pubkey => (
+                        format!("env.name_of(&read_{f}(env, {}))", key_args(keys)),
+                        "w.map(|v| v.as_str().unwrap().to_string()).unwrap_or_else(|| \"zero\".into())",
+                    ),
+                    Ty::Bool => (
+                        format!("read_{f}(env, {}).to_string()", key_args(keys)),
+                        "w.map(|v| v.as_bool().unwrap()).unwrap_or(false).to_string()",
+                    ),
+                };
+                writeln!(w, "        let got = {got};").unwrap();
+                writeln!(
+                    w,
+                    "        let w = want.get(\"{}\").and_then(|e| e.get(k.join(\",\")));",
+                    s.id
+                )
+                .unwrap();
+                writeln!(w, "        let wanted = {wanted};").unwrap();
+                writeln!(w, "        if got != wanted {{").unwrap();
+                writeln!(
+                    w,
+                    "            return Some(format!(\"{}[{{}}] is {{got}}, marking_out has {{wanted}}\", k.join(\"][\")));",
+                    s.id
+                )
+                .unwrap();
+                writeln!(w, "        }}").unwrap();
+                writeln!(w, "    }}").unwrap();
+                continue;
+            }
+        };
+        writeln!(w, "    let (got, wanted) = ({got}, {wanted});").unwrap();
+        writeln!(w, "    if got != wanted {{").unwrap();
+        writeln!(
+            w,
+            "        return Some(format!(\"{} is {{got}}, marking_out has {{wanted}}\"));",
+            s.id
+        )
+        .unwrap();
+        writeln!(w, "    }}").unwrap();
+    }
+    writeln!(w, "    None").unwrap();
+    writeln!(w, "}}").unwrap();
+    writeln!(w).unwrap();
+
+    // ---- dispatch and error names ----
+    writeln!(
+        w,
+        "fn build_ix(env: &Env, action: &str, caller: &str, args: &Value) -> Instruction {{"
+    )
+    .unwrap();
+    writeln!(w, "    match action {{").unwrap();
+    for a in &plan.actions {
+        writeln!(
+            w,
+            "        {:?} => ix_{}(env, caller, args),",
+            a.id,
+            a.fn_name.trim_start_matches("r#")
+        )
+        .unwrap();
+    }
+    writeln!(w, "        other => panic!(\"unknown action {{other}}\"),").unwrap();
+    writeln!(w, "    }}").unwrap();
+    writeln!(w, "}}").unwrap();
+    writeln!(w).unwrap();
+    writeln!(w, "fn error_name(code: u32) -> String {{").unwrap();
+    writeln!(w, "    match code {{").unwrap();
+    for (name, _) in plan.errors() {
+        writeln!(
+            w,
+            "        {} => {:?}.into(),",
+            plan.error_code(&name).unwrap(),
+            name
+        )
+        .unwrap();
+    }
+    writeln!(w, "        other => format!(\"error {{other}}\"),").unwrap();
+    writeln!(w, "    }}").unwrap();
+    writeln!(w, "}}").unwrap();
+    writeln!(w).unwrap();
+    w.push_str(
+        &CONFORMANCE
+            .replace("{crate}", c)
+            .replace("{sha256}", VECTORS_SHA256),
+    );
+}
+
+/// `k[0]`, `k[1]`.. as the typed arguments of a `pda_*`/`read_*` helper.
+fn key_args(keys: &[Ty]) -> String {
+    keys.iter()
+        .enumerate()
+        .map(|(i, t)| match t {
+            Ty::Pubkey => format!("&env.addr(k[{i}])"),
+            Ty::U64 => format!("k[{i}].parse::<u64>().unwrap()"),
+            Ty::Bool => format!("k[{i}] == \"true\""),
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+const CONFORMANCE_PRELUDE: &str = r#"
+// ---- pflow-cel conformance ----
+
+use anchor_lang::{AccountSerialize, Space};
+
+const CONFORMANCE: &str = include_str!("conformance.json");
+
+/// Writes an account owned by the program, rent-exempt, holding `v`.
+fn put<T: AccountSerialize + Space>(env: &mut Env, key: Pubkey, v: &T) {
+    let mut data = vec![0u8; 8 + T::INIT_SPACE];
+    let mut out: &mut [u8] = &mut data[..];
+    v.try_serialize(&mut out).unwrap();
+    let lamports = env.svm.minimum_balance_for_rent_exemption(data.len());
+    let account = solana_account::Account { lamports, data, owner: program::ID, executable: false, rent_epoch: 0 };
+    env.svm.set_account(key, account).unwrap();
+}
+
+#[derive(Clone, Copy)]
+enum Key {
+    Addr,
+    Id,
+    Bool,
+}
+
+/// Every key tuple over the pool.
+fn tuples(kinds: &[Key], addrs: &[String], ids: &[u64]) -> Vec<Vec<String>> {
+    let mut out: Vec<Vec<String>> = vec![vec![]];
+    for k in kinds {
+        let options: Vec<String> = match k {
+            Key::Addr => addrs.to_vec(),
+            Key::Id => ids.iter().map(|i| i.to_string()).collect(),
+            Key::Bool => vec!["false".into(), "true".into()],
+        };
+        out = out
+            .into_iter()
+            .flat_map(|p| options.iter().map(move |o| [p.clone(), vec![o.clone()]].concat()))
+            .collect();
+    }
+    out
+}
+
+"#;
+
+const CONFORMANCE: &str = r#"/// What the program made of a vector.
+enum Outcome {
+    /// The vector has no encoding as a call: the instruction does not exist,
+    /// a binding is missing, unknown or out of its type, or marking_in cannot
+    /// be written into the accounts.
+    NotEncodable(String),
+    /// The program refused the call (the error's `PflowError` name).
+    Refused(String),
+    /// The program accepted; `Some` is where its accounts then differ from
+    /// marking_out.
+    Accepted(Option<String>),
+}
+
+impl Outcome {
+    fn describe(&self) -> String {
+        match self {
+            Outcome::NotEncodable(e) => format!("cannot be called ({e})"),
+            Outcome::Refused(e) => format!("refuses it ({e})"),
+            Outcome::Accepted(None) => "accepts it and reaches marking_out".into(),
+            Outcome::Accepted(Some(d)) => format!("accepts it, but {d}"),
+        }
+    }
+}
+
+/// Whether the program agrees with pflow-cel's verdict, and for the reason
+/// the verdict gives: a valid firing is accepted with exactly marking_out; a
+/// tampered marking_out (marking_mismatch) is accepted with a different
+/// output; a firing the net cannot make is refused, with the matching error.
+fn agrees(expect: &Value, o: &Outcome) -> bool {
+    let valid = expect["valid"].as_bool().unwrap();
+    let violation = expect["violation"].as_str().unwrap_or("");
+    match (valid, violation, o) {
+        (true, _, o) => matches!(o, Outcome::Accepted(None)),
+        (false, "marking_mismatch", o) => matches!(o, Outcome::Accepted(Some(_))),
+        (false, "guard_false", Outcome::Refused(e)) => e.contains("Guard"),
+        (false, "insufficient_tokens" | "inhibited", Outcome::Refused(e)) => e == "NotEnabled",
+        (false, "underflow", Outcome::Refused(e)) => e == "Underflow",
+        (false, "overflow", Outcome::Refused(e)) => e == "Overflow",
+        (false, "capacity_exceeded", Outcome::Refused(_)) => true,
+        (false, "guard_false" | "insufficient_tokens" | "inhibited" | "underflow" | "overflow" | "capacity_exceeded", _) => false,
+        // malformed input, a missing binding, an unknown transition..: any
+        // verdict but valid.
+        (false, _, o) => !matches!(o, Outcome::Accepted(None)),
+    }
+}
+
+fn run_case(case: &Value) -> Outcome {
+    if let Some(e) = case["encode_error"].as_str() {
+        return Outcome::NotEncodable(e.into());
+    }
+    let addresses: Vec<String> = serde_json::from_value(case["addresses"].clone()).unwrap();
+    let ids: Vec<u64> = serde_json::from_value(case["ids"].clone()).unwrap();
+    let mut env = Env::new(&addresses);
+    let caller = case["caller"].as_str().unwrap();
+    // The authority is the program's, not the net's: each vector's caller
+    // holds it, so the access rule never decides a vector.
+    let authority = env.addr(caller);
+    set_state(&mut env, &case["state_in"], authority);
+    let ix = build_ix(&env, case["transition"].as_str().unwrap(), caller, &case["args"]);
+    match env.send(ix, caller) {
+        Err(code) => Outcome::Refused(code.map(error_name).unwrap_or_else(|| "not a program error".into())),
+        Ok(_) => {
+            if let Some(e) = case["out_error"].as_str() {
+                return Outcome::Accepted(Some(e.into()));
+            }
+            let mut pool = addresses.clone();
+            pool.push("zero".into());
+            Outcome::Accepted(state_diff(&env, &case["state_out"], &pool, &ids))
+        }
+    }
+}
+
+fn verdict(expect: &Value) -> String {
+    if expect["valid"].as_bool().unwrap() {
+        "valid".into()
+    } else {
+        format!("invalid ({} at {})", expect["violation"].as_str().unwrap_or("?"), expect["at"].as_str().unwrap_or("?"))
+    }
+}
+
+/// pflow-cel's conformance vectors (testdata/conformance.json, sha256
+/// {sha256}), run against the program.
+#[test]
+fn program_matches_pflow_cel_conformance() {
+    let file: Value = serde_json::from_str(CONFORMANCE).unwrap();
+    assert_eq!(file["sha256"], "{sha256}", "conformance.json was translated from other vectors: regenerate");
+    let cases = file["cases"].as_array().unwrap();
+    let (mut agree, mut uncallable, mut known, mut problems) = (0, 0, 0, Vec::new());
+    for case in cases {
+        let name = case["name"].as_str().unwrap();
+        let o = run_case(case);
+        let line = format!("{name}: pflow-cel says {}; the program {}", verdict(&case["expect"]), o.describe());
+        match (agrees(&case["expect"], &o), case["skip"].is_null()) {
+            (true, true) => {
+                agree += 1;
+                if matches!(o, Outcome::NotEncodable(_)) {
+                    uncallable += 1;
+                }
+                println!("  agrees: {line}");
+            }
+            (false, false) => {
+                known += 1;
+                println!("  KNOWN DISAGREEMENT: {line} [{}]", case["skip"]["reason"].as_str().unwrap());
+            }
+            (false, true) => problems.push(format!("DISAGREES: {line}")),
+            (true, false) => problems.push(format!(
+                "{line}: listed as a disagreement in testdata/conformance-skips.json, but they now agree: remove it"
+            )),
+        }
+    }
+    assert!(problems.is_empty(), "{crate}: conformance:\n{}", problems.join("\n"));
+    assert_eq!(agree + known, cases.len());
+    println!(
+        "{crate}: conformance: {} vectors, {agree} agree with pflow-cel ({} by the program's verdict, {uncallable} with no encoding as a call), {known} known disagreements",
+        cases.len(),
+        agree - uncallable
+    );
+}
 "#;
