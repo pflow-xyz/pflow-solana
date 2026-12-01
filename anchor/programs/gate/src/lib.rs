@@ -201,4 +201,6 @@ pub enum PflowError {
     MalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
     GuardError,
+    #[msg("a genesis string is longer than the Metadata account holds")]
+    StringTooLong,
 }

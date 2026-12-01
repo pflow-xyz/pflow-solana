@@ -3,9 +3,9 @@
     {
       "agrees": true,
       "bindings": {
-        "account": "0x0000000000000000000000000000000000000000",
+        "account": "0x00000000000000000000000000000000000000a2",
         "caller": "0x00000000000000000000000000000000000000a1",
-        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        "role": "0x1111111111111111111111111111111111111111111111111111111111111111"
       },
       "clock": 0,
       "disagreement": null,
@@ -48,10 +48,11 @@
       "name": "Combined/grantRole/tampered-output",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "account": "0x0000000000000000000000000000000000000000",
-            "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "account": "0x00000000000000000000000000000000000000a2",
+            "role": "0x1111111111111111111111111111111111111111111111111111111111111111",
             "sender": "0x00000000000000000000000000000000000000a1"
           },
           "name": "RoleGranted"
@@ -62,8 +63,10 @@
           "roleAdmin": {},
           "roles": {
             "0x0000000000000000000000000000000000000000000000000000000000000000": {
-              "0x0000000000000000000000000000000000000000": true,
               "0x00000000000000000000000000000000000000a1": true
+            },
+            "0x1111111111111111111111111111111111111111111111111111111111111111": {
+              "0x00000000000000000000000000000000000000a2": true
             },
             "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
               "0x00000000000000000000000000000000000000a2": true
@@ -95,9 +98,9 @@
     {
       "agrees": true,
       "bindings": {
-        "account": "0x0000000000000000000000000000000000000000",
+        "account": "0x00000000000000000000000000000000000000a2",
         "caller": "0x00000000000000000000000000000000000000a1",
-        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        "role": "0x1111111111111111111111111111111111111111111111111111111111111111"
       },
       "clock": 0,
       "disagreement": null,
@@ -138,10 +141,11 @@
       "name": "Combined/grantRole/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "account": "0x0000000000000000000000000000000000000000",
-            "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "account": "0x00000000000000000000000000000000000000a2",
+            "role": "0x1111111111111111111111111111111111111111111111111111111111111111",
             "sender": "0x00000000000000000000000000000000000000a1"
           },
           "name": "RoleGranted"
@@ -152,8 +156,10 @@
           "roleAdmin": {},
           "roles": {
             "0x0000000000000000000000000000000000000000000000000000000000000000": {
-              "0x0000000000000000000000000000000000000000": true,
               "0x00000000000000000000000000000000000000a1": true
+            },
+            "0x1111111111111111111111111111111111111111111111111111111111111111": {
+              "0x00000000000000000000000000000000000000a2": true
             },
             "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
               "0x00000000000000000000000000000000000000a2": true
@@ -185,15 +191,16 @@
     {
       "agrees": true,
       "bindings": {
-        "account": "0x0000000000000000000000000000000000000000",
+        "account": "0x00000000000000000000000000000000000000a2",
         "caller": "0x000000000000000000000000000000000000dead",
-        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        "role": "0x1111111111111111111111111111111111111111111111111111111111111111"
       },
       "clock": 0,
       "disagreement": null,
       "encodable": true,
       "expect": {
         "at": "grantRole",
+        "error": "AccessControlUnauthorizedAccount",
         "valid": false,
         "violation": "unauthorized"
       },
@@ -230,6 +237,7 @@
       "name": "Combined/grantRole/caller-stranger",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -240,15 +248,16 @@
     {
       "agrees": true,
       "bindings": {
-        "account": "0x0000000000000000000000000000000000000000",
+        "account": "0x00000000000000000000000000000000000000a2",
         "caller": "0x00000000000000000000000000000000000000a2",
-        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        "role": "0x1111111111111111111111111111111111111111111111111111111111111111"
       },
       "clock": 0,
       "disagreement": null,
       "encodable": true,
       "expect": {
         "at": "grantRole",
+        "error": "AccessControlUnauthorizedAccount",
         "valid": false,
         "violation": "unauthorized"
       },
@@ -285,6 +294,7 @@
       "name": "Combined/grantRole/caller-minter",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -295,9 +305,9 @@
     {
       "agrees": true,
       "bindings": {
-        "account": "0x00000000000000000000000000000000000000a2",
+        "account": "0x00000000000000000000000000000000000000a1",
         "caller": "0x00000000000000000000000000000000000000a1",
-        "role": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
       },
       "clock": 0,
       "disagreement": null,
@@ -338,10 +348,11 @@
       "name": "Combined/revokeRole/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "account": "0x00000000000000000000000000000000000000a2",
-            "role": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6",
+            "account": "0x00000000000000000000000000000000000000a1",
+            "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
             "sender": "0x00000000000000000000000000000000000000a1"
           },
           "name": "RoleRevoked"
@@ -351,8 +362,8 @@
           "balances": {},
           "roleAdmin": {},
           "roles": {
-            "0x0000000000000000000000000000000000000000000000000000000000000000": {
-              "0x00000000000000000000000000000000000000a1": true
+            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+              "0x00000000000000000000000000000000000000a2": true
             }
           },
           "tokenBalances": {},
@@ -381,15 +392,16 @@
     {
       "agrees": true,
       "bindings": {
-        "account": "0x00000000000000000000000000000000000000a2",
+        "account": "0x00000000000000000000000000000000000000a1",
         "caller": "0x000000000000000000000000000000000000dead",
-        "role": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
       },
       "clock": 0,
       "disagreement": null,
       "encodable": true,
       "expect": {
         "at": "revokeRole",
+        "error": "AccessControlUnauthorizedAccount",
         "valid": false,
         "violation": "unauthorized"
       },
@@ -426,6 +438,7 @@
       "name": "Combined/revokeRole/caller-stranger",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -436,15 +449,16 @@
     {
       "agrees": true,
       "bindings": {
-        "account": "0x00000000000000000000000000000000000000a2",
+        "account": "0x00000000000000000000000000000000000000a1",
         "caller": "0x00000000000000000000000000000000000000a2",
-        "role": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
       },
       "clock": 0,
       "disagreement": null,
       "encodable": true,
       "expect": {
         "at": "revokeRole",
+        "error": "AccessControlUnauthorizedAccount",
         "valid": false,
         "violation": "unauthorized"
       },
@@ -481,6 +495,7 @@
       "name": "Combined/revokeRole/caller-minter",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -502,7 +517,11 @@
         "valid": true
       },
       "marking_in": {
-        "allowances": {},
+        "allowances": {
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000c3": 3
+          }
+        },
         "balances": {},
         "roleAdmin": {},
         "roles": {
@@ -513,19 +532,16 @@
             "0x00000000000000000000000000000000000000a2": true
           }
         },
-        "tokenBalances": {
-          "3": {
-            "0x00000000000000000000000000000000000000a2": 3
-          }
-        },
+        "tokenBalances": {},
         "tokenOperatorApprovals": {},
-        "tokenSupply": {
-          "3": 3
-        },
+        "tokenSupply": {},
         "totalSupply": 0,
         "vaultAllowances": {
           "0x00000000000000000000000000000000000000a1": {
             "0x00000000000000000000000000000000000000c3": 10
+          },
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000c3": 3
           }
         },
         "vaultBalances": {},
@@ -535,7 +551,11 @@
         "vestClaimed": {},
         "vestCreators": {},
         "vestNextTokenId": 1,
-        "vestOperatorApprovals": {},
+        "vestOperatorApprovals": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
         "vestOwners": {},
         "vestSchedules": {},
         "vestTokenApprovals": {},
@@ -544,6 +564,7 @@
       "name": "Combined/renounceRole/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "account": "0x00000000000000000000000000000000000000a1",
@@ -553,7 +574,11 @@
           "name": "RoleRevoked"
         },
         "marking": {
-          "allowances": {},
+          "allowances": {
+            "0x00000000000000000000000000000000000000c3": {
+              "0x00000000000000000000000000000000000000c3": 3
+            }
+          },
           "balances": {},
           "roleAdmin": {},
           "roles": {
@@ -561,19 +586,16 @@
               "0x00000000000000000000000000000000000000a2": true
             }
           },
-          "tokenBalances": {
-            "3": {
-              "0x00000000000000000000000000000000000000a2": 3
-            }
-          },
+          "tokenBalances": {},
           "tokenOperatorApprovals": {},
-          "tokenSupply": {
-            "3": 3
-          },
+          "tokenSupply": {},
           "totalSupply": 0,
           "vaultAllowances": {
             "0x00000000000000000000000000000000000000a1": {
               "0x00000000000000000000000000000000000000c3": 10
+            },
+            "0x00000000000000000000000000000000000000a2": {
+              "0x00000000000000000000000000000000000000c3": 3
             }
           },
           "vaultBalances": {},
@@ -583,7 +605,11 @@
           "vestClaimed": {},
           "vestCreators": {},
           "vestNextTokenId": 1,
-          "vestOperatorApprovals": {},
+          "vestOperatorApprovals": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000a1": true
+            }
+          },
           "vestOwners": {},
           "vestSchedules": {},
           "vestTokenApprovals": {},
@@ -598,7 +624,7 @@
       "agrees": true,
       "bindings": {
         "caller": "0x00000000000000000000000000000000000000a2",
-        "to": "0x00000000000000000000000000000000000000c3",
+        "to": "0x00000000000000000000000000000000000000a1",
         "value": 0
       },
       "clock": 0,
@@ -612,9 +638,6 @@
         "balances": {},
         "roleAdmin": {},
         "roles": {
-          "0x0000000000000000000000000000000000000000000000000000000000000000": {
-            "0x00000000000000000000000000000000000000a1": true
-          },
           "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
             "0x00000000000000000000000000000000000000a2": true
           }
@@ -640,10 +663,11 @@
       "name": "Combined/transfer/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "from": "0x00000000000000000000000000000000000000a2",
-            "to": "0x00000000000000000000000000000000000000c3",
+            "to": "0x00000000000000000000000000000000000000a1",
             "value": 0
           },
           "name": "Transfer"
@@ -653,9 +677,6 @@
           "balances": {},
           "roleAdmin": {},
           "roles": {
-            "0x0000000000000000000000000000000000000000000000000000000000000000": {
-              "0x00000000000000000000000000000000000000a1": true
-            },
             "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
               "0x00000000000000000000000000000000000000a2": true
             }
@@ -686,10 +707,10 @@
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x00000000000000000000000000000000000000c3",
         "current": 0,
-        "spender": "0x00000000000000000000000000000000000000a1",
-        "value": 2
+        "spender": "0x00000000000000000000000000000000000000a2",
+        "value": 100
       },
       "clock": 0,
       "disagreement": null,
@@ -698,11 +719,7 @@
         "valid": true
       },
       "marking_in": {
-        "allowances": {
-          "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000b0": 100
-          }
-        },
+        "allowances": {},
         "balances": {},
         "roleAdmin": {},
         "roles": {
@@ -714,7 +731,11 @@
         "tokenOperatorApprovals": {},
         "tokenSupply": {},
         "totalSupply": 0,
-        "vaultAllowances": {},
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a1": 100
+          }
+        },
         "vaultBalances": {},
         "vaultTotalAssets": 0,
         "vaultTotalSupply": 0,
@@ -731,19 +752,19 @@
       "name": "Combined/approve/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "owner": "0x00000000000000000000000000000000000000a1",
-            "spender": "0x00000000000000000000000000000000000000a1",
-            "value": 2
+            "owner": "0x00000000000000000000000000000000000000c3",
+            "spender": "0x00000000000000000000000000000000000000a2",
+            "value": 100
           },
           "name": "Approval"
         },
         "marking": {
           "allowances": {
-            "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000a1": 2,
-              "0x00000000000000000000000000000000000000b0": 100
+            "0x00000000000000000000000000000000000000c3": {
+              "0x00000000000000000000000000000000000000a2": 100
             }
           },
           "balances": {},
@@ -757,7 +778,11 @@
           "tokenOperatorApprovals": {},
           "tokenSupply": {},
           "totalSupply": 0,
-          "vaultAllowances": {},
+          "vaultAllowances": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000a1": 100
+            }
+          },
           "vaultBalances": {},
           "vaultTotalAssets": 0,
           "vaultTotalSupply": 0,
@@ -779,9 +804,9 @@
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000a1",
-        "from": "0x00000000000000000000000000000000000000a2",
-        "to": "0x00000000000000000000000000000000000000a2",
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000b0",
         "value": 0
       },
       "clock": 0,
@@ -823,10 +848,11 @@
       "name": "Combined/transferFrom/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "from": "0x00000000000000000000000000000000000000a2",
-            "to": "0x00000000000000000000000000000000000000a2",
+            "from": "0x00000000000000000000000000000000000000a1",
+            "to": "0x00000000000000000000000000000000000000b0",
             "value": 0
           },
           "name": "Transfer"
@@ -912,6 +938,7 @@
       "name": "Combined/mint/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "from": "0x0000000000000000000000000000000000000000",
@@ -969,6 +996,7 @@
       "encodable": true,
       "expect": {
         "at": "mint",
+        "error": "AccessControlUnauthorizedAccount",
         "valid": false,
         "violation": "unauthorized"
       },
@@ -1005,6 +1033,7 @@
       "name": "Combined/mint/caller-stranger",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -1024,6 +1053,7 @@
       "encodable": true,
       "expect": {
         "at": "mint",
+        "error": "AccessControlUnauthorizedAccount",
         "valid": false,
         "violation": "unauthorized"
       },
@@ -1060,6 +1090,7 @@
       "name": "Combined/mint/caller-admin",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -1070,7 +1101,7 @@
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x00000000000000000000000000000000000000a2",
         "value": 0
       },
       "clock": 0,
@@ -1080,11 +1111,7 @@
         "valid": true
       },
       "marking_in": {
-        "allowances": {
-          "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000b0": 100
-          }
-        },
+        "allowances": {},
         "balances": {},
         "roleAdmin": {},
         "roles": {
@@ -1096,7 +1123,11 @@
         "tokenOperatorApprovals": {},
         "tokenSupply": {},
         "totalSupply": 0,
-        "vaultAllowances": {},
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a1": 100
+          }
+        },
         "vaultBalances": {},
         "vaultTotalAssets": 0,
         "vaultTotalSupply": 0,
@@ -1113,20 +1144,17 @@
       "name": "Combined/burn/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "from": "0x00000000000000000000000000000000000000a1",
+            "from": "0x00000000000000000000000000000000000000a2",
             "to": "0x0000000000000000000000000000000000000000",
             "value": 0
           },
           "name": "Transfer"
         },
         "marking": {
-          "allowances": {
-            "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000b0": 100
-            }
-          },
+          "allowances": {},
           "balances": {},
           "roleAdmin": {},
           "roles": {
@@ -1138,7 +1166,11 @@
           "tokenOperatorApprovals": {},
           "tokenSupply": {},
           "totalSupply": 0,
-          "vaultAllowances": {},
+          "vaultAllowances": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000a1": 100
+            }
+          },
           "vaultBalances": {},
           "vaultTotalAssets": 0,
           "vaultTotalSupply": 0,
@@ -1160,8 +1192,8 @@
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000b0",
-        "from": "0x00000000000000000000000000000000000000b0",
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "from": "0x00000000000000000000000000000000000000a1",
         "id": 3,
         "receiverAccepted": true,
         "to": "0x00000000000000000000000000000000000000c3",
@@ -1206,11 +1238,12 @@
       "name": "Combined/tokenSafeTransferFrom/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "from": "0x00000000000000000000000000000000000000b0",
+            "from": "0x00000000000000000000000000000000000000a1",
             "id": 3,
-            "operator": "0x00000000000000000000000000000000000000b0",
+            "operator": "0x00000000000000000000000000000000000000a1",
             "to": "0x00000000000000000000000000000000000000c3",
             "value": 0
           },
@@ -1268,8 +1301,8 @@
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000b0",
-        "from": "0x00000000000000000000000000000000000000b0",
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "from": "0x00000000000000000000000000000000000000a1",
         "id": 3,
         "receiverAccepted": false,
         "to": "0x00000000000000000000000000000000000000c3",
@@ -1280,6 +1313,7 @@
       "encodable": true,
       "expect": {
         "at": "tokenSafeTransferFrom",
+        "error": "ERC1155InvalidReceiver",
         "valid": false,
         "violation": "guard_false"
       },
@@ -1316,9 +1350,10 @@
       "name": "Combined/tokenSafeTransferFrom/receiverAccepted-false",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
-        "result": "TokenSafeTransferFromGuard5"
+        "result": "ERC1155InvalidReceiver"
       },
       "recomputed": {},
       "transition": "tokenSafeTransferFrom"
@@ -1326,11 +1361,11 @@
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000c3",
-        "from": "0x00000000000000000000000000000000000000c3",
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "from": "0x00000000000000000000000000000000000000a1",
         "ids": [],
         "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000a2",
+        "to": "0x00000000000000000000000000000000000000c3",
         "values": []
       },
       "clock": 0,
@@ -1340,7 +1375,11 @@
         "valid": true
       },
       "marking_in": {
-        "allowances": {},
+        "allowances": {
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000b0": 1
+          }
+        },
         "balances": {},
         "roleAdmin": {},
         "roles": {
@@ -1372,18 +1411,23 @@
       "name": "Combined/tokenSafeBatchTransferFrom/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "from": "0x00000000000000000000000000000000000000c3",
+            "from": "0x00000000000000000000000000000000000000a1",
             "ids": [],
-            "operator": "0x00000000000000000000000000000000000000c3",
-            "to": "0x00000000000000000000000000000000000000a2",
+            "operator": "0x00000000000000000000000000000000000000a1",
+            "to": "0x00000000000000000000000000000000000000c3",
             "values": []
           },
           "name": "TokenTransferBatch"
         },
         "marking": {
-          "allowances": {},
+          "allowances": {
+            "0x00000000000000000000000000000000000000b0": {
+              "0x00000000000000000000000000000000000000b0": 1
+            }
+          },
           "balances": {},
           "roleAdmin": {},
           "roles": {
@@ -1434,11 +1478,11 @@
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000c3",
-        "from": "0x00000000000000000000000000000000000000c3",
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "from": "0x00000000000000000000000000000000000000a1",
         "ids": [],
         "receiverAccepted": false,
-        "to": "0x00000000000000000000000000000000000000a2",
+        "to": "0x00000000000000000000000000000000000000c3",
         "values": []
       },
       "clock": 0,
@@ -1446,11 +1490,16 @@
       "encodable": true,
       "expect": {
         "at": "tokenSafeBatchTransferFrom",
+        "error": "ERC1155InvalidReceiver",
         "valid": false,
         "violation": "guard_false"
       },
       "marking_in": {
-        "allowances": {},
+        "allowances": {
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000b0": 1
+          }
+        },
         "balances": {},
         "roleAdmin": {},
         "roles": {
@@ -1482,9 +1531,10 @@
       "name": "Combined/tokenSafeBatchTransferFrom/receiverAccepted-false",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
-        "result": "TokenSafeBatchTransferFromGuard5"
+        "result": "ERC1155InvalidReceiver"
       },
       "recomputed": {},
       "transition": "tokenSafeBatchTransferFrom"
@@ -1493,7 +1543,7 @@
       "agrees": true,
       "bindings": {
         "approved": true,
-        "caller": "0x00000000000000000000000000000000000000c3",
+        "caller": "0x00000000000000000000000000000000000000b0",
         "operator": "0x00000000000000000000000000000000000000a1"
       },
       "clock": 0,
@@ -1509,17 +1559,16 @@
         "roles": {
           "0x0000000000000000000000000000000000000000000000000000000000000000": {
             "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
           }
         },
         "tokenBalances": {},
         "tokenOperatorApprovals": {},
         "tokenSupply": {},
         "totalSupply": 0,
-        "vaultAllowances": {
-          "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000c3": 3
-          }
-        },
+        "vaultAllowances": {},
         "vaultBalances": {},
         "vaultTotalAssets": 0,
         "vaultTotalSupply": 0,
@@ -1536,9 +1585,10 @@
       "name": "Combined/tokenSetApprovalForAll/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "account": "0x00000000000000000000000000000000000000c3",
+            "account": "0x00000000000000000000000000000000000000b0",
             "approved": true,
             "operator": "0x00000000000000000000000000000000000000a1"
           },
@@ -1551,21 +1601,20 @@
           "roles": {
             "0x0000000000000000000000000000000000000000000000000000000000000000": {
               "0x00000000000000000000000000000000000000a1": true
+            },
+            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+              "0x00000000000000000000000000000000000000a2": true
             }
           },
           "tokenBalances": {},
           "tokenOperatorApprovals": {
-            "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000b0": {
               "0x00000000000000000000000000000000000000a1": true
             }
           },
           "tokenSupply": {},
           "totalSupply": 0,
-          "vaultAllowances": {
-            "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000c3": 3
-            }
-          },
+          "vaultAllowances": {},
           "vaultBalances": {},
           "vaultTotalAssets": 0,
           "vaultTotalSupply": 0,
@@ -1588,10 +1637,10 @@
       "agrees": true,
       "bindings": {
         "caller": "0x00000000000000000000000000000000000000a2",
-        "id": 5,
+        "id": 1,
         "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000a2",
-        "value": 1
+        "to": "0x00000000000000000000000000000000000000b0",
+        "value": 3
       },
       "clock": 0,
       "disagreement": null,
@@ -1614,10 +1663,10 @@
         "tokenBalances": {},
         "tokenOperatorApprovals": {},
         "tokenSupply": {},
-        "totalSupply": 1,
+        "totalSupply": 0,
         "vaultAllowances": {},
         "vaultBalances": {},
-        "vaultTotalAssets": 1,
+        "vaultTotalAssets": 0,
         "vaultTotalSupply": 0,
         "vestBalances": {},
         "vestClaimed": {},
@@ -1632,13 +1681,14 @@
       "name": "Combined/tokenMint/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "from": "0x0000000000000000000000000000000000000000",
-            "id": 5,
+            "id": 1,
             "operator": "0x00000000000000000000000000000000000000a2",
-            "to": "0x00000000000000000000000000000000000000a2",
-            "value": 1
+            "to": "0x00000000000000000000000000000000000000b0",
+            "value": 3
           },
           "name": "TokenTransferSingle"
         },
@@ -1655,18 +1705,18 @@
             }
           },
           "tokenBalances": {
-            "5": {
-              "0x00000000000000000000000000000000000000a2": 1
+            "1": {
+              "0x00000000000000000000000000000000000000b0": 3
             }
           },
           "tokenOperatorApprovals": {},
           "tokenSupply": {
-            "5": 1
+            "1": 3
           },
-          "totalSupply": 1,
+          "totalSupply": 0,
           "vaultAllowances": {},
           "vaultBalances": {},
-          "vaultTotalAssets": 1,
+          "vaultTotalAssets": 0,
           "vaultTotalSupply": 0,
           "vestBalances": {},
           "vestClaimed": {},
@@ -1687,16 +1737,17 @@
       "agrees": true,
       "bindings": {
         "caller": "0x000000000000000000000000000000000000dead",
-        "id": 5,
+        "id": 1,
         "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000a2",
-        "value": 1
+        "to": "0x00000000000000000000000000000000000000b0",
+        "value": 3
       },
       "clock": 0,
       "disagreement": null,
       "encodable": true,
       "expect": {
         "at": "tokenMint",
+        "error": "AccessControlUnauthorizedAccount",
         "valid": false,
         "violation": "unauthorized"
       },
@@ -1715,10 +1766,10 @@
         "tokenBalances": {},
         "tokenOperatorApprovals": {},
         "tokenSupply": {},
-        "totalSupply": 1,
+        "totalSupply": 0,
         "vaultAllowances": {},
         "vaultBalances": {},
-        "vaultTotalAssets": 1,
+        "vaultTotalAssets": 0,
         "vaultTotalSupply": 0,
         "vestBalances": {},
         "vestClaimed": {},
@@ -1733,6 +1784,7 @@
       "name": "Combined/tokenMint/caller-stranger",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -1744,16 +1796,17 @@
       "agrees": true,
       "bindings": {
         "caller": "0x00000000000000000000000000000000000000a1",
-        "id": 5,
+        "id": 1,
         "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000a2",
-        "value": 1
+        "to": "0x00000000000000000000000000000000000000b0",
+        "value": 3
       },
       "clock": 0,
       "disagreement": null,
       "encodable": true,
       "expect": {
         "at": "tokenMint",
+        "error": "AccessControlUnauthorizedAccount",
         "valid": false,
         "violation": "unauthorized"
       },
@@ -1772,10 +1825,10 @@
         "tokenBalances": {},
         "tokenOperatorApprovals": {},
         "tokenSupply": {},
-        "totalSupply": 1,
+        "totalSupply": 0,
         "vaultAllowances": {},
         "vaultBalances": {},
-        "vaultTotalAssets": 1,
+        "vaultTotalAssets": 0,
         "vaultTotalSupply": 0,
         "vestBalances": {},
         "vestClaimed": {},
@@ -1790,6 +1843,7 @@
       "name": "Combined/tokenMint/caller-admin",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -1812,19 +1866,20 @@
       "why": "declared binding receiverAccepted is missing (the program computes it)"
     },
     {
-      "agrees": false,
+      "agrees": true,
       "bindings": {
         "caller": "0x00000000000000000000000000000000000000a2",
-        "id": 5,
-        "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000a2",
-        "value": 1
+        "id": 1,
+        "receiverAccepted": false,
+        "to": "0x00000000000000000000000000000000000000b0",
+        "value": 3
       },
       "clock": 0,
-      "disagreement": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain. [recomputed receiverAccepted: vector false, chain true; clock 0]",
+      "disagreement": null,
       "encodable": true,
       "expect": {
         "at": "tokenMint",
+        "error": "ERC1155InvalidReceiver",
         "valid": false,
         "violation": "guard_false"
       },
@@ -1843,10 +1898,10 @@
         "tokenBalances": {},
         "tokenOperatorApprovals": {},
         "tokenSupply": {},
-        "totalSupply": 1,
+        "totalSupply": 0,
         "vaultAllowances": {},
         "vaultBalances": {},
-        "vaultTotalAssets": 1,
+        "vaultTotalAssets": 0,
         "vaultTotalSupply": 0,
         "vestBalances": {},
         "vestClaimed": {},
@@ -1861,60 +1916,12 @@
       "name": "Combined/tokenMint/receiverAccepted-false",
       "net": "pflow/Combined",
       "predicted": {
-        "event": {
-          "fields": {
-            "from": "0x0000000000000000000000000000000000000000",
-            "id": 5,
-            "operator": "0x00000000000000000000000000000000000000a2",
-            "to": "0x00000000000000000000000000000000000000a2",
-            "value": 1
-          },
-          "name": "TokenTransferSingle"
-        },
-        "marking": {
-          "allowances": {},
-          "balances": {},
-          "roleAdmin": {},
-          "roles": {
-            "0x0000000000000000000000000000000000000000000000000000000000000000": {
-              "0x00000000000000000000000000000000000000a1": true
-            },
-            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
-              "0x00000000000000000000000000000000000000a2": true
-            }
-          },
-          "tokenBalances": {
-            "5": {
-              "0x00000000000000000000000000000000000000a2": 1
-            }
-          },
-          "tokenOperatorApprovals": {},
-          "tokenSupply": {
-            "5": 1
-          },
-          "totalSupply": 1,
-          "vaultAllowances": {},
-          "vaultBalances": {},
-          "vaultTotalAssets": 1,
-          "vaultTotalSupply": 0,
-          "vestBalances": {},
-          "vestClaimed": {},
-          "vestCreators": {},
-          "vestNextTokenId": 1,
-          "vestOperatorApprovals": {},
-          "vestOwners": {},
-          "vestSchedules": {},
-          "vestTokenApprovals": {},
-          "vestTotalLocked": 0
-        },
-        "result": "ok"
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC1155InvalidReceiver"
       },
-      "recomputed": {
-        "receiverAccepted": {
-          "chain": true,
-          "vector": false
-        }
-      },
+      "recomputed": {},
       "transition": "tokenMint"
     },
     {
@@ -1969,6 +1976,7 @@
       "name": "Combined/tokenMintBatch/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "from": "0x0000000000000000000000000000000000000000",
@@ -2042,6 +2050,7 @@
       "encodable": true,
       "expect": {
         "at": "tokenMintBatch",
+        "error": "AccessControlUnauthorizedAccount",
         "valid": false,
         "violation": "unauthorized"
       },
@@ -2078,6 +2087,7 @@
       "name": "Combined/tokenMintBatch/caller-stranger",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -2103,6 +2113,7 @@
       "encodable": true,
       "expect": {
         "at": "tokenMintBatch",
+        "error": "AccessControlUnauthorizedAccount",
         "valid": false,
         "violation": "unauthorized"
       },
@@ -2139,6 +2150,7 @@
       "name": "Combined/tokenMintBatch/caller-admin",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -2178,6 +2190,7 @@
       "encodable": true,
       "expect": {
         "at": "tokenMintBatch",
+        "error": "ERC1155InvalidReceiver",
         "valid": false,
         "violation": "guard_false"
       },
@@ -2214,9 +2227,10 @@
       "name": "Combined/tokenMintBatch/receiverAccepted-false",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
-        "result": "TokenMintBatchGuard3"
+        "result": "ERC1155InvalidReceiver"
       },
       "recomputed": {},
       "transition": "tokenMintBatch"
@@ -2224,9 +2238,9 @@
     {
       "agrees": true,
       "bindings": {
-        "account": "0x00000000000000000000000000000000000000a1",
-        "caller": "0x00000000000000000000000000000000000000a1",
-        "id": 5,
+        "account": "0x00000000000000000000000000000000000000a2",
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "id": 3,
         "value": 0
       },
       "clock": 0,
@@ -2242,6 +2256,9 @@
         "roles": {
           "0x0000000000000000000000000000000000000000000000000000000000000000": {
             "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
           }
         },
         "tokenBalances": {},
@@ -2265,11 +2282,12 @@
       "name": "Combined/tokenBurn/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "from": "0x00000000000000000000000000000000000000a1",
-            "id": 5,
-            "operator": "0x00000000000000000000000000000000000000a1",
+            "from": "0x00000000000000000000000000000000000000a2",
+            "id": 3,
+            "operator": "0x00000000000000000000000000000000000000a2",
             "to": "0x0000000000000000000000000000000000000000",
             "value": 0
           },
@@ -2282,6 +2300,9 @@
           "roles": {
             "0x0000000000000000000000000000000000000000000000000000000000000000": {
               "0x00000000000000000000000000000000000000a1": true
+            },
+            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+              "0x00000000000000000000000000000000000000a2": true
             }
           },
           "tokenBalances": {},
@@ -2310,8 +2331,8 @@
     {
       "agrees": true,
       "bindings": {
-        "account": "0x00000000000000000000000000000000000000b0",
-        "caller": "0x00000000000000000000000000000000000000b0",
+        "account": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x00000000000000000000000000000000000000a1",
         "ids": [],
         "values": []
       },
@@ -2354,11 +2375,12 @@
       "name": "Combined/tokenBurnBatch/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "from": "0x00000000000000000000000000000000000000b0",
+            "from": "0x00000000000000000000000000000000000000a1",
             "ids": [],
-            "operator": "0x00000000000000000000000000000000000000b0",
+            "operator": "0x00000000000000000000000000000000000000a1",
             "to": "0x0000000000000000000000000000000000000000",
             "values": []
           },
@@ -2402,7 +2424,7 @@
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x00000000000000000000000000000000000000c3",
         "to": "0x00000000000000000000000000000000000000a1",
         "value": 0
       },
@@ -2445,9 +2467,10 @@
       "name": "Combined/vaultTransfer/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "from": "0x00000000000000000000000000000000000000a1",
+            "from": "0x00000000000000000000000000000000000000c3",
             "to": "0x00000000000000000000000000000000000000a1",
             "value": 0
           },
@@ -2491,10 +2514,10 @@
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x00000000000000000000000000000000000000a2",
         "current": 0,
-        "spender": "0x00000000000000000000000000000000000000c3",
-        "value": 3
+        "spender": "0x00000000000000000000000000000000000000a2",
+        "value": 10
       },
       "clock": 0,
       "disagreement": null,
@@ -2507,8 +2530,8 @@
         "balances": {},
         "roleAdmin": {},
         "roles": {
-          "0x0000000000000000000000000000000000000000000000000000000000000000": {
-            "0x00000000000000000000000000000000000000a1": true
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
           }
         },
         "tokenBalances": {},
@@ -2532,11 +2555,12 @@
       "name": "Combined/vaultApprove/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "owner": "0x00000000000000000000000000000000000000a1",
-            "spender": "0x00000000000000000000000000000000000000c3",
-            "value": 3
+            "owner": "0x00000000000000000000000000000000000000a2",
+            "spender": "0x00000000000000000000000000000000000000a2",
+            "value": 10
           },
           "name": "VaultApproval"
         },
@@ -2545,8 +2569,8 @@
           "balances": {},
           "roleAdmin": {},
           "roles": {
-            "0x0000000000000000000000000000000000000000000000000000000000000000": {
-              "0x00000000000000000000000000000000000000a1": true
+            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+              "0x00000000000000000000000000000000000000a2": true
             }
           },
           "tokenBalances": {},
@@ -2554,8 +2578,8 @@
           "tokenSupply": {},
           "totalSupply": 0,
           "vaultAllowances": {
-            "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000c3": 3
+            "0x00000000000000000000000000000000000000a2": {
+              "0x00000000000000000000000000000000000000a2": 10
             }
           },
           "vaultBalances": {},
@@ -2579,9 +2603,9 @@
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000a2",
+        "caller": "0x00000000000000000000000000000000000000b0",
         "from": "0x00000000000000000000000000000000000000a2",
-        "to": "0x00000000000000000000000000000000000000a2",
+        "to": "0x00000000000000000000000000000000000000c3",
         "value": 0
       },
       "clock": 0,
@@ -2623,10 +2647,11 @@
       "name": "Combined/vaultTransferFrom/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "from": "0x00000000000000000000000000000000000000a2",
-            "to": "0x00000000000000000000000000000000000000a2",
+            "to": "0x00000000000000000000000000000000000000c3",
             "value": 0
           },
           "name": "VaultTransfer"
@@ -2670,8 +2695,8 @@
       "agrees": true,
       "bindings": {
         "assets": 0,
-        "caller": "0x00000000000000000000000000000000000000a2",
-        "receiver": "0x00000000000000000000000000000000000000b0",
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "receiver": "0x00000000000000000000000000000000000000c3",
         "shares": 0
       },
       "clock": 0,
@@ -2713,11 +2738,12 @@
       "name": "Combined/vaultDeposit/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "assets": 0,
-            "owner": "0x00000000000000000000000000000000000000b0",
-            "sender": "0x00000000000000000000000000000000000000a2",
+            "owner": "0x00000000000000000000000000000000000000c3",
+            "sender": "0x00000000000000000000000000000000000000c3",
             "shares": 0
           },
           "name": "VaultDeposit"
@@ -2804,6 +2830,7 @@
       "name": "Combined/vaultMint/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "assets": 0,
@@ -2855,7 +2882,7 @@
         "assets": 0,
         "caller": "0x00000000000000000000000000000000000000b0",
         "maxWithdraw": 0,
-        "receiver": "0x00000000000000000000000000000000000000b0",
+        "receiver": "0x00000000000000000000000000000000000000a1",
         "shareOwner": "0x00000000000000000000000000000000000000b0",
         "shares": 0
       },
@@ -2898,11 +2925,12 @@
       "name": "Combined/vaultWithdraw/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "assets": 0,
             "owner": "0x00000000000000000000000000000000000000b0",
-            "receiver": "0x00000000000000000000000000000000000000b0",
+            "receiver": "0x00000000000000000000000000000000000000a1",
             "sender": "0x00000000000000000000000000000000000000b0",
             "shares": 0
           },
@@ -2975,11 +3003,7 @@
         "valid": true
       },
       "marking_in": {
-        "allowances": {
-          "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000b0": 100
-          }
-        },
+        "allowances": {},
         "balances": {},
         "roleAdmin": {},
         "roles": {
@@ -3008,6 +3032,7 @@
       "name": "Combined/vaultRedeem/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "assets": 0,
@@ -3019,11 +3044,7 @@
           "name": "VaultWithdraw"
         },
         "marking": {
-          "allowances": {
-            "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000b0": 100
-            }
-          },
+          "allowances": {},
           "balances": {},
           "roleAdmin": {},
           "roles": {
@@ -3051,12 +3072,7 @@
         },
         "result": "ok"
       },
-      "recomputed": {
-        "maxRedeem": {
-          "chain": 0,
-          "vector": 5
-        }
-      },
+      "recomputed": {},
       "transition": "vaultRedeem"
     },
     {
@@ -3118,6 +3134,7 @@
       "name": "Combined/vaultHarvest/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": {
           "allowances": {},
@@ -3165,6 +3182,7 @@
       "encodable": true,
       "expect": {
         "at": "vaultHarvest",
+        "error": "AccessControlUnauthorizedAccount",
         "valid": false,
         "violation": "unauthorized"
       },
@@ -3201,6 +3219,7 @@
       "name": "Combined/vaultHarvest/caller-stranger",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -3219,6 +3238,7 @@
       "encodable": true,
       "expect": {
         "at": "vaultHarvest",
+        "error": "AccessControlUnauthorizedAccount",
         "valid": false,
         "violation": "unauthorized"
       },
@@ -3255,6 +3275,7 @@
       "name": "Combined/vaultHarvest/caller-admin",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -3265,199 +3286,8 @@
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000a1",
-        "from": "0x00000000000000000000000000000000000000a1",
-        "to": "0x00000000000000000000000000000000000000c3",
-        "tokenId": 1
-      },
-      "clock": 0,
-      "disagreement": null,
-      "encodable": true,
-      "expect": {
-        "valid": true
-      },
-      "marking_in": {
-        "allowances": {
-          "0x00000000000000000000000000000000000000a2": {
-            "0x00000000000000000000000000000000000000c3": 3
-          },
-          "0x00000000000000000000000000000000000000b0": {
-            "0x00000000000000000000000000000000000000c3": 3
-          },
-          "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000a2": 3
-          }
-        },
-        "balances": {
-          "0x00000000000000000000000000000000000000a1": 11,
-          "0x00000000000000000000000000000000000000b0": 199,
-          "0x00000000000000000000000000000000000000c3": 4
-        },
-        "roleAdmin": {},
-        "roles": {
-          "0x0000000000000000000000000000000000000000000000000000000000000000": {
-            "0x00000000000000000000000000000000000000a1": true
-          },
-          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
-            "0x00000000000000000000000000000000000000a2": true
-          }
-        },
-        "tokenBalances": {
-          "3": {
-            "0x00000000000000000000000000000000000000a1": 2
-          }
-        },
-        "tokenOperatorApprovals": {
-          "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000b0": true
-          }
-        },
-        "tokenSupply": {
-          "3": 2
-        },
-        "totalSupply": 230,
-        "vaultAllowances": {
-          "0x00000000000000000000000000000000000000a2": {
-            "0x00000000000000000000000000000000000000c3": 10
-          },
-          "0x00000000000000000000000000000000000000b0": {
-            "0x00000000000000000000000000000000000000a2": 100
-          },
-          "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000b0": 1
-          }
-        },
-        "vaultBalances": {},
-        "vaultTotalAssets": 15,
-        "vaultTotalSupply": 0,
-        "vestBalances": {
-          "0x00000000000000000000000000000000000000a1": 1
-        },
-        "vestClaimed": {},
-        "vestCreators": {
-          "1": "0x00000000000000000000000000000000000000a2"
-        },
-        "vestNextTokenId": 2,
-        "vestOperatorApprovals": {
-          "0x00000000000000000000000000000000000000b0": {
-            "0x00000000000000000000000000000000000000a2": true
-          }
-        },
-        "vestOwners": {
-          "1": "0x00000000000000000000000000000000000000a1"
-        },
-        "vestSchedules": {
-          "1": {
-            "end": 4,
-            "start": 1,
-            "total": 1
-          }
-        },
-        "vestTokenApprovals": {},
-        "vestTotalLocked": 1
-      },
-      "name": "Combined/vestTransferFrom/valid",
-      "net": "pflow/Combined",
-      "predicted": {
-        "event": {
-          "fields": {
-            "from": "0x00000000000000000000000000000000000000a1",
-            "to": "0x00000000000000000000000000000000000000c3",
-            "tokenId": 1
-          },
-          "name": "VestTransfer"
-        },
-        "marking": {
-          "allowances": {
-            "0x00000000000000000000000000000000000000a2": {
-              "0x00000000000000000000000000000000000000c3": 3
-            },
-            "0x00000000000000000000000000000000000000b0": {
-              "0x00000000000000000000000000000000000000c3": 3
-            },
-            "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000a2": 3
-            }
-          },
-          "balances": {
-            "0x00000000000000000000000000000000000000a1": 11,
-            "0x00000000000000000000000000000000000000b0": 199,
-            "0x00000000000000000000000000000000000000c3": 4
-          },
-          "roleAdmin": {},
-          "roles": {
-            "0x0000000000000000000000000000000000000000000000000000000000000000": {
-              "0x00000000000000000000000000000000000000a1": true
-            },
-            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
-              "0x00000000000000000000000000000000000000a2": true
-            }
-          },
-          "tokenBalances": {
-            "3": {
-              "0x00000000000000000000000000000000000000a1": 2
-            }
-          },
-          "tokenOperatorApprovals": {
-            "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000b0": true
-            }
-          },
-          "tokenSupply": {
-            "3": 2
-          },
-          "totalSupply": 230,
-          "vaultAllowances": {
-            "0x00000000000000000000000000000000000000a2": {
-              "0x00000000000000000000000000000000000000c3": 10
-            },
-            "0x00000000000000000000000000000000000000b0": {
-              "0x00000000000000000000000000000000000000a2": 100
-            },
-            "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000b0": 1
-            }
-          },
-          "vaultBalances": {},
-          "vaultTotalAssets": 15,
-          "vaultTotalSupply": 0,
-          "vestBalances": {
-            "0x00000000000000000000000000000000000000c3": 1
-          },
-          "vestClaimed": {},
-          "vestCreators": {
-            "1": "0x00000000000000000000000000000000000000a2"
-          },
-          "vestNextTokenId": 2,
-          "vestOperatorApprovals": {
-            "0x00000000000000000000000000000000000000b0": {
-              "0x00000000000000000000000000000000000000a2": true
-            }
-          },
-          "vestOwners": {
-            "1": "0x00000000000000000000000000000000000000c3"
-          },
-          "vestSchedules": {
-            "1": {
-              "end": 4,
-              "start": 1,
-              "total": 1
-            }
-          },
-          "vestTokenApprovals": {},
-          "vestTotalLocked": 1
-        },
-        "result": "ok"
-      },
-      "recomputed": {},
-      "transition": "vestTransferFrom"
-    },
-    {
-      "agrees": true,
-      "bindings": {
-        "caller": "0x00000000000000000000000000000000000000a1",
-        "from": "0x00000000000000000000000000000000000000a1",
-        "receiverAccepted": true,
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000c3",
         "to": "0x00000000000000000000000000000000000000a1",
         "tokenId": 1
       },
@@ -3470,102 +3300,70 @@
       "marking_in": {
         "allowances": {
           "0x00000000000000000000000000000000000000a2": {
-            "0x00000000000000000000000000000000000000a1": 18
+            "0x00000000000000000000000000000000000000a2": 1
           },
           "0x00000000000000000000000000000000000000b0": {
-            "0x00000000000000000000000000000000000000a2": 2,
-            "0x00000000000000000000000000000000000000b0": 28
-          },
-          "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000a2": 100
+            "0x00000000000000000000000000000000000000b0": 100
           }
         },
         "balances": {
-          "0x00000000000000000000000000000000000000a2": 5
+          "0x00000000000000000000000000000000000000b0": 7,
+          "0x00000000000000000000000000000000000000c3": 1
         },
         "roleAdmin": {},
         "roles": {
           "0x0000000000000000000000000000000000000000000000000000000000000000": {
             "0x00000000000000000000000000000000000000a1": true
           },
-          "0x1111111111111111111111111111111111111111111111111111111111111111": {
-            "0x00000000000000000000000000000000000000c3": true
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
           }
         },
-        "tokenBalances": {
-          "1": {
-            "0x00000000000000000000000000000000000000a1": 5
-          },
-          "10": {
-            "0x00000000000000000000000000000000000000c3": 5
-          }
-        },
-        "tokenOperatorApprovals": {
-          "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000a2": true,
-            "0x00000000000000000000000000000000000000c3": true
-          },
-          "0x00000000000000000000000000000000000000a2": {
-            "0x00000000000000000000000000000000000000b0": true
-          }
-        },
-        "tokenSupply": {
-          "1": 5,
-          "10": 5
-        },
-        "totalSupply": 56,
-        "vaultAllowances": {
-          "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000a2": 100,
-            "0x00000000000000000000000000000000000000b0": 3
-          }
-        },
-        "vaultBalances": {
-          "0x00000000000000000000000000000000000000a1": 18
-        },
-        "vaultTotalAssets": 46,
-        "vaultTotalSupply": 18,
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 10,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
         "vestBalances": {
-          "0x00000000000000000000000000000000000000a1": 1
+          "0x00000000000000000000000000000000000000c3": 1
         },
         "vestClaimed": {},
         "vestCreators": {
-          "1": "0x00000000000000000000000000000000000000a2"
+          "1": "0x00000000000000000000000000000000000000b0"
         },
         "vestNextTokenId": 2,
         "vestOperatorApprovals": {
           "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000b0": true
-          },
-          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": true,
             "0x00000000000000000000000000000000000000c3": true
           },
-          "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000a1": true,
-            "0x00000000000000000000000000000000000000a2": true,
+          "0x00000000000000000000000000000000000000b0": {
             "0x00000000000000000000000000000000000000b0": true
           }
         },
         "vestOwners": {
-          "1": "0x00000000000000000000000000000000000000a1"
+          "1": "0x00000000000000000000000000000000000000c3"
         },
         "vestSchedules": {
           "1": {
-            "end": 28,
-            "total": 5
+            "end": 10,
+            "start": 3,
+            "total": 2
           }
         },
-        "vestTokenApprovals": {
-          "1": "0x00000000000000000000000000000000000000a2"
-        },
-        "vestTotalLocked": 5
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 2
       },
-      "name": "Combined/vestSafeTransferFrom/valid",
+      "name": "Combined/vestTransferFrom/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "from": "0x00000000000000000000000000000000000000a1",
+            "from": "0x00000000000000000000000000000000000000c3",
             "to": "0x00000000000000000000000000000000000000a1",
             "tokenId": 1
           },
@@ -3574,79 +3372,47 @@
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000a2": {
-              "0x00000000000000000000000000000000000000a1": 18
+              "0x00000000000000000000000000000000000000a2": 1
             },
             "0x00000000000000000000000000000000000000b0": {
-              "0x00000000000000000000000000000000000000a2": 2,
-              "0x00000000000000000000000000000000000000b0": 28
-            },
-            "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000a2": 100
+              "0x00000000000000000000000000000000000000b0": 100
             }
           },
           "balances": {
-            "0x00000000000000000000000000000000000000a2": 5
+            "0x00000000000000000000000000000000000000b0": 7,
+            "0x00000000000000000000000000000000000000c3": 1
           },
           "roleAdmin": {},
           "roles": {
             "0x0000000000000000000000000000000000000000000000000000000000000000": {
               "0x00000000000000000000000000000000000000a1": true
             },
-            "0x1111111111111111111111111111111111111111111111111111111111111111": {
-              "0x00000000000000000000000000000000000000c3": true
+            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+              "0x00000000000000000000000000000000000000a2": true
             }
           },
-          "tokenBalances": {
-            "1": {
-              "0x00000000000000000000000000000000000000a1": 5
-            },
-            "10": {
-              "0x00000000000000000000000000000000000000c3": 5
-            }
-          },
-          "tokenOperatorApprovals": {
-            "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000a2": true,
-              "0x00000000000000000000000000000000000000c3": true
-            },
-            "0x00000000000000000000000000000000000000a2": {
-              "0x00000000000000000000000000000000000000b0": true
-            }
-          },
-          "tokenSupply": {
-            "1": 5,
-            "10": 5
-          },
-          "totalSupply": 56,
-          "vaultAllowances": {
-            "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000a2": 100,
-              "0x00000000000000000000000000000000000000b0": 3
-            }
-          },
-          "vaultBalances": {
-            "0x00000000000000000000000000000000000000a1": 18
-          },
-          "vaultTotalAssets": 46,
-          "vaultTotalSupply": 18,
+          "tokenBalances": {},
+          "tokenOperatorApprovals": {},
+          "tokenSupply": {},
+          "totalSupply": 10,
+          "vaultAllowances": {},
+          "vaultBalances": {},
+          "vaultTotalAssets": 0,
+          "vaultTotalSupply": 0,
           "vestBalances": {
             "0x00000000000000000000000000000000000000a1": 1
           },
           "vestClaimed": {},
           "vestCreators": {
-            "1": "0x00000000000000000000000000000000000000a2"
+            "1": "0x00000000000000000000000000000000000000b0"
           },
           "vestNextTokenId": 2,
           "vestOperatorApprovals": {
             "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000b0": true
-            },
-            "0x00000000000000000000000000000000000000a2": {
+              "0x00000000000000000000000000000000000000a2": true,
               "0x00000000000000000000000000000000000000c3": true
             },
-            "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000a1": true,
-              "0x00000000000000000000000000000000000000a2": true,
+            "0x00000000000000000000000000000000000000b0": {
               "0x00000000000000000000000000000000000000b0": true
             }
           },
@@ -3655,12 +3421,185 @@
           },
           "vestSchedules": {
             "1": {
-              "end": 28,
-              "total": 5
+              "end": 10,
+              "start": 3,
+              "total": 2
             }
           },
           "vestTokenApprovals": {},
-          "vestTotalLocked": 5
+          "vestTotalLocked": 2
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "vestTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000c3",
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000c3",
+        "tokenId": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a1": 10
+          }
+        },
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {
+          "10": {
+            "0x00000000000000000000000000000000000000a2": 5
+          },
+          "101": {
+            "0x00000000000000000000000000000000000000a2": 1
+          }
+        },
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {
+          "10": 5,
+          "101": 1
+        },
+        "totalSupply": 101,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a1": 100
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": 10
+          },
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000c3": 10
+          }
+        },
+        "vaultBalances": {},
+        "vaultTotalAssets": 1,
+        "vaultTotalSupply": 0,
+        "vestBalances": {
+          "0x00000000000000000000000000000000000000c3": 1
+        },
+        "vestClaimed": {},
+        "vestCreators": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "vestNextTokenId": 2,
+        "vestOperatorApprovals": {
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "vestOwners": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "vestSchedules": {
+          "1": {
+            "end": 101,
+            "start": 1,
+            "total": 100
+          }
+        },
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 100
+      },
+      "name": "Combined/vestSafeTransferFrom/valid",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "from": "0x00000000000000000000000000000000000000c3",
+            "to": "0x00000000000000000000000000000000000000c3",
+            "tokenId": 1
+          },
+          "name": "VestTransfer"
+        },
+        "marking": {
+          "allowances": {
+            "0x00000000000000000000000000000000000000c3": {
+              "0x00000000000000000000000000000000000000a1": 10
+            }
+          },
+          "balances": {},
+          "roleAdmin": {},
+          "roles": {
+            "0x0000000000000000000000000000000000000000000000000000000000000000": {
+              "0x00000000000000000000000000000000000000a1": true
+            },
+            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+              "0x00000000000000000000000000000000000000a2": true
+            }
+          },
+          "tokenBalances": {
+            "10": {
+              "0x00000000000000000000000000000000000000a2": 5
+            },
+            "101": {
+              "0x00000000000000000000000000000000000000a2": 1
+            }
+          },
+          "tokenOperatorApprovals": {},
+          "tokenSupply": {
+            "10": 5,
+            "101": 1
+          },
+          "totalSupply": 101,
+          "vaultAllowances": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000a1": 100
+            },
+            "0x00000000000000000000000000000000000000b0": {
+              "0x00000000000000000000000000000000000000a1": 10
+            },
+            "0x00000000000000000000000000000000000000c3": {
+              "0x00000000000000000000000000000000000000c3": 10
+            }
+          },
+          "vaultBalances": {},
+          "vaultTotalAssets": 1,
+          "vaultTotalSupply": 0,
+          "vestBalances": {
+            "0x00000000000000000000000000000000000000c3": 1
+          },
+          "vestClaimed": {},
+          "vestCreators": {
+            "1": "0x00000000000000000000000000000000000000c3"
+          },
+          "vestNextTokenId": 2,
+          "vestOperatorApprovals": {
+            "0x00000000000000000000000000000000000000b0": {
+              "0x00000000000000000000000000000000000000a1": true
+            }
+          },
+          "vestOwners": {
+            "1": "0x00000000000000000000000000000000000000c3"
+          },
+          "vestSchedules": {
+            "1": {
+              "end": 101,
+              "start": 1,
+              "total": 100
+            }
+          },
+          "vestTokenApprovals": {},
+          "vestTotalLocked": 100
         },
         "result": "ok"
       },
@@ -3684,214 +3623,172 @@
     {
       "agrees": false,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000a1",
-        "from": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000c3",
         "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000c3",
         "tokenId": 1
       },
       "clock": 0,
-      "disagreement": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain. [recomputed receiverAccepted: vector false, chain true; clock 0]",
+      "disagreement": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain.",
       "encodable": true,
       "expect": {
         "at": "vestSafeTransferFrom",
+        "error": "ERC721InvalidReceiver",
         "valid": false,
         "violation": "guard_false"
       },
       "marking_in": {
         "allowances": {
-          "0x00000000000000000000000000000000000000a2": {
-            "0x00000000000000000000000000000000000000a1": 18
-          },
-          "0x00000000000000000000000000000000000000b0": {
-            "0x00000000000000000000000000000000000000a2": 2,
-            "0x00000000000000000000000000000000000000b0": 28
-          },
           "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000a2": 100
+            "0x00000000000000000000000000000000000000a1": 10
           }
         },
-        "balances": {
-          "0x00000000000000000000000000000000000000a2": 5
-        },
+        "balances": {},
         "roleAdmin": {},
         "roles": {
           "0x0000000000000000000000000000000000000000000000000000000000000000": {
             "0x00000000000000000000000000000000000000a1": true
           },
-          "0x1111111111111111111111111111111111111111111111111111111111111111": {
-            "0x00000000000000000000000000000000000000c3": true
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
           }
         },
         "tokenBalances": {
-          "1": {
-            "0x00000000000000000000000000000000000000a1": 5
-          },
           "10": {
-            "0x00000000000000000000000000000000000000c3": 5
-          }
-        },
-        "tokenOperatorApprovals": {
-          "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000a2": true,
-            "0x00000000000000000000000000000000000000c3": true
+            "0x00000000000000000000000000000000000000a2": 5
           },
-          "0x00000000000000000000000000000000000000a2": {
-            "0x00000000000000000000000000000000000000b0": true
+          "101": {
+            "0x00000000000000000000000000000000000000a2": 1
           }
         },
+        "tokenOperatorApprovals": {},
         "tokenSupply": {
-          "1": 5,
-          "10": 5
+          "10": 5,
+          "101": 1
         },
-        "totalSupply": 56,
+        "totalSupply": 101,
         "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a1": 100
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": 10
+          },
           "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000a2": 100,
-            "0x00000000000000000000000000000000000000b0": 3
+            "0x00000000000000000000000000000000000000c3": 10
           }
         },
-        "vaultBalances": {
-          "0x00000000000000000000000000000000000000a1": 18
-        },
-        "vaultTotalAssets": 46,
-        "vaultTotalSupply": 18,
+        "vaultBalances": {},
+        "vaultTotalAssets": 1,
+        "vaultTotalSupply": 0,
         "vestBalances": {
-          "0x00000000000000000000000000000000000000a1": 1
+          "0x00000000000000000000000000000000000000c3": 1
         },
         "vestClaimed": {},
         "vestCreators": {
-          "1": "0x00000000000000000000000000000000000000a2"
+          "1": "0x00000000000000000000000000000000000000c3"
         },
         "vestNextTokenId": 2,
         "vestOperatorApprovals": {
-          "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000b0": true
-          },
-          "0x00000000000000000000000000000000000000a2": {
-            "0x00000000000000000000000000000000000000c3": true
-          },
-          "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000a1": true,
-            "0x00000000000000000000000000000000000000a2": true,
-            "0x00000000000000000000000000000000000000b0": true
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": true
           }
         },
         "vestOwners": {
-          "1": "0x00000000000000000000000000000000000000a1"
+          "1": "0x00000000000000000000000000000000000000c3"
         },
         "vestSchedules": {
           "1": {
-            "end": 28,
-            "total": 5
+            "end": 101,
+            "start": 1,
+            "total": 100
           }
         },
-        "vestTokenApprovals": {
-          "1": "0x00000000000000000000000000000000000000a2"
-        },
-        "vestTotalLocked": 5
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 100
       },
       "name": "Combined/vestSafeTransferFrom/receiverAccepted-false",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "from": "0x00000000000000000000000000000000000000a1",
-            "to": "0x00000000000000000000000000000000000000a1",
+            "from": "0x00000000000000000000000000000000000000c3",
+            "to": "0x00000000000000000000000000000000000000c3",
             "tokenId": 1
           },
           "name": "VestTransfer"
         },
         "marking": {
           "allowances": {
-            "0x00000000000000000000000000000000000000a2": {
-              "0x00000000000000000000000000000000000000a1": 18
-            },
-            "0x00000000000000000000000000000000000000b0": {
-              "0x00000000000000000000000000000000000000a2": 2,
-              "0x00000000000000000000000000000000000000b0": 28
-            },
             "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000a2": 100
+              "0x00000000000000000000000000000000000000a1": 10
             }
           },
-          "balances": {
-            "0x00000000000000000000000000000000000000a2": 5
-          },
+          "balances": {},
           "roleAdmin": {},
           "roles": {
             "0x0000000000000000000000000000000000000000000000000000000000000000": {
               "0x00000000000000000000000000000000000000a1": true
             },
-            "0x1111111111111111111111111111111111111111111111111111111111111111": {
-              "0x00000000000000000000000000000000000000c3": true
+            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+              "0x00000000000000000000000000000000000000a2": true
             }
           },
           "tokenBalances": {
-            "1": {
-              "0x00000000000000000000000000000000000000a1": 5
-            },
             "10": {
-              "0x00000000000000000000000000000000000000c3": 5
-            }
-          },
-          "tokenOperatorApprovals": {
-            "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000a2": true,
-              "0x00000000000000000000000000000000000000c3": true
+              "0x00000000000000000000000000000000000000a2": 5
             },
-            "0x00000000000000000000000000000000000000a2": {
-              "0x00000000000000000000000000000000000000b0": true
+            "101": {
+              "0x00000000000000000000000000000000000000a2": 1
             }
           },
+          "tokenOperatorApprovals": {},
           "tokenSupply": {
-            "1": 5,
-            "10": 5
+            "10": 5,
+            "101": 1
           },
-          "totalSupply": 56,
+          "totalSupply": 101,
           "vaultAllowances": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000a1": 100
+            },
+            "0x00000000000000000000000000000000000000b0": {
+              "0x00000000000000000000000000000000000000a1": 10
+            },
             "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000a2": 100,
-              "0x00000000000000000000000000000000000000b0": 3
+              "0x00000000000000000000000000000000000000c3": 10
             }
           },
-          "vaultBalances": {
-            "0x00000000000000000000000000000000000000a1": 18
-          },
-          "vaultTotalAssets": 46,
-          "vaultTotalSupply": 18,
+          "vaultBalances": {},
+          "vaultTotalAssets": 1,
+          "vaultTotalSupply": 0,
           "vestBalances": {
-            "0x00000000000000000000000000000000000000a1": 1
+            "0x00000000000000000000000000000000000000c3": 1
           },
           "vestClaimed": {},
           "vestCreators": {
-            "1": "0x00000000000000000000000000000000000000a2"
+            "1": "0x00000000000000000000000000000000000000c3"
           },
           "vestNextTokenId": 2,
           "vestOperatorApprovals": {
-            "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000b0": true
-            },
-            "0x00000000000000000000000000000000000000a2": {
-              "0x00000000000000000000000000000000000000c3": true
-            },
-            "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000a1": true,
-              "0x00000000000000000000000000000000000000a2": true,
-              "0x00000000000000000000000000000000000000b0": true
+            "0x00000000000000000000000000000000000000b0": {
+              "0x00000000000000000000000000000000000000a1": true
             }
           },
           "vestOwners": {
-            "1": "0x00000000000000000000000000000000000000a1"
+            "1": "0x00000000000000000000000000000000000000c3"
           },
           "vestSchedules": {
             "1": {
-              "end": 28,
-              "total": 5
+              "end": 101,
+              "start": 1,
+              "total": 100
             }
           },
           "vestTokenApprovals": {},
-          "vestTotalLocked": 5
+          "vestTotalLocked": 100
         },
         "result": "ok"
       },
@@ -3906,8 +3803,8 @@
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000a1",
-        "to": "0x00000000000000000000000000000000000000a2",
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "to": "0x00000000000000000000000000000000000000c3",
         "tokenId": 1
       },
       "clock": 0,
@@ -3918,17 +3815,15 @@
       },
       "marking_in": {
         "allowances": {
-          "0x00000000000000000000000000000000000000b0": {
-            "0x00000000000000000000000000000000000000c3": 3
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": 1
           },
-          "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000a2": 3
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000b0": 100
           }
         },
         "balances": {
-          "0x00000000000000000000000000000000000000a1": 11,
-          "0x00000000000000000000000000000000000000b0": 199,
-          "0x00000000000000000000000000000000000000c3": 4
+          "0x00000000000000000000000000000000000000a1": 7
         },
         "roleAdmin": {},
         "roles": {
@@ -3942,65 +3837,74 @@
         "tokenBalances": {},
         "tokenOperatorApprovals": {},
         "tokenSupply": {},
-        "totalSupply": 220,
+        "totalSupply": 10,
         "vaultAllowances": {
-          "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000b0": 2
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000c3": 7
+          },
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": 1,
+            "0x00000000000000000000000000000000000000c3": 2
           }
         },
-        "vaultBalances": {},
-        "vaultTotalAssets": 5,
-        "vaultTotalSupply": 0,
+        "vaultBalances": {
+          "0x00000000000000000000000000000000000000a2": 1
+        },
+        "vaultTotalAssets": 1,
+        "vaultTotalSupply": 1,
         "vestBalances": {
-          "0x00000000000000000000000000000000000000a1": 1
+          "0x00000000000000000000000000000000000000c3": 1
         },
         "vestClaimed": {},
         "vestCreators": {
-          "1": "0x00000000000000000000000000000000000000a2"
+          "1": "0x00000000000000000000000000000000000000b0"
         },
         "vestNextTokenId": 2,
         "vestOperatorApprovals": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": true,
+            "0x00000000000000000000000000000000000000c3": true
+          },
           "0x00000000000000000000000000000000000000b0": {
-            "0x00000000000000000000000000000000000000a2": true
+            "0x00000000000000000000000000000000000000b0": true
           }
         },
         "vestOwners": {
-          "1": "0x00000000000000000000000000000000000000a1"
+          "1": "0x00000000000000000000000000000000000000c3"
         },
         "vestSchedules": {
           "1": {
-            "end": 4,
-            "start": 1,
-            "total": 1
+            "end": 10,
+            "start": 3,
+            "total": 2
           }
         },
         "vestTokenApprovals": {},
-        "vestTotalLocked": 1
+        "vestTotalLocked": 2
       },
       "name": "Combined/vestApprove/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "approved": "0x00000000000000000000000000000000000000a2",
-            "owner": "0x00000000000000000000000000000000000000a1",
+            "approved": "0x00000000000000000000000000000000000000c3",
+            "owner": "0x00000000000000000000000000000000000000c3",
             "tokenId": 1
           },
           "name": "VestApproval"
         },
         "marking": {
           "allowances": {
-            "0x00000000000000000000000000000000000000b0": {
-              "0x00000000000000000000000000000000000000c3": 3
+            "0x00000000000000000000000000000000000000a2": {
+              "0x00000000000000000000000000000000000000a2": 1
             },
-            "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000a2": 3
+            "0x00000000000000000000000000000000000000b0": {
+              "0x00000000000000000000000000000000000000b0": 100
             }
           },
           "balances": {
-            "0x00000000000000000000000000000000000000a1": 11,
-            "0x00000000000000000000000000000000000000b0": 199,
-            "0x00000000000000000000000000000000000000c3": 4
+            "0x00000000000000000000000000000000000000a1": 7
           },
           "roleAdmin": {},
           "roles": {
@@ -4014,42 +3918,52 @@
           "tokenBalances": {},
           "tokenOperatorApprovals": {},
           "tokenSupply": {},
-          "totalSupply": 220,
+          "totalSupply": 10,
           "vaultAllowances": {
-            "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000b0": 2
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000c3": 7
+            },
+            "0x00000000000000000000000000000000000000a2": {
+              "0x00000000000000000000000000000000000000a2": 1,
+              "0x00000000000000000000000000000000000000c3": 2
             }
           },
-          "vaultBalances": {},
-          "vaultTotalAssets": 5,
-          "vaultTotalSupply": 0,
+          "vaultBalances": {
+            "0x00000000000000000000000000000000000000a2": 1
+          },
+          "vaultTotalAssets": 1,
+          "vaultTotalSupply": 1,
           "vestBalances": {
-            "0x00000000000000000000000000000000000000a1": 1
+            "0x00000000000000000000000000000000000000c3": 1
           },
           "vestClaimed": {},
           "vestCreators": {
-            "1": "0x00000000000000000000000000000000000000a2"
+            "1": "0x00000000000000000000000000000000000000b0"
           },
           "vestNextTokenId": 2,
           "vestOperatorApprovals": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000a2": true,
+              "0x00000000000000000000000000000000000000c3": true
+            },
             "0x00000000000000000000000000000000000000b0": {
-              "0x00000000000000000000000000000000000000a2": true
+              "0x00000000000000000000000000000000000000b0": true
             }
           },
           "vestOwners": {
-            "1": "0x00000000000000000000000000000000000000a1"
+            "1": "0x00000000000000000000000000000000000000c3"
           },
           "vestSchedules": {
             "1": {
-              "end": 4,
-              "start": 1,
-              "total": 1
+              "end": 10,
+              "start": 3,
+              "total": 2
             }
           },
           "vestTokenApprovals": {
-            "1": "0x00000000000000000000000000000000000000a2"
+            "1": "0x00000000000000000000000000000000000000c3"
           },
-          "vestTotalLocked": 1
+          "vestTotalLocked": 2
         },
         "result": "ok"
       },
@@ -4059,9 +3973,9 @@
     {
       "agrees": true,
       "bindings": {
-        "approved": false,
-        "caller": "0x00000000000000000000000000000000000000a2",
-        "operator": "0x00000000000000000000000000000000000000a1"
+        "approved": true,
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "operator": "0x00000000000000000000000000000000000000c3"
       },
       "clock": 0,
       "disagreement": null,
@@ -4076,6 +3990,9 @@
         "roles": {
           "0x0000000000000000000000000000000000000000000000000000000000000000": {
             "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
           }
         },
         "tokenBalances": {},
@@ -4099,11 +4016,12 @@
       "name": "Combined/vestSetApprovalForAll/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "approved": false,
-            "operator": "0x00000000000000000000000000000000000000a1",
-            "owner": "0x00000000000000000000000000000000000000a2"
+            "approved": true,
+            "operator": "0x00000000000000000000000000000000000000c3",
+            "owner": "0x00000000000000000000000000000000000000a1"
           },
           "name": "VestApprovalForAll"
         },
@@ -4114,6 +4032,9 @@
           "roles": {
             "0x0000000000000000000000000000000000000000000000000000000000000000": {
               "0x00000000000000000000000000000000000000a1": true
+            },
+            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+              "0x00000000000000000000000000000000000000a2": true
             }
           },
           "tokenBalances": {},
@@ -4128,7 +4049,11 @@
           "vestClaimed": {},
           "vestCreators": {},
           "vestNextTokenId": 1,
-          "vestOperatorApprovals": {},
+          "vestOperatorApprovals": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000c3": true
+            }
+          },
           "vestOwners": {},
           "vestSchedules": {},
           "vestTokenApprovals": {},
@@ -4142,17 +4067,17 @@
     {
       "agrees": true,
       "bindings": {
-        "beneficiary": "0x00000000000000000000000000000000000000a1",
-        "caller": "0x00000000000000000000000000000000000000a2",
+        "beneficiary": "0x00000000000000000000000000000000000000c3",
+        "caller": "0x00000000000000000000000000000000000000b0",
         "schedule": {
-          "end": 4,
+          "end": 10,
           "revocable": false,
           "revokedAt": 0,
-          "start": 1,
-          "total": 1
+          "start": 3,
+          "total": 2
         },
         "tokenId": 1,
-        "total": 1
+        "total": 2
       },
       "clock": 0,
       "disagreement": null,
@@ -4163,17 +4088,11 @@
       "marking_in": {
         "allowances": {
           "0x00000000000000000000000000000000000000b0": {
-            "0x00000000000000000000000000000000000000c3": 3
-          },
-          "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000a2": 3
+            "0x00000000000000000000000000000000000000b0": 100
           }
         },
         "balances": {
-          "0x00000000000000000000000000000000000000a1": 11,
-          "0x00000000000000000000000000000000000000a2": 1,
-          "0x00000000000000000000000000000000000000b0": 199,
-          "0x00000000000000000000000000000000000000c3": 4
+          "0x00000000000000000000000000000000000000b0": 10
         },
         "roleAdmin": {},
         "roles": {
@@ -4187,22 +4106,18 @@
         "tokenBalances": {},
         "tokenOperatorApprovals": {},
         "tokenSupply": {},
-        "totalSupply": 220,
-        "vaultAllowances": {
-          "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000b0": 2
-          }
-        },
+        "totalSupply": 10,
+        "vaultAllowances": {},
         "vaultBalances": {},
-        "vaultTotalAssets": 5,
+        "vaultTotalAssets": 0,
         "vaultTotalSupply": 0,
         "vestBalances": {},
         "vestClaimed": {},
         "vestCreators": {},
         "vestNextTokenId": 1,
         "vestOperatorApprovals": {
-          "0x00000000000000000000000000000000000000b0": {
-            "0x00000000000000000000000000000000000000a2": true
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000c3": true
           }
         },
         "vestOwners": {},
@@ -4213,10 +4128,11 @@
       "name": "Combined/vestCreate/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "from": "0x0000000000000000000000000000000000000000",
-            "to": "0x00000000000000000000000000000000000000a1",
+            "to": "0x00000000000000000000000000000000000000c3",
             "tokenId": 1
           },
           "name": "VestTransfer"
@@ -4224,16 +4140,11 @@
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000b0": {
-              "0x00000000000000000000000000000000000000c3": 3
-            },
-            "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000a2": 3
+              "0x00000000000000000000000000000000000000b0": 100
             }
           },
           "balances": {
-            "0x00000000000000000000000000000000000000a1": 11,
-            "0x00000000000000000000000000000000000000b0": 199,
-            "0x00000000000000000000000000000000000000c3": 4
+            "0x00000000000000000000000000000000000000b0": 8
           },
           "roleAdmin": {},
           "roles": {
@@ -4247,40 +4158,36 @@
           "tokenBalances": {},
           "tokenOperatorApprovals": {},
           "tokenSupply": {},
-          "totalSupply": 220,
-          "vaultAllowances": {
-            "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000b0": 2
-            }
-          },
+          "totalSupply": 10,
+          "vaultAllowances": {},
           "vaultBalances": {},
-          "vaultTotalAssets": 5,
+          "vaultTotalAssets": 0,
           "vaultTotalSupply": 0,
           "vestBalances": {
-            "0x00000000000000000000000000000000000000a1": 1
+            "0x00000000000000000000000000000000000000c3": 1
           },
           "vestClaimed": {},
           "vestCreators": {
-            "1": "0x00000000000000000000000000000000000000a2"
+            "1": "0x00000000000000000000000000000000000000b0"
           },
           "vestNextTokenId": 2,
           "vestOperatorApprovals": {
-            "0x00000000000000000000000000000000000000b0": {
-              "0x00000000000000000000000000000000000000a2": true
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000c3": true
             }
           },
           "vestOwners": {
-            "1": "0x00000000000000000000000000000000000000a1"
+            "1": "0x00000000000000000000000000000000000000c3"
           },
           "vestSchedules": {
             "1": {
-              "end": 4,
-              "start": 1,
-              "total": 1
+              "end": 10,
+              "start": 3,
+              "total": 2
             }
           },
           "vestTokenApprovals": {},
-          "vestTotalLocked": 1
+          "vestTotalLocked": 2
         },
         "result": "ok"
       },
@@ -4291,11 +4198,11 @@
       "agrees": true,
       "bindings": {
         "caller": "0x00000000000000000000000000000000000000c3",
-        "claimAmount": 1,
+        "claimAmount": 2,
         "tokenId": 1,
-        "vestedAmount": 1
+        "vestedAmount": 2
       },
-      "clock": 4,
+      "clock": 10,
       "disagreement": null,
       "encodable": true,
       "expect": {
@@ -4304,19 +4211,15 @@
       "marking_in": {
         "allowances": {
           "0x00000000000000000000000000000000000000a2": {
-            "0x00000000000000000000000000000000000000c3": 10
+            "0x00000000000000000000000000000000000000a2": 1
           },
           "0x00000000000000000000000000000000000000b0": {
-            "0x00000000000000000000000000000000000000c3": 3
-          },
-          "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000a2": 3
+            "0x00000000000000000000000000000000000000a2": 100,
+            "0x00000000000000000000000000000000000000b0": 100
           }
         },
         "balances": {
-          "0x00000000000000000000000000000000000000a1": 11,
-          "0x00000000000000000000000000000000000000b0": 199,
-          "0x00000000000000000000000000000000000000c3": 4
+          "0x00000000000000000000000000000000000000a1": 7
         },
         "roleAdmin": {},
         "roles": {
@@ -4327,45 +4230,46 @@
             "0x00000000000000000000000000000000000000a2": true
           }
         },
-        "tokenBalances": {
-          "3": {
-            "0x00000000000000000000000000000000000000a1": 2
-          }
-        },
-        "tokenOperatorApprovals": {
-          "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000b0": true
-          }
-        },
-        "tokenSupply": {
-          "3": 2
-        },
-        "totalSupply": 230,
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 10,
         "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000c3": 7
+          },
           "0x00000000000000000000000000000000000000a2": {
-            "0x00000000000000000000000000000000000000c3": 10
-          },
-          "0x00000000000000000000000000000000000000b0": {
-            "0x00000000000000000000000000000000000000a2": 100
-          },
-          "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000b0": 1
+            "0x00000000000000000000000000000000000000a2": 1,
+            "0x00000000000000000000000000000000000000c3": 2
           }
         },
-        "vaultBalances": {},
-        "vaultTotalAssets": 15,
-        "vaultTotalSupply": 0,
+        "vaultBalances": {
+          "0x00000000000000000000000000000000000000a1": 1
+        },
+        "vaultTotalAssets": 1,
+        "vaultTotalSupply": 1,
         "vestBalances": {
           "0x00000000000000000000000000000000000000c3": 1
         },
         "vestClaimed": {},
         "vestCreators": {
-          "1": "0x00000000000000000000000000000000000000a2"
+          "1": "0x00000000000000000000000000000000000000b0"
         },
         "vestNextTokenId": 2,
         "vestOperatorApprovals": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": true,
+            "0x00000000000000000000000000000000000000c3": true
+          },
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
           "0x00000000000000000000000000000000000000b0": {
-            "0x00000000000000000000000000000000000000a2": true
+            "0x00000000000000000000000000000000000000b0": true
+          },
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a1": true,
+            "0x00000000000000000000000000000000000000b0": true
           }
         },
         "vestOwners": {
@@ -4373,20 +4277,23 @@
         },
         "vestSchedules": {
           "1": {
-            "end": 4,
-            "start": 1,
-            "total": 1
+            "end": 10,
+            "start": 3,
+            "total": 2
           }
         },
-        "vestTokenApprovals": {},
-        "vestTotalLocked": 1
+        "vestTokenApprovals": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "vestTotalLocked": 2
       },
       "name": "Combined/vestClaim/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "claimAmount": 1,
+            "claimAmount": 2,
             "recipient": "0x00000000000000000000000000000000000000c3",
             "tokenId": 1
           },
@@ -4395,19 +4302,16 @@
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000a2": {
-              "0x00000000000000000000000000000000000000c3": 10
+              "0x00000000000000000000000000000000000000a2": 1
             },
             "0x00000000000000000000000000000000000000b0": {
-              "0x00000000000000000000000000000000000000c3": 3
-            },
-            "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000a2": 3
+              "0x00000000000000000000000000000000000000a2": 100,
+              "0x00000000000000000000000000000000000000b0": 100
             }
           },
           "balances": {
-            "0x00000000000000000000000000000000000000a1": 11,
-            "0x00000000000000000000000000000000000000b0": 199,
-            "0x00000000000000000000000000000000000000c3": 5
+            "0x00000000000000000000000000000000000000a1": 7,
+            "0x00000000000000000000000000000000000000c3": 2
           },
           "roleAdmin": {},
           "roles": {
@@ -4418,47 +4322,48 @@
               "0x00000000000000000000000000000000000000a2": true
             }
           },
-          "tokenBalances": {
-            "3": {
-              "0x00000000000000000000000000000000000000a1": 2
-            }
-          },
-          "tokenOperatorApprovals": {
-            "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000b0": true
-            }
-          },
-          "tokenSupply": {
-            "3": 2
-          },
-          "totalSupply": 230,
+          "tokenBalances": {},
+          "tokenOperatorApprovals": {},
+          "tokenSupply": {},
+          "totalSupply": 10,
           "vaultAllowances": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000c3": 7
+            },
             "0x00000000000000000000000000000000000000a2": {
-              "0x00000000000000000000000000000000000000c3": 10
-            },
-            "0x00000000000000000000000000000000000000b0": {
-              "0x00000000000000000000000000000000000000a2": 100
-            },
-            "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000b0": 1
+              "0x00000000000000000000000000000000000000a2": 1,
+              "0x00000000000000000000000000000000000000c3": 2
             }
           },
-          "vaultBalances": {},
-          "vaultTotalAssets": 15,
-          "vaultTotalSupply": 0,
+          "vaultBalances": {
+            "0x00000000000000000000000000000000000000a1": 1
+          },
+          "vaultTotalAssets": 1,
+          "vaultTotalSupply": 1,
           "vestBalances": {
             "0x00000000000000000000000000000000000000c3": 1
           },
           "vestClaimed": {
-            "1": 1
+            "1": 2
           },
           "vestCreators": {
-            "1": "0x00000000000000000000000000000000000000a2"
+            "1": "0x00000000000000000000000000000000000000b0"
           },
           "vestNextTokenId": 2,
           "vestOperatorApprovals": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000a2": true,
+              "0x00000000000000000000000000000000000000c3": true
+            },
+            "0x00000000000000000000000000000000000000a2": {
+              "0x00000000000000000000000000000000000000a1": true
+            },
             "0x00000000000000000000000000000000000000b0": {
-              "0x00000000000000000000000000000000000000a2": true
+              "0x00000000000000000000000000000000000000b0": true
+            },
+            "0x00000000000000000000000000000000000000c3": {
+              "0x00000000000000000000000000000000000000a1": true,
+              "0x00000000000000000000000000000000000000b0": true
             }
           },
           "vestOwners": {
@@ -4466,12 +4371,14 @@
           },
           "vestSchedules": {
             "1": {
-              "end": 4,
-              "start": 1,
-              "total": 1
+              "end": 10,
+              "start": 3,
+              "total": 2
             }
           },
-          "vestTokenApprovals": {},
+          "vestTokenApprovals": {
+            "1": "0x00000000000000000000000000000000000000c3"
+          },
           "vestTotalLocked": 0
         },
         "result": "ok"
@@ -4496,20 +4403,20 @@
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000b0",
-        "now": 50,
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "now": 5,
         "revoked": {
-          "end": 15,
+          "end": 110,
           "revocable": false,
-          "revokedAt": 50,
-          "start": 1,
-          "total": 3
+          "revokedAt": 5,
+          "start": 10,
+          "total": 0
         },
         "tokenId": 1,
-        "unvestedAmount": 0,
-        "vestedAmount": 3
+        "unvestedAmount": 2,
+        "vestedAmount": 0
       },
-      "clock": 50,
+      "clock": 5,
       "disagreement": null,
       "encodable": true,
       "expect": {
@@ -4518,162 +4425,162 @@
       "marking_in": {
         "allowances": {
           "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000a1": 7
+            "0x00000000000000000000000000000000000000a1": 10
           },
           "0x00000000000000000000000000000000000000b0": {
-            "0x00000000000000000000000000000000000000c3": 15
+            "0x00000000000000000000000000000000000000b0": 10
           }
         },
         "balances": {
-          "0x00000000000000000000000000000000000000b0": 2,
-          "0x00000000000000000000000000000000000000c3": 3
+          "0x00000000000000000000000000000000000000c3": 108
         },
         "roleAdmin": {},
         "roles": {
           "0x0000000000000000000000000000000000000000000000000000000000000000": {
             "0x00000000000000000000000000000000000000a1": true
           },
-          "0x1111111111111111111111111111111111111111111111111111111111111111": {
-            "0x00000000000000000000000000000000000000b0": true
-          },
           "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
-            "0x00000000000000000000000000000000000000a1": true,
             "0x00000000000000000000000000000000000000a2": true
           }
         },
-        "tokenBalances": {},
+        "tokenBalances": {
+          "100": {
+            "0x00000000000000000000000000000000000000b0": 2
+          }
+        },
         "tokenOperatorApprovals": {
           "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000a2": true
-          }
-        },
-        "tokenSupply": {},
-        "totalSupply": 15,
-        "vaultAllowances": {
-          "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000a1": 2
+            "0x00000000000000000000000000000000000000c3": true
           },
           "0x00000000000000000000000000000000000000a2": {
-            "0x00000000000000000000000000000000000000b0": 1
+            "0x00000000000000000000000000000000000000c3": true
+          }
+        },
+        "tokenSupply": {
+          "100": 2
+        },
+        "totalSupply": 210,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": 2
           },
-          "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000a1": 5
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a1": 3,
+            "0x00000000000000000000000000000000000000a2": 1
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000c3": 2
           }
         },
         "vaultBalances": {},
-        "vaultTotalAssets": 7,
+        "vaultTotalAssets": 100,
         "vaultTotalSupply": 0,
         "vestBalances": {
-          "0x00000000000000000000000000000000000000a1": 1
+          "0x00000000000000000000000000000000000000b0": 1
         },
         "vestClaimed": {},
         "vestCreators": {
-          "1": "0x00000000000000000000000000000000000000b0"
+          "1": "0x00000000000000000000000000000000000000c3"
         },
         "vestNextTokenId": 2,
-        "vestOperatorApprovals": {
-          "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000b0": true
-          },
-          "0x00000000000000000000000000000000000000a2": {
-            "0x00000000000000000000000000000000000000a1": true
-          }
-        },
+        "vestOperatorApprovals": {},
         "vestOwners": {
-          "1": "0x00000000000000000000000000000000000000a1"
+          "1": "0x00000000000000000000000000000000000000b0"
         },
         "vestSchedules": {
           "1": {
-            "end": 15,
+            "end": 110,
             "revocable": true,
-            "start": 1,
-            "total": 3
+            "start": 10,
+            "total": 2
           }
         },
-        "vestTokenApprovals": {},
-        "vestTotalLocked": 3
+        "vestTokenApprovals": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "vestTotalLocked": 2
       },
       "name": "Combined/vestRevoke/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000a1": 7
+              "0x00000000000000000000000000000000000000a1": 10
             },
             "0x00000000000000000000000000000000000000b0": {
-              "0x00000000000000000000000000000000000000c3": 15
+              "0x00000000000000000000000000000000000000b0": 10
             }
           },
           "balances": {
-            "0x00000000000000000000000000000000000000b0": 2,
-            "0x00000000000000000000000000000000000000c3": 3
+            "0x00000000000000000000000000000000000000c3": 110
           },
           "roleAdmin": {},
           "roles": {
             "0x0000000000000000000000000000000000000000000000000000000000000000": {
               "0x00000000000000000000000000000000000000a1": true
             },
-            "0x1111111111111111111111111111111111111111111111111111111111111111": {
-              "0x00000000000000000000000000000000000000b0": true
-            },
             "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
-              "0x00000000000000000000000000000000000000a1": true,
               "0x00000000000000000000000000000000000000a2": true
             }
           },
-          "tokenBalances": {},
+          "tokenBalances": {
+            "100": {
+              "0x00000000000000000000000000000000000000b0": 2
+            }
+          },
           "tokenOperatorApprovals": {
             "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000a2": true
-            }
-          },
-          "tokenSupply": {},
-          "totalSupply": 15,
-          "vaultAllowances": {
-            "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000a1": 2
+              "0x00000000000000000000000000000000000000c3": true
             },
             "0x00000000000000000000000000000000000000a2": {
-              "0x00000000000000000000000000000000000000b0": 1
+              "0x00000000000000000000000000000000000000c3": true
+            }
+          },
+          "tokenSupply": {
+            "100": 2
+          },
+          "totalSupply": 210,
+          "vaultAllowances": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000a2": 2
             },
-            "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000a1": 5
+            "0x00000000000000000000000000000000000000a2": {
+              "0x00000000000000000000000000000000000000a1": 3,
+              "0x00000000000000000000000000000000000000a2": 1
+            },
+            "0x00000000000000000000000000000000000000b0": {
+              "0x00000000000000000000000000000000000000c3": 2
             }
           },
           "vaultBalances": {},
-          "vaultTotalAssets": 7,
+          "vaultTotalAssets": 100,
           "vaultTotalSupply": 0,
           "vestBalances": {
-            "0x00000000000000000000000000000000000000a1": 1
+            "0x00000000000000000000000000000000000000b0": 1
           },
           "vestClaimed": {},
           "vestCreators": {
-            "1": "0x00000000000000000000000000000000000000b0"
+            "1": "0x00000000000000000000000000000000000000c3"
           },
           "vestNextTokenId": 2,
-          "vestOperatorApprovals": {
-            "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000b0": true
-            },
-            "0x00000000000000000000000000000000000000a2": {
-              "0x00000000000000000000000000000000000000a1": true
-            }
-          },
+          "vestOperatorApprovals": {},
           "vestOwners": {
-            "1": "0x00000000000000000000000000000000000000a1"
+            "1": "0x00000000000000000000000000000000000000b0"
           },
           "vestSchedules": {
             "1": {
-              "end": 15,
-              "revokedAt": 50,
-              "start": 1,
-              "total": 3
+              "end": 110,
+              "revokedAt": 5,
+              "start": 10
             }
           },
-          "vestTokenApprovals": {},
-          "vestTotalLocked": 3
+          "vestTokenApprovals": {
+            "1": "0x00000000000000000000000000000000000000c3"
+          },
+          "vestTotalLocked": 0
         },
         "result": "ok"
       },
@@ -4697,18 +4604,18 @@
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000b0",
+        "caller": "0x00000000000000000000000000000000000000c3",
         "now": 1000000000000,
         "revoked": {
-          "end": 15,
+          "end": 110,
           "revocable": false,
-          "revokedAt": 50,
-          "start": 1,
-          "total": 3
+          "revokedAt": 5,
+          "start": 10,
+          "total": 0
         },
         "tokenId": 1,
-        "unvestedAmount": 0,
-        "vestedAmount": 3
+        "unvestedAmount": 2,
+        "vestedAmount": 2
       },
       "clock": 1000000000000,
       "disagreement": null,
@@ -4721,89 +4628,95 @@
       "marking_in": {
         "allowances": {
           "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000a1": 7
+            "0x00000000000000000000000000000000000000a1": 10
           },
           "0x00000000000000000000000000000000000000b0": {
-            "0x00000000000000000000000000000000000000c3": 15
+            "0x00000000000000000000000000000000000000b0": 10
           }
         },
         "balances": {
-          "0x00000000000000000000000000000000000000b0": 2,
-          "0x00000000000000000000000000000000000000c3": 3
+          "0x00000000000000000000000000000000000000c3": 108
         },
         "roleAdmin": {},
         "roles": {
           "0x0000000000000000000000000000000000000000000000000000000000000000": {
             "0x00000000000000000000000000000000000000a1": true
           },
-          "0x1111111111111111111111111111111111111111111111111111111111111111": {
-            "0x00000000000000000000000000000000000000b0": true
-          },
           "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
-            "0x00000000000000000000000000000000000000a1": true,
             "0x00000000000000000000000000000000000000a2": true
           }
         },
-        "tokenBalances": {},
+        "tokenBalances": {
+          "100": {
+            "0x00000000000000000000000000000000000000b0": 2
+          }
+        },
         "tokenOperatorApprovals": {
           "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000a2": true
-          }
-        },
-        "tokenSupply": {},
-        "totalSupply": 15,
-        "vaultAllowances": {
-          "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000a1": 2
+            "0x00000000000000000000000000000000000000c3": true
           },
           "0x00000000000000000000000000000000000000a2": {
-            "0x00000000000000000000000000000000000000b0": 1
+            "0x00000000000000000000000000000000000000c3": true
+          }
+        },
+        "tokenSupply": {
+          "100": 2
+        },
+        "totalSupply": 210,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": 2
           },
-          "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000a1": 5
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a1": 3,
+            "0x00000000000000000000000000000000000000a2": 1
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000c3": 2
           }
         },
         "vaultBalances": {},
-        "vaultTotalAssets": 7,
+        "vaultTotalAssets": 100,
         "vaultTotalSupply": 0,
         "vestBalances": {
-          "0x00000000000000000000000000000000000000a1": 1
+          "0x00000000000000000000000000000000000000b0": 1
         },
         "vestClaimed": {},
         "vestCreators": {
-          "1": "0x00000000000000000000000000000000000000b0"
+          "1": "0x00000000000000000000000000000000000000c3"
         },
         "vestNextTokenId": 2,
-        "vestOperatorApprovals": {
-          "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000b0": true
-          },
-          "0x00000000000000000000000000000000000000a2": {
-            "0x00000000000000000000000000000000000000a1": true
-          }
-        },
+        "vestOperatorApprovals": {},
         "vestOwners": {
-          "1": "0x00000000000000000000000000000000000000a1"
+          "1": "0x00000000000000000000000000000000000000b0"
         },
         "vestSchedules": {
           "1": {
-            "end": 15,
+            "end": 110,
             "revocable": true,
-            "start": 1,
-            "total": 3
+            "start": 10,
+            "total": 2
           }
         },
-        "vestTokenApprovals": {},
-        "vestTotalLocked": 3
+        "vestTokenApprovals": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "vestTotalLocked": 2
       },
       "name": "Combined/vestRevoke/now-1000000000000",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
-        "result": "VestRevokeGuard11"
+        "result": "VestRevokeGuard7"
       },
-      "recomputed": {},
+      "recomputed": {
+        "vestedAmount": {
+          "chain": 2,
+          "vector": 0
+        }
+      },
       "transition": "vestRevoke"
     },
     {
@@ -4823,9 +4736,9 @@
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000c3",
-        "claimedAmount": 1,
-        "from": "0x00000000000000000000000000000000000000c3",
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "claimedAmount": 2,
+        "from": "0x00000000000000000000000000000000000000a1",
         "tokenId": 1
       },
       "clock": 0,
@@ -4837,104 +4750,94 @@
       "marking_in": {
         "allowances": {
           "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000a1": 2,
-            "0x00000000000000000000000000000000000000a2": 100
-          },
-          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a1": 3,
             "0x00000000000000000000000000000000000000c3": 10
           },
           "0x00000000000000000000000000000000000000b0": {
-            "0x00000000000000000000000000000000000000c3": 3
+            "0x00000000000000000000000000000000000000c3": 10
           },
           "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000a2": 3
+            "0x00000000000000000000000000000000000000a1": 3,
+            "0x00000000000000000000000000000000000000a2": 12
           }
         },
         "balances": {
-          "0x00000000000000000000000000000000000000c3": 204
+          "0x00000000000000000000000000000000000000a1": 2
         },
         "roleAdmin": {},
         "roles": {
           "0x0000000000000000000000000000000000000000000000000000000000000000": {
             "0x00000000000000000000000000000000000000a1": true
           },
-          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+          "0x1111111111111111111111111111111111111111111111111111111111111111": {
             "0x00000000000000000000000000000000000000a2": true
           }
         },
-        "tokenBalances": {
-          "3": {
-            "0x00000000000000000000000000000000000000a1": 2
-          }
-        },
+        "tokenBalances": {},
         "tokenOperatorApprovals": {
           "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000b0": true
-          },
-          "0x00000000000000000000000000000000000000c3": {
             "0x00000000000000000000000000000000000000a1": true,
-            "0x00000000000000000000000000000000000000b0": true
-          }
-        },
-        "tokenSupply": {
-          "3": 2
-        },
-        "totalSupply": 219,
-        "vaultAllowances": {
-          "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000b0": 100
+            "0x00000000000000000000000000000000000000c3": true
           },
           "0x00000000000000000000000000000000000000a2": {
-            "0x00000000000000000000000000000000000000c3": 10
+            "0x00000000000000000000000000000000000000c3": true
           },
           "0x00000000000000000000000000000000000000b0": {
-            "0x00000000000000000000000000000000000000a2": 100,
-            "0x00000000000000000000000000000000000000c3": 1
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenSupply": {},
+        "totalSupply": 12,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000c3": 100
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a2": 2,
+            "0x00000000000000000000000000000000000000b0": 100
           },
           "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000a2": 100,
-            "0x00000000000000000000000000000000000000b0": 1
+            "0x00000000000000000000000000000000000000a1": 5,
+            "0x00000000000000000000000000000000000000c3": 5
           }
         },
         "vaultBalances": {},
-        "vaultTotalAssets": 15,
+        "vaultTotalAssets": 10,
         "vaultTotalSupply": 0,
         "vestBalances": {
-          "0x00000000000000000000000000000000000000c3": 1
+          "0x00000000000000000000000000000000000000a1": 1
         },
         "vestClaimed": {
-          "1": 1
+          "1": 2
         },
         "vestCreators": {
-          "1": "0x00000000000000000000000000000000000000a2"
+          "1": "0x00000000000000000000000000000000000000b0"
         },
         "vestNextTokenId": 2,
         "vestOperatorApprovals": {
-          "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000b0": true
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": true
           }
         },
         "vestOwners": {
-          "1": "0x00000000000000000000000000000000000000c3"
+          "1": "0x00000000000000000000000000000000000000a1"
         },
         "vestSchedules": {
           "1": {
-            "end": 4,
-            "start": 1,
-            "total": 1
+            "end": 2,
+            "total": 2
           }
         },
-        "vestTokenApprovals": {
-          "1": "0x00000000000000000000000000000000000000a2"
-        },
+        "vestTokenApprovals": {},
         "vestTotalLocked": 0
       },
       "name": "Combined/vestBurn/valid",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "from": "0x00000000000000000000000000000000000000c3",
+            "from": "0x00000000000000000000000000000000000000a1",
             "to": "0x0000000000000000000000000000000000000000",
             "tokenId": 1
           },
@@ -4943,75 +4846,67 @@
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000a1": 2,
-              "0x00000000000000000000000000000000000000a2": 100
-            },
-            "0x00000000000000000000000000000000000000a2": {
+              "0x00000000000000000000000000000000000000a1": 3,
               "0x00000000000000000000000000000000000000c3": 10
             },
             "0x00000000000000000000000000000000000000b0": {
-              "0x00000000000000000000000000000000000000c3": 3
+              "0x00000000000000000000000000000000000000c3": 10
             },
             "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000a2": 3
+              "0x00000000000000000000000000000000000000a1": 3,
+              "0x00000000000000000000000000000000000000a2": 12
             }
           },
           "balances": {
-            "0x00000000000000000000000000000000000000c3": 204
+            "0x00000000000000000000000000000000000000a1": 2
           },
           "roleAdmin": {},
           "roles": {
             "0x0000000000000000000000000000000000000000000000000000000000000000": {
               "0x00000000000000000000000000000000000000a1": true
             },
-            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x1111111111111111111111111111111111111111111111111111111111111111": {
               "0x00000000000000000000000000000000000000a2": true
             }
           },
-          "tokenBalances": {
-            "3": {
-              "0x00000000000000000000000000000000000000a1": 2
-            }
-          },
+          "tokenBalances": {},
           "tokenOperatorApprovals": {
             "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000b0": true
-            },
-            "0x00000000000000000000000000000000000000c3": {
               "0x00000000000000000000000000000000000000a1": true,
-              "0x00000000000000000000000000000000000000b0": true
-            }
-          },
-          "tokenSupply": {
-            "3": 2
-          },
-          "totalSupply": 219,
-          "vaultAllowances": {
-            "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000b0": 100
+              "0x00000000000000000000000000000000000000c3": true
             },
             "0x00000000000000000000000000000000000000a2": {
-              "0x00000000000000000000000000000000000000c3": 10
+              "0x00000000000000000000000000000000000000c3": true
             },
             "0x00000000000000000000000000000000000000b0": {
-              "0x00000000000000000000000000000000000000a2": 100,
-              "0x00000000000000000000000000000000000000c3": 1
+              "0x00000000000000000000000000000000000000a2": true
+            }
+          },
+          "tokenSupply": {},
+          "totalSupply": 12,
+          "vaultAllowances": {
+            "0x00000000000000000000000000000000000000a2": {
+              "0x00000000000000000000000000000000000000c3": 100
+            },
+            "0x00000000000000000000000000000000000000b0": {
+              "0x00000000000000000000000000000000000000a2": 2,
+              "0x00000000000000000000000000000000000000b0": 100
             },
             "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000a2": 100,
-              "0x00000000000000000000000000000000000000b0": 1
+              "0x00000000000000000000000000000000000000a1": 5,
+              "0x00000000000000000000000000000000000000c3": 5
             }
           },
           "vaultBalances": {},
-          "vaultTotalAssets": 15,
+          "vaultTotalAssets": 10,
           "vaultTotalSupply": 0,
           "vestBalances": {},
           "vestClaimed": {},
           "vestCreators": {},
           "vestNextTokenId": 2,
           "vestOperatorApprovals": {
-            "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000b0": true
+            "0x00000000000000000000000000000000000000b0": {
+              "0x00000000000000000000000000000000000000a1": true
             }
           },
           "vestOwners": {},
@@ -5028,13 +4923,135 @@
       "agrees": true,
       "bindings": {
         "caller": "0x00000000000000000000000000000000000000b0",
-        "value": 1
+        "claimAmount": 0,
+        "tokenId": 5,
+        "vestedAmount": 0
       },
       "clock": 0,
       "disagreement": null,
       "encodable": true,
       "expect": {
-        "at": "burn",
+        "at": "vestClaim",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": 10
+          }
+        },
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vestClaim/guard_false",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "VestClaimGuard1"
+      },
+      "recomputed": {},
+      "transition": "vestClaim"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000c3",
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "id": 5,
+        "value": 2
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "tokenBurn",
+        "error": "ERC1155InsufficientBalance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": 10
+          }
+        },
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/tokenBurn/guard_false-ERC1155InsufficientBalance",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC1155InsufficientBalance"
+      },
+      "recomputed": {},
+      "transition": "tokenBurn"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000c3",
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "ids": [
+          2
+        ],
+        "values": []
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "tokenBurnBatch",
+        "error": "ERC1155InvalidArrayLength",
         "valid": false,
         "violation": "guard_false"
       },
@@ -5045,6 +5062,190 @@
         "roles": {
           "0x0000000000000000000000000000000000000000000000000000000000000000": {
             "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/tokenBurnBatch/guard_false-ERC1155InvalidArrayLength",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC1155InvalidArrayLength"
+      },
+      "recomputed": {},
+      "transition": "tokenBurnBatch"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "approved": true,
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "operator": "0x0000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "tokenSetApprovalForAll",
+        "error": "ERC1155InvalidOperator",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/tokenSetApprovalForAll/guard_false-ERC1155InvalidOperator",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC1155InvalidOperator"
+      },
+      "recomputed": {},
+      "transition": "tokenSetApprovalForAll"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "id": 100,
+        "receiverAccepted": true,
+        "to": "0x0000000000000000000000000000000000000000",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "tokenSafeTransferFrom",
+        "error": "ERC1155InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/tokenSafeTransferFrom/guard_false-ERC1155InvalidReceiver",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC1155InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "tokenSafeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "tokenBurn",
+        "error": "ERC1155InvalidSender",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "name": "Combined/tokenBurn/guard_false-ERC1155InvalidSender",
+      "net": "pflow/Combined",
+      "transition": "tokenBurn",
+      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "from": "0x0000000000000000000000000000000000000000",
+        "to": "0x00000000000000000000000000000000000000a1",
+        "value": 100
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vaultTransferFrom",
+        "error": "ERC20InsufficientAllowance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
           }
         },
         "tokenBalances": {},
@@ -5052,8 +5253,8 @@
         "tokenSupply": {},
         "totalSupply": 0,
         "vaultAllowances": {
-          "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000c3": 3
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": 10
           }
         },
         "vaultBalances": {},
@@ -5069,9 +5270,63 @@
         "vestTokenApprovals": {},
         "vestTotalLocked": 0
       },
-      "name": "Combined/burn/guard_false",
+      "name": "Combined/vaultTransferFrom/guard_false-ERC20InsufficientAllowance",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC20InsufficientAllowance"
+      },
+      "recomputed": {},
+      "transition": "vaultTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "value": 100
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "burn",
+        "error": "ERC20InsufficientBalance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/burn/guard_false-ERC20InsufficientBalance",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "ERC20InsufficientBalance"
@@ -5082,24 +5337,81 @@
     {
       "agrees": true,
       "bindings": {
-        "assets": 5,
-        "caller": "0x00000000000000000000000000000000000000b0"
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x0000000000000000000000000000000000000000",
+        "to": "0x00000000000000000000000000000000000000c3",
+        "value": 0
       },
       "clock": 0,
       "disagreement": null,
       "encodable": true,
       "expect": {
-        "at": "vaultHarvest",
+        "at": "transferFrom",
+        "error": "ERC20InvalidApprover",
         "valid": false,
-        "violation": "unauthorized"
+        "violation": "guard_false"
       },
       "marking_in": {
         "allowances": {},
         "balances": {},
         "roleAdmin": {},
         "roles": {
-          "0x0000000000000000000000000000000000000000000000000000000000000000": {
-            "0x00000000000000000000000000000000000000a1": true
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/transferFrom/guard_false-ERC20InvalidApprover",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC20InvalidApprover"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 3,
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "to": "0x0000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "mint",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
           }
         },
         "tokenBalances": {},
@@ -5107,8 +5419,8 @@
         "tokenSupply": {},
         "totalSupply": 0,
         "vaultAllowances": {
-          "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000c3": 3
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": 10
           }
         },
         "vaultBalances": {},
@@ -5124,34 +5436,490 @@
         "vestTokenApprovals": {},
         "vestTotalLocked": 0
       },
-      "name": "Combined/vaultHarvest/unauthorized",
+      "name": "Combined/mint/guard_false-ERC20InvalidReceiver",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
-        "result": "AccessControlUnauthorizedAccount"
+        "result": "ERC20InvalidReceiver"
       },
       "recomputed": {},
-      "transition": "vaultHarvest"
+      "transition": "mint"
     },
     {
-      "agrees": false,
+      "agrees": true,
       "bindings": {
-        "allowanceSpent": 0,
-        "assets": 1,
-        "caller": "0x00000000000000000000000000000000000000c3",
-        "maxWithdraw": 0,
-        "receiver": "0x00000000000000000000000000000000000000a2",
-        "shareOwner": "0x00000000000000000000000000000000000000c3",
-        "shares": 1
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "current": 0,
+        "spender": "0x0000000000000000000000000000000000000000",
+        "value": 2
       },
       "clock": 0,
-      "disagreement": "The vector's view binding is not what the contract computes from marking_in at the clock: the program computes views itself (EIP-4626 maxWithdraw, EIP-5725 vestedPayout) and cannot be handed another value. Finding for pflow-rs: the walk draws view bindings at random, so this vector's verdict rests on a value no contract would supply. [recomputed maxWithdraw: vector 1, chain 0; clock 0]",
+      "disagreement": null,
       "encodable": true,
       "expect": {
-        "at": "vaultBalances",
+        "at": "approve",
+        "error": "ERC20InvalidSpender",
         "valid": false,
-        "violation": "underflow"
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": 10
+          }
+        },
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/approve/guard_false-ERC20InvalidSpender",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC20InvalidSpender"
+      },
+      "recomputed": {},
+      "transition": "approve"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "allowanceSpent": 0,
+        "assets": 2,
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "maxRedeem": 0,
+        "receiver": "0x00000000000000000000000000000000000000c3",
+        "shareOwner": "0x00000000000000000000000000000000000000c3",
+        "shares": 2
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vaultRedeem",
+        "error": "ERC4626ExceededMaxRedeem",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": 10
+          }
+        },
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vaultRedeem/guard_false-ERC4626ExceededMaxRedeem",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC4626ExceededMaxRedeem"
+      },
+      "recomputed": {},
+      "transition": "vaultRedeem"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "allowanceSpent": 0,
+        "assets": 3,
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "maxWithdraw": 0,
+        "receiver": "0x00000000000000000000000000000000000000c3",
+        "shareOwner": "0x00000000000000000000000000000000000000c3",
+        "shares": 3
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vaultWithdraw",
+        "error": "ERC4626ExceededMaxWithdraw",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vaultWithdraw/guard_false-ERC4626ExceededMaxWithdraw",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC4626ExceededMaxWithdraw"
+      },
+      "recomputed": {},
+      "transition": "vaultWithdraw"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x00000000000000000000000000000000000000c3",
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000b0",
+        "tokenId": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vestSafeTransferFrom",
+        "error": "ERC721InsufficientApproval",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": 1
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000b0": 100
+          }
+        },
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 7,
+          "0x00000000000000000000000000000000000000c3": 1
+        },
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 10,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000c3": 7
+          },
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": 1,
+            "0x00000000000000000000000000000000000000c3": 2
+          }
+        },
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {
+          "0x00000000000000000000000000000000000000c3": 1
+        },
+        "vestClaimed": {},
+        "vestCreators": {
+          "1": "0x00000000000000000000000000000000000000b0"
+        },
+        "vestNextTokenId": 2,
+        "vestOperatorApprovals": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": true,
+            "0x00000000000000000000000000000000000000c3": true
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000b0": true
+          }
+        },
+        "vestOwners": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "vestSchedules": {
+          "1": {
+            "end": 10,
+            "start": 3,
+            "total": 2
+          }
+        },
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 2
+      },
+      "name": "Combined/vestSafeTransferFrom/guard_false-ERC721InsufficientApproval",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721InsufficientApproval"
+      },
+      "recomputed": {},
+      "transition": "vestSafeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "to": "0x0000000000000000000000000000000000000000",
+        "tokenId": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vestApprove",
+        "error": "ERC721InvalidApprover",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a1": 10
+          }
+        },
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 101,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a1": 100
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": 10
+          },
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000c3": 10
+          }
+        },
+        "vaultBalances": {},
+        "vaultTotalAssets": 1,
+        "vaultTotalSupply": 0,
+        "vestBalances": {
+          "0x00000000000000000000000000000000000000c3": 1
+        },
+        "vestClaimed": {},
+        "vestCreators": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "vestNextTokenId": 2,
+        "vestOperatorApprovals": {
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "vestOwners": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "vestSchedules": {
+          "1": {
+            "end": 101,
+            "start": 1,
+            "total": 100
+          }
+        },
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 100
+      },
+      "name": "Combined/vestApprove/guard_false-ERC721InvalidApprover",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721InvalidApprover"
+      },
+      "recomputed": {},
+      "transition": "vestApprove"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "approved": true,
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "operator": "0x0000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vestSetApprovalForAll",
+        "error": "ERC721InvalidOperator",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vestSetApprovalForAll/guard_false-ERC721InvalidOperator",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721InvalidOperator"
+      },
+      "recomputed": {},
+      "transition": "vestSetApprovalForAll"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "vestTransferFrom",
+        "error": "ERC721InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "name": "Combined/vestTransferFrom/guard_false-ERC721InvalidReceiver",
+      "net": "pflow/Combined",
+      "transition": "vestTransferFrom",
+      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "vestSafeTransferFrom",
+        "error": "ERC721NonexistentToken",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "name": "Combined/vestSafeTransferFrom/guard_false-ERC721NonexistentToken",
+      "net": "pflow/Combined",
+      "transition": "vestSafeTransferFrom",
+      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "ids": [
+          3,
+          3
+        ],
+        "receiverAccepted": true,
+        "to": "0x0000000000000000000000000000000000000000",
+        "values": []
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "tokenMintBatch",
+        "error": "AccessControlUnauthorizedAccount",
+        "valid": false,
+        "violation": "unauthorized"
       },
       "marking_in": {
         "allowances": {},
@@ -5180,22 +5948,72 @@
         "vestTokenApprovals": {},
         "vestTotalLocked": 0
       },
-      "name": "Combined/vaultWithdraw/underflow",
+      "name": "Combined/tokenMintBatch/unauthorized-AccessControlUnauthorizedAccount",
       "net": "pflow/Combined",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
-        "result": "ERC4626ExceededMaxWithdraw"
+        "result": "AccessControlUnauthorizedAccount"
       },
-      "recomputed": {
-        "maxWithdraw": {
-          "chain": 0,
-          "vector": 1
-        }
+      "recomputed": {},
+      "transition": "tokenMintBatch"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "assets": 3,
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "receiver": "0x00000000000000000000000000000000000000c3",
+        "shares": 3
       },
-      "transition": "vaultWithdraw"
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "balances",
+        "valid": false,
+        "violation": "underflow"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vaultMint/underflow",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "Underflow"
+      },
+      "recomputed": {},
+      "transition": "vaultMint"
     }
   ],
-  "suite": "pflow-cel/conformance.json@2",
-  "vectors_sha256": "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b"
+  "suite": "pflow-cel/conformance.json@3",
+  "vectors_sha256": "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418"
 }

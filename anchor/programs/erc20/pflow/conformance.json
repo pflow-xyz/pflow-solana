@@ -25,6 +25,7 @@
       "name": "erc20-transfer",
       "net": "go-pflow/ERC20Token",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "amount": 25,
@@ -75,6 +76,7 @@
       "name": "erc20-transfer-tampered-recipient",
       "net": "go-pflow/ERC20Token",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "amount": 25,
@@ -125,6 +127,7 @@
       "name": "erc20-transfer-tampered-supply",
       "net": "go-pflow/ERC20Token",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "amount": 25,
@@ -175,6 +178,7 @@
       "name": "erc20-transfer-unchanged",
       "net": "go-pflow/ERC20Token",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "amount": 25,
@@ -225,6 +229,7 @@
       "name": "erc20-transfer-overdraft",
       "net": "go-pflow/ERC20Token",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "TransferGuard1"
@@ -259,6 +264,7 @@
       "name": "erc20-transfer-to-zero",
       "net": "go-pflow/ERC20Token",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "TransferGuard2"
@@ -291,6 +297,7 @@
       "name": "erc20-transfer-whole-balance",
       "net": "go-pflow/ERC20Token",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "amount": 60,
@@ -338,6 +345,7 @@
       "name": "erc20-transfer-explicit-zero",
       "net": "go-pflow/ERC20Token",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "amount": 60,
@@ -385,6 +393,7 @@
       "name": "erc20-transfer-by-stranger",
       "net": "go-pflow/ERC20Token",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "amount": 10,
@@ -434,6 +443,7 @@
       "name": "erc20-transfer-zero-from-absent",
       "net": "go-pflow/ERC20Token",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "amount": 0,
@@ -568,6 +578,7 @@
       "name": "erc20-unknown-place-out",
       "net": "go-pflow/ERC20Token",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "amount": 25,
@@ -619,6 +630,7 @@
       "name": "erc20-transferFrom",
       "net": "go-pflow/ERC20Token",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "amount": 15,
@@ -676,6 +688,7 @@
       "name": "erc20-transferFrom-over-allowance",
       "net": "go-pflow/ERC20Token",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "TransferFromGuard2"
@@ -709,6 +722,7 @@
       "name": "erc20-transferFrom-no-allowances",
       "net": "go-pflow/ERC20Token",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "TransferFromGuard2"
@@ -737,6 +751,7 @@
       "name": "erc20-mint-genesis",
       "net": "go-pflow/ERC20Token",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "amount": 1000,
@@ -782,6 +797,7 @@
       "name": "erc20-burn",
       "net": "go-pflow/ERC20Token",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "amount": 40,
@@ -828,6 +844,7 @@
       "name": "erc20-burn-supply-underflow",
       "net": "go-pflow/ERC20Token",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "Underflow"
@@ -861,6 +878,7 @@
       "name": "erc20-approve",
       "net": "go-pflow/ERC20Token",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "amount": 7,
@@ -900,6 +918,6 @@
       "why": "argument spender is missing"
     }
   ],
-  "suite": "pflow-cel/conformance.json@2",
-  "vectors_sha256": "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b"
+  "suite": "pflow-cel/conformance.json@3",
+  "vectors_sha256": "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418"
 }

@@ -195,6 +195,126 @@ impl Env {
         Pubkey::find_program_address(&[b"marking"], &self.program).0
     }
 
+    fn metadata_pda(&self) -> Pubkey {
+        Pubkey::find_program_address(&[b"metadata"], &self.program).0
+    }
+
+    fn has_metadata(&self) -> bool {
+        self.spec["metadata"].as_array().is_some_and(|a| !a.is_empty())
+    }
+
+    /// Writes the metadata account (the genesis values the views return)
+    /// as `initialize` would, from the walk's genesis arguments.
+    fn write_metadata(&mut self) {
+        if !self.has_metadata() {
+            return;
+        }
+        let (_, bump) = Pubkey::find_program_address(&[b"metadata"], &self.program);
+        let mut data = disc("account", "Metadata").to_vec();
+        data.push(bump);
+        let args = self.spec["genesis_args"].clone();
+        for f in self.spec["metadata"].as_array().unwrap().clone() {
+            let (n, t) = (f[0].as_str().unwrap(), f[1].as_str().unwrap());
+            self.enc(t, &args[n], &mut data);
+        }
+        let p = self.metadata_pda();
+        self.put(p, data);
+    }
+
+    /// Every event the logs carry that this program declares, decoded, in
+    /// order.
+    fn events(&self, logs: &[String]) -> Vec<Value> {
+        let mut defs: Vec<(String, Vec<Value>)> = Vec::new();
+        for e in self.spec["events"].as_array().unwrap() {
+            defs.push((e["name"].as_str().unwrap().to_string(), e["fields"].as_array().unwrap().clone()));
+        }
+        for (_, a) in self.spec["actions"].as_object().unwrap() {
+            let ev = &a["event"];
+            if !ev.is_null() {
+                let n = ev["name"].as_str().unwrap().to_string();
+                if !defs.iter().any(|(x, _)| *x == n) {
+                    defs.push((n, ev["fields"].as_array().unwrap().clone()));
+                }
+            }
+        }
+        let mut out = Vec::new();
+        for l in logs {
+            let Some(b64) = l.strip_prefix("Program data: ") else { continue };
+            let Ok(bytes) = base64::engine::general_purpose::STANDARD.decode(b64) else { continue };
+            for (name, fields) in &defs {
+                if bytes.len() < 8 || bytes[..8] != disc("event", name) {
+                    continue;
+                }
+                let mut rest: &[u8] = &bytes[8..];
+                let mut m = Map::new();
+                for f in fields {
+                    let (n, ty) = (f[0].as_str().unwrap(), f[1].as_str().unwrap());
+                    m.insert(n.to_string(), self.dec(ty, &mut rest));
+                }
+                out.push(json!({"name": name, "fields": m}));
+            }
+        }
+        out
+    }
+
+    /// Calls a view instruction (signed by the deployer): its return data,
+    /// decoded, or the error.
+    fn call_view(&mut self, fn_name: &str, args: &[(String, Value)], slots: &[(String, Vec<String>)], meta: bool, returns: &str) -> Result<Value, String> {
+        let mut data = disc("global", fn_name).to_vec();
+        for (ty, v) in args {
+            self.enc(ty, v, &mut data);
+        }
+        let mut metas = Vec::new();
+        if meta {
+            metas.push(AccountMeta::new_readonly(self.metadata_pda(), false));
+        }
+        for (state, ks) in slots {
+            let p = self.entry_pda(state, ks);
+            metas.push(AccountMeta::new_readonly(p, false));
+        }
+        let ix = Instruction {
+            program_id: self.program,
+            accounts: metas,
+            data,
+        };
+        let kp = &self.keys.keys[DEPLOYER];
+        let payer = Pubkey::new_from_array(kp.pubkey().to_bytes());
+        let msg = Message::new_with_blockhash(&[ix], Some(&payer), &self.svm.latest_blockhash());
+        let tx = VersionedTransaction::try_new(VersionedMessage::Legacy(msg), &[kp]).unwrap();
+        let res = self.svm.send_transaction(tx);
+        self.svm.expire_blockhash();
+        match res {
+            Ok(meta) => {
+                let rd = meta.return_data;
+                if rd.program_id != self.program {
+                    return Err(format!("no return data from the program (from {})", rd.program_id));
+                }
+                let mut d: &[u8] = &rd.data[..];
+                Ok(self.dec(returns, &mut d))
+            }
+            Err(failed) => Err(self.error_name(&format!("{:?}", failed.err), &failed.meta.logs)),
+        }
+    }
+
+    fn error_name(&self, text: &str, logs: &[String]) -> String {
+        let code: Option<u64> = text
+            .split("Custom(")
+            .nth(1)
+            .and_then(|r| r.split(')').next())
+            .and_then(|n| n.parse().ok());
+        match code.and_then(|c| {
+            self.spec["errors"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|e| e["code"].as_u64() == Some(c))
+                .and_then(|e| e["name"].as_str())
+        }) {
+            Some(n) => n.to_string(),
+            None => format!("{text}; logs: {logs:?}"),
+        }
+    }
+
     // ---- values ----
 
     fn enc(&mut self, ty: &str, v: &Value, out: &mut Vec<u8>) {
@@ -211,6 +331,17 @@ impl Env {
                 out.extend_from_slice(&(a.len() as u32).to_le_bytes());
                 for x in a {
                     out.extend_from_slice(&int_of(&x).to_le_bytes());
+                }
+            }
+            "string" => {
+                let t = v.as_str().unwrap_or("");
+                out.extend_from_slice(&(t.len() as u32).to_le_bytes());
+                out.extend_from_slice(t.as_bytes());
+            }
+            "u8" => out.push(int_of(v) as u8),
+            "bytes4" => {
+                for x in v.as_array().unwrap() {
+                    out.push(x.as_u64().unwrap() as u8);
                 }
             }
             "bytes" => {
@@ -259,6 +390,10 @@ impl Env {
             "bytes" => {
                 let n = u32::from_le_bytes(take(d, 4).try_into().unwrap()) as usize;
                 json!(take(d, n))
+            }
+            "string" => {
+                let n = u32::from_le_bytes(take(d, 4).try_into().unwrap()) as usize;
+                json!(String::from_utf8_lossy(&take(d, n)).to_string())
             }
             s if s.starts_with("struct:") => {
                 let mut m = Map::new();
@@ -357,6 +492,7 @@ impl Env {
         }
         let mp = self.marking_pda();
         self.put(mp, data);
+        self.write_metadata();
     }
 
     /// The program's state as a canonical marking, reading every map entry
@@ -496,25 +632,7 @@ impl Env {
         self.svm.expire_blockhash();
         match res {
             Ok(meta) => Ok(meta.logs),
-            Err(failed) => {
-                let text = format!("{:?}", failed.err);
-                let code: Option<u64> = text
-                    .split("Custom(")
-                    .nth(1)
-                    .and_then(|r| r.split(')').next())
-                    .and_then(|n| n.parse().ok());
-                match code.and_then(|c| {
-                    self.spec["errors"]
-                        .as_array()
-                        .unwrap()
-                        .iter()
-                        .find(|e| e["code"].as_u64() == Some(c))
-                        .and_then(|e| e["name"].as_str())
-                }) {
-                    Some(n) => Err(n.to_string()),
-                    None => Err(format!("{text}; logs: {:?}", failed.meta.logs)),
-                }
-            }
+            Err(failed) => Err(self.error_name(&format!("{:?}", failed.err), &failed.meta.logs)),
         }
     }
 
@@ -531,6 +649,9 @@ impl Env {
             AccountMeta::new(deployer, true),
             AccountMeta::new(self.marking_pda(), false),
         ];
+        if self.has_metadata() {
+            metas.push(AccountMeta::new(self.metadata_pda(), false));
+        }
         let entries = self.spec["init_entries"].as_array().unwrap().clone();
         for e in &entries {
             let state = e["state"].as_str().unwrap();
@@ -615,13 +736,23 @@ impl Env {
             metas.push(AccountMeta::new_readonly(p, false));
         }
         let mut ixs = Vec::new();
+        if action["metadata"].as_bool() == Some(true) {
+            metas.push(AccountMeta::new_readonly(self.metadata_pda(), false));
+        }
         if action["instructions"].as_bool() == Some(true) {
             metas.push(AccountMeta::new_readonly(
                 pk("Sysvar1nstructions1111111111111111111111111"),
                 false,
             ));
             let pm = action["permit"].clone();
-            if b.get(pm["binding"].as_str().unwrap()).and_then(Value::as_bool) == Some(true) {
+            // The permit is signed with the proposed signer's key: the
+            // program recovers that address (the zero address signs nothing).
+            let signer = b
+                .get(pm["binding"].as_str().unwrap())
+                .and_then(Value::as_str)
+                .unwrap_or(ZERO)
+                .to_string();
+            if signer != ZERO {
                 let owner = b[pm["owner"].as_str().unwrap()].as_str().unwrap().to_string();
                 let spender = b[pm["spender"].as_str().unwrap()].as_str().unwrap().to_string();
                 let value = int_of(&b[pm["value"].as_str().unwrap()]);
@@ -634,11 +765,16 @@ impl Env {
                 let nonce = int_of(&cur);
                 let o = self.keys.pubkey(&owner);
                 let s = self.keys.pubkey(&spender);
-                let name = self.spec["name"].as_str().unwrap().to_string();
+                let dom = &self.spec["permit_domain"];
+                let name = match dom.get("genesis").and_then(Value::as_str) {
+                    Some(g) => self.spec["genesis_args"][g].as_str().unwrap().to_string(),
+                    None => dom["lit"].as_str().unwrap().to_string(),
+                };
                 let digest = permit_digest(&self.program, name.as_bytes(), &o, &s, value, nonce, deadline);
-                let kp = &self.keys.keys[&owner];
+                let sp = self.keys.pubkey(&signer);
+                let kp = &self.keys.keys[&signer];
                 let sig = kp.sign_message(&digest);
-                ixs.push(ed25519_ix(&o.to_bytes(), sig.as_ref(), &digest));
+                ixs.push(ed25519_ix(&sp.to_bytes(), sig.as_ref(), &digest));
             }
         }
         metas.push(AccountMeta::new_readonly(Pubkey::default(), false));
@@ -862,8 +998,14 @@ fn run_trace(env: &mut Env, name: &str) -> usize {
     }
     cur = trace["genesis"].as_object().unwrap().clone();
 
-    if let Err(e) = env.initialize(&args) {
-        panic!("{name}: initialize failed: {e}");
+    match env.initialize(&args) {
+        Err(e) => panic!("{name}: initialize failed: {e}"),
+        Ok(logs) => {
+            let got = json!(env.events(&logs));
+            if got != trace["genesis_events"] {
+                panic!("{name}: initialize emitted {got}, the net's genesis events are {}", trace["genesis_events"]);
+            }
+        }
     }
     let got = env.read_marking(&universe).unwrap_or_else(|e| panic!("{name}: genesis: {e}"));
     if let Some(d) = first_diff(&cur, &got) {
@@ -889,6 +1031,7 @@ fn run_trace(env: &mut Env, name: &str) -> usize {
                 if ev != s["event"] {
                     panic!("{what}: event {ev}, the net's {}", s["event"]);
                 }
+                check_events(&env, &what, logs, &s["event"], &s["emitted"]);
             }
             (Ok(_), e) => panic!("{what}: the net refuses this ({e}) but the program accepted it"),
             (Err(e), "ok") => panic!("{what}: the net accepts this but the program refused it ({e})"),
@@ -900,7 +1043,81 @@ fn run_trace(env: &mut Env, name: &str) -> usize {
             panic!("{what}: {d}");
         }
     }
+    run_views(env, name, &trace, &cur);
     steps.len()
+}
+
+/// Every event the call emitted, in order, must be the declared one (if
+/// any) and then the conditional ones (`Action.emits`).
+fn check_events(env: &Env, what: &str, logs: &[String], event: &Value, emitted: &Value) {
+    let mut want: Vec<Value> = Vec::new();
+    if !event.is_null() {
+        want.push(event.clone());
+    }
+    want.extend(emitted.as_array().cloned().unwrap_or_default());
+    let got = env.events(logs);
+    if got != want {
+        panic!("{what}: events {}, the net's {}", json!(got), json!(want));
+    }
+}
+
+/// The declared views and ERC-165 over the trace's last marking.
+fn run_views(env: &mut Env, name: &str, trace: &Value, cur: &Map<String, Value>) {
+    let empty = vec![];
+    for c in trace["views"].as_array().unwrap_or(&empty) {
+        let vname = c["view"].as_str().unwrap();
+        let spec = env.spec["views"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|v| v["name"] == json!(vname))
+            .unwrap_or_else(|| panic!("{name}: no view {vname} in the spec"))
+            .clone();
+        let b = c["args"].as_object().cloned().unwrap_or_default();
+        let args: Vec<(String, Value)> = spec["args"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|a| (a["ty"].as_str().unwrap().to_string(), b[a["name"].as_str().unwrap()].clone()))
+            .collect();
+        let mut slots = Vec::new();
+        for s in spec["slots"].as_array().unwrap() {
+            let ks: Vec<String> = s["keys"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|k| match k.get("param").and_then(Value::as_str) {
+                    Some(p) => key_string(&b[p]),
+                    None => key_string(&k["lit"]),
+                })
+                .collect();
+            slots.push((s["state"].as_str().unwrap().to_string(), ks));
+        }
+        let got = env.call_view(
+            spec["fn"].as_str().unwrap(),
+            &args,
+            &slots,
+            spec["metadata"].as_bool() == Some(true),
+            spec["returns"].as_str().unwrap(),
+        );
+        let got = match got {
+            Ok(v) => json!({"ok": v}),
+            Err(e) => json!({"err": e}),
+        };
+        if got != c["expect"] {
+            panic!("{name}: view {vname}({}) over {}: {got}, the net says {}", json!(b), json!(cur.keys().collect::<Vec<_>>()), c["expect"]);
+        }
+    }
+    for c in trace["interfaces"].as_array().unwrap_or(&empty) {
+        let id = c["id"].as_str().unwrap();
+        let bytes: Vec<u8> = (0..4)
+            .map(|i| u8::from_str_radix(&id[2 + 2 * i..4 + 2 * i], 16).unwrap())
+            .collect();
+        let got = env.call_view("supports_interface", &[("bytes4".into(), json!(bytes))], &[], false, "bool");
+        if got != Ok(c["expect"].clone()) {
+            panic!("{name}: supports_interface({id}): {got:?}, the net says {}", c["expect"]);
+        }
+    }
 }
 
 /// Runs the conformance cases: each from its own `marking_in`.
@@ -943,6 +1160,7 @@ fn run_cases(env: &mut Env, name: &str) -> Option<(usize, usize, usize, usize)> 
                 if ev != pred["event"] {
                     panic!("{what}: event {ev}, predicted {}", pred["event"]);
                 }
+                check_events(env, &what, logs, &pred["event"], &pred["emitted"]);
                 pred["marking"].as_object().unwrap().clone()
             }
             (Ok(_), w) => panic!("{what}: predicted {w}, but the program accepted it"),

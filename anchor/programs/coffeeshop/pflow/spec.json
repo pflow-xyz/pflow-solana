@@ -19,6 +19,7 @@
       },
       "fn": "brew",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -44,6 +45,7 @@
       },
       "fn": "close",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -88,6 +90,7 @@
       },
       "fn": "refund",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -122,6 +125,7 @@
       },
       "fn": "reopen",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -147,6 +151,7 @@
       },
       "fn": "restock",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -191,6 +196,7 @@
       },
       "fn": "serve",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -245,29 +251,41 @@
     },
     {
       "code": 6007,
-      "kind": "guard_false",
-      "name": "ServeGuard1"
+      "kind": "malformed_bindings",
+      "name": "StringTooLong"
     },
     {
       "code": 6008,
       "kind": "guard_false",
-      "name": "ServeGuard2"
+      "name": "ServeGuard1"
     },
     {
       "code": 6009,
       "kind": "guard_false",
-      "name": "RefundGuard1"
+      "name": "ServeGuard2"
     },
     {
       "code": 6010,
       "kind": "guard_false",
+      "name": "RefundGuard1"
+    },
+    {
+      "code": 6011,
+      "kind": "guard_false",
       "name": "RefundGuard2"
     }
   ],
+  "events": [],
   "genesis": [],
+  "genesis_args": {},
   "init_entries": [],
+  "interfaces": false,
+  "metadata": [],
   "name": "coffeeshop",
   "net": "coffeeshop",
+  "permit_domain": {
+    "lit": "coffeeshop"
+  },
   "program": "coffeeshop",
   "program_id": "69nZUtXfi2ZpZBvBtm8gUtUFwJ9V4trx9dtANWPLeQC",
   "states": [
@@ -306,5 +324,6 @@
       "ty": "u64"
     }
   ],
-  "structs": {}
+  "structs": {},
+  "views": []
 }

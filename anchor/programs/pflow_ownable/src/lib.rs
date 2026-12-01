@@ -45,7 +45,9 @@ pub mod pflow_ownable {
         require!(access.is_some(), PflowError::GuardError);
         // guard clause 1: (newOwner != address(0))
         let g1: Option<bool> = rt::not(Some(new_owner == Pubkey::default()));
-        require!(g1 != Some(false), PflowError::OwnableInvalidOwner);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::OwnableInvalidOwner);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         let ev_previous_owner: Pubkey = caller;
         let ev_new_owner: Pubkey = new_owner;
@@ -139,6 +141,8 @@ pub enum PflowError {
     MalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
     GuardError,
+    #[msg("a genesis string is longer than the Metadata account holds")]
+    StringTooLong,
     #[msg("OwnableUnauthorizedAccount(address)")]
     OwnableUnauthorizedAccount,
     #[msg("OwnableInvalidOwner(address)")]

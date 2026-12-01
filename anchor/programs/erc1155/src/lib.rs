@@ -65,8 +65,10 @@ pub mod erc1155 {
         let g1: Option<bool> = rt::ge(Some(s_balances_token_id_from as i64), Some(amount as i64));
         // guard clause 2: ((caller == from) || operators[from][caller])
         let g2: Option<bool> = rt::or(Some(caller == from), Some(s_operators_from_caller));
-        require!(g1 != Some(false), PflowError::SafeTransferFromGuard1);
-        require!(g2 != Some(false), PflowError::SafeTransferFromGuard2);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::SafeTransferFromGuard1);
+            require!(g2 == Some(true), PflowError::SafeTransferFromGuard2);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         // input arc balances[tokenId][from]
         {
@@ -111,7 +113,9 @@ pub mod erc1155 {
         let s_operators_from_caller: bool = rt::load::<OperatorsEntry>(&ctx.accounts.operators_from_caller, program_id)?.value;
         // guard clause 1: ((caller == from) || operators[from][caller])
         let g1: Option<bool> = rt::or(Some(caller == from), Some(s_operators_from_caller));
-        require!(g1 != Some(false), PflowError::SafeBatchTransferFromGuard1);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::SafeBatchTransferFromGuard1);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         // input arc balances[tokenId][from]
         {
@@ -215,8 +219,10 @@ pub mod erc1155 {
         let g1: Option<bool> = rt::ge(Some(s_balances_token_id_from as i64), Some(amount as i64));
         // guard clause 2: ((caller == from) || operators[from][caller])
         let g2: Option<bool> = rt::or(Some(caller == from), Some(s_operators_from_caller));
-        require!(g1 != Some(false), PflowError::BurnGuard1);
-        require!(g2 != Some(false), PflowError::BurnGuard2);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::BurnGuard1);
+            require!(g2 == Some(true), PflowError::BurnGuard2);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         // input arc balances[tokenId][from]
         {
@@ -438,6 +444,8 @@ pub enum PflowError {
     MalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
     GuardError,
+    #[msg("a genesis string is longer than the Metadata account holds")]
+    StringTooLong,
     #[msg("(balances[tokenId][from] >= amount)")]
     SafeTransferFromGuard1,
     #[msg("((caller == from) || operators[from][caller])")]

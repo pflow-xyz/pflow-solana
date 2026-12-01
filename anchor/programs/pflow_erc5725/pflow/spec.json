@@ -34,6 +34,7 @@
       },
       "fn": "approve",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -107,6 +108,7 @@
       },
       "fn": "burn",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -196,6 +198,7 @@
       },
       "fn": "claim",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -284,6 +287,7 @@
       },
       "fn": "create",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -349,6 +353,7 @@
       "event": null,
       "fn": "fund_payout",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -383,6 +388,7 @@
       },
       "fn": "renounce_ownership",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -412,6 +418,7 @@
       "event": null,
       "fn": "revoke",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -439,6 +446,14 @@
             }
           ],
           "state": "creators"
+        },
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "claimed"
         }
       ],
       "views": [
@@ -496,6 +511,7 @@
       },
       "fn": "safe_transfer_from",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [
@@ -542,7 +558,7 @@
         {
           "keys": [
             {
-              "param": "from"
+              "slot": 0
             },
             {
               "caller": true
@@ -587,6 +603,7 @@
       },
       "fn": "set_approval_for_all",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -644,6 +661,7 @@
       },
       "fn": "transfer_from",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -683,7 +701,7 @@
         {
           "keys": [
             {
-              "param": "from"
+              "slot": 0
             },
             {
               "caller": true
@@ -719,6 +737,7 @@
       },
       "fn": "transfer_ownership",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -764,58 +783,58 @@
     },
     {
       "code": 6007,
+      "kind": "malformed_bindings",
+      "name": "StringTooLong"
+    },
+    {
+      "code": 6008,
       "kind": "unauthorized",
       "name": "OwnableUnauthorizedAccount"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "kind": "guard_false",
       "name": "OwnableInvalidOwner"
     },
     {
-      "code": 6009,
+      "code": 6010,
       "kind": "declared",
       "name": "ERC721InvalidOwner"
     },
     {
-      "code": 6010,
+      "code": 6011,
       "kind": "guard_false",
       "name": "ERC721NonexistentToken"
     },
     {
-      "code": 6011,
+      "code": 6012,
       "kind": "guard_false",
       "name": "ERC721IncorrectOwner"
     },
     {
-      "code": 6012,
-      "kind": "guard_false",
-      "name": "ERC721InvalidSender"
-    },
-    {
       "code": 6013,
-      "kind": "guard_false",
-      "name": "ERC721InvalidReceiver"
+      "kind": "declared",
+      "name": "ERC721InvalidSender"
     },
     {
       "code": 6014,
       "kind": "guard_false",
-      "name": "ERC721InsufficientApproval"
+      "name": "ERC721InvalidReceiver"
     },
     {
       "code": 6015,
       "kind": "guard_false",
-      "name": "ERC721InvalidApprover"
+      "name": "ERC721InsufficientApproval"
     },
     {
       "code": 6016,
       "kind": "guard_false",
-      "name": "ERC721InvalidOperator"
+      "name": "ERC721InvalidApprover"
     },
     {
       "code": 6017,
       "kind": "guard_false",
-      "name": "SafeTransferFromGuard5"
+      "name": "ERC721InvalidOperator"
     },
     {
       "code": 6018,
@@ -925,43 +944,167 @@
     {
       "code": 6039,
       "kind": "guard_false",
-      "name": "BurnGuard1"
+      "name": "RevokeGuard12"
     },
     {
       "code": 6040,
       "kind": "guard_false",
-      "name": "BurnGuard2"
+      "name": "BurnGuard1"
     },
     {
       "code": 6041,
       "kind": "guard_false",
-      "name": "BurnGuard3"
+      "name": "BurnGuard2"
     },
     {
       "code": 6042,
       "kind": "guard_false",
-      "name": "BurnGuard4"
+      "name": "BurnGuard3"
     },
     {
       "code": 6043,
       "kind": "guard_false",
-      "name": "BurnGuard5"
+      "name": "BurnGuard4"
     },
     {
       "code": 6044,
       "kind": "guard_false",
+      "name": "BurnGuard5"
+    },
+    {
+      "code": 6045,
+      "kind": "guard_false",
       "name": "FundPayoutGuard1"
+    }
+  ],
+  "events": [
+    {
+      "fields": [
+        [
+          "previousOwner",
+          "address"
+        ],
+        [
+          "newOwner",
+          "address"
+        ]
+      ],
+      "name": "OwnershipTransferred"
+    },
+    {
+      "fields": [
+        [
+          "from",
+          "address"
+        ],
+        [
+          "to",
+          "address"
+        ],
+        [
+          "tokenId",
+          "u64"
+        ]
+      ],
+      "name": "Transfer"
+    },
+    {
+      "fields": [
+        [
+          "owner",
+          "address"
+        ],
+        [
+          "approved",
+          "address"
+        ],
+        [
+          "tokenId",
+          "u64"
+        ]
+      ],
+      "name": "Approval"
+    },
+    {
+      "fields": [
+        [
+          "owner",
+          "address"
+        ],
+        [
+          "operator",
+          "address"
+        ],
+        [
+          "approved",
+          "bool"
+        ]
+      ],
+      "name": "ApprovalForAll"
+    },
+    {
+      "fields": [
+        [
+          "tokenId",
+          "u64"
+        ],
+        [
+          "recipient",
+          "address"
+        ],
+        [
+          "claimAmount",
+          "u64"
+        ]
+      ],
+      "name": "PayoutClaimed"
     }
   ],
   "genesis": [
     {
       "name": "initialOwner",
       "ty": "address"
+    },
+    {
+      "name": "name",
+      "ty": "string"
+    },
+    {
+      "name": "symbol",
+      "ty": "string"
+    },
+    {
+      "name": "baseURI",
+      "ty": "string"
     }
   ],
+  "genesis_args": {
+    "baseURI": "https://pflow.xyz/token/",
+    "initialOwner": "0x00000000000000000000000000000000000000a1",
+    "name": "Pflow Token",
+    "symbol": "PFLOW"
+  },
   "init_entries": [],
+  "interfaces": true,
+  "metadata": [
+    [
+      "name",
+      "string"
+    ],
+    [
+      "symbol",
+      "string"
+    ],
+    [
+      "baseURI",
+      "string"
+    ]
+  ],
   "name": "pflow_erc5725",
   "net": "pflow/ERC5725",
+  "permit_domain": {
+    "genesis": "name"
+  },
   "program": "pflow_erc5725",
   "program_id": "6VDorUvachs745bsj8GF3XhufgoYUEVpUGkAtEpFTkXy",
   "states": [
@@ -1082,5 +1225,45 @@
         "u64"
       ]
     ]
-  }
+  },
+  "views": [
+    {
+      "args": [],
+      "fn": "name",
+      "metadata": true,
+      "name": "name",
+      "returns": "string",
+      "slots": []
+    },
+    {
+      "args": [],
+      "fn": "symbol",
+      "metadata": true,
+      "name": "symbol",
+      "returns": "string",
+      "slots": []
+    },
+    {
+      "args": [
+        {
+          "name": "tokenId",
+          "ty": "u64"
+        }
+      ],
+      "fn": "token_uri",
+      "metadata": true,
+      "name": "tokenURI",
+      "returns": "string",
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "owners"
+        }
+      ]
+    }
+  ]
 }

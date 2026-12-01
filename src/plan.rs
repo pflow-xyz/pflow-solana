@@ -356,6 +356,76 @@ pub enum EventPlan {
     Legacy,
 }
 
+/// An event emitted after the declared one, when `when` holds
+/// (`Action.emits`: EIP-5192 `Locked` on a locking `safeMint`).
+#[derive(Debug, Clone)]
+pub struct EmitPlan {
+    pub name: String,
+    pub fields: Vec<(String, String, Ty, RExpr)>,
+    pub when: Option<RExpr>,
+}
+
+/// An event the deployment emits (`Schema.genesis_events`), every field a
+/// literal (`RoleAdminChanged(MINTER_ROLE, 0, 0)`).
+#[derive(Debug, Clone)]
+pub struct GenesisEvent {
+    pub name: String,
+    pub fields: Vec<(String, String, Ty, Lit)>,
+}
+
+/// An event struct the program declares: its fields' names and types.
+#[derive(Debug, Clone)]
+pub struct EventDef {
+    pub name: String,
+    pub fields: Vec<(String, String, Ty)>,
+}
+
+/// What a declared view returns.
+#[derive(Debug, Clone)]
+pub enum ViewValue {
+    /// A genesis parameter (`$name`, `$decimals`).
+    Genesis(usize),
+    /// OpenZeppelin's `tokenURI`: the base followed by the decimal id, or
+    /// the empty string when the base is empty (`concat($baseURI, tokenId)`).
+    ConcatId { base: usize, param: usize },
+}
+
+/// A declared read-only function (`Schema.views`), as a view instruction
+/// that returns its value as return data.
+#[derive(Debug, Clone)]
+pub struct ViewPlan {
+    pub name: String,
+    /// A pseudo action holding the view's parameters and the entries its
+    /// requirement reads.
+    pub ap: ActionPlan,
+    /// The schema's return type (`string`, `uint8`, `uint256`).
+    pub returns: String,
+    pub value: ViewValue,
+    /// `require`, and the error it fails with.
+    pub require: Option<(String, RExpr, String)>,
+}
+
+impl ViewPlan {
+    /// The Rust return type.
+    pub fn rust_ret(&self) -> &'static str {
+        match self.returns.as_str() {
+            "string" => "String",
+            "uint8" => "u8",
+            "bool" => "bool",
+            _ => "u64",
+        }
+    }
+
+    pub fn spec_ret(&self) -> &'static str {
+        match self.returns.as_str() {
+            "string" => "string",
+            "uint8" => "u8",
+            "bool" => "bool",
+            _ => "u64",
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct ActionPlan {
     pub id: String,
@@ -372,6 +442,8 @@ pub struct ActionPlan {
     pub token_delta: Vec<(usize, i64)>,
     pub ops: Vec<Op>,
     pub event: EventPlan,
+    /// Events emitted after the declared one, each when its condition holds.
+    pub emits: Vec<EmitPlan>,
 }
 
 impl ActionPlan {
@@ -390,6 +462,12 @@ impl ActionPlan {
                 BindingSrc::Clock | BindingSrc::View(View::Vested { .. })
             )
         })
+    }
+
+    /// Whether the instruction reads the `Metadata` account (ERC-2612's
+    /// domain name).
+    pub fn needs_metadata(&self, plan: &Plan) -> bool {
+        self.needs_instructions() && plan.meta_name().is_some()
     }
 
     pub fn needs_instructions(&self) -> bool {
@@ -484,6 +562,15 @@ pub struct Plan {
     pub actions: Vec<ActionPlan>,
     pub constraints: Vec<(String, String)>,
     pub errors: Vec<ErrorDef>,
+    /// Genesis parameters kept on the `Metadata` account, for the views
+    /// (and ERC-2612's domain name): indices into `genesis`.
+    pub meta: Vec<usize>,
+    pub views: Vec<ViewPlan>,
+    /// ERC-165 interfaces `supports_interface` reports: name, id.
+    pub interfaces: Vec<(String, [u8; 4])>,
+    pub genesis_events: Vec<GenesisEvent>,
+    /// Every declared event the program emits, by name.
+    pub events: Vec<EventDef>,
 }
 
 /// The fixed error variants, first; their order is their Anchor error code
@@ -524,6 +611,11 @@ pub const BASE_ERRORS: &[(&str, &str, ErrorKind)] = &[
         "the guard has no value: an int64 overflow or a division by zero",
         ErrorKind::GuardError,
     ),
+    (
+        "StringTooLong",
+        "a genesis string is longer than the Metadata account holds",
+        ErrorKind::MalformedBindings,
+    ),
 ];
 
 impl Plan {
@@ -541,6 +633,15 @@ impl Plan {
 
     pub fn spec_ty(&self, t: Ty) -> String {
         t.spec(&self.struct_names())
+    }
+
+    /// The `name` genesis parameter, when it is on the `Metadata` account:
+    /// ERC-2612's EIP-712 domain name.
+    pub fn meta_name(&self) -> Option<usize> {
+        self.meta
+            .iter()
+            .copied()
+            .find(|g| self.genesis[*g].name == "name" && self.genesis[*g].ty == Ty::Str)
     }
 
     pub fn error_code(&self, name: &str) -> Option<u32> {
@@ -594,9 +695,13 @@ impl Plan {
 
         let mut genesis = Vec::new();
         for g in &schema.genesis {
-            let ty = Ty::parse(&g.typ, &struct_names)
-                .map_err(|e| format!("genesis {}: {e}", g.name))?;
-            if !ty.is_key() {
+            let ty = if g.typ.trim() == "string" {
+                Ty::Str
+            } else {
+                Ty::parse(&g.typ, &struct_names)
+                    .map_err(|e| format!("genesis {}: {e}", g.name))?
+            };
+            if !ty.is_key() && ty != Ty::Str {
                 return Err(format!("genesis {}: {ty} is not supported", g.name));
             }
             genesis.push(Param {
@@ -684,6 +789,11 @@ impl Plan {
                 .map(|c| (c.id.clone(), c.expr.clone()))
                 .collect(),
             errors: Vec::new(),
+            meta: Vec::new(),
+            views: Vec::new(),
+            interfaces: Vec::new(),
+            genesis_events: Vec::new(),
+            events: Vec::new(),
         };
 
         // Errors: the fixed ones, then the standard's own (OpenZeppelin's),
@@ -713,6 +823,8 @@ impl Plan {
                 .map_err(|e| format!("action {}: {e}", action.id))?;
             plan.actions.push(ap);
         }
+
+        plan_surface(&mut plan, schema)?;
 
         // Kinds: what each raised error means. One error may not mean two
         // things (an access failure and a false clause).
@@ -749,6 +861,11 @@ impl Plan {
                     c.src.clone()
                 };
                 set_kind(&c.error, ErrorKind::GuardFalse, &msg)?;
+            }
+        }
+        for v in &plan.views {
+            if let Some((src, _, e)) = &v.require {
+                set_kind(e, ErrorKind::GuardFalse, src)?;
             }
         }
         plan.errors = errors;
@@ -1363,6 +1480,7 @@ fn plan_action(
         token_delta: Vec::new(),
         ops: Vec::new(),
         event: EventPlan::Legacy,
+        emits: Vec::new(),
     };
 
     // ---- 2. arcs -> token checks and data ops (inputs, then outputs) ----
@@ -1530,7 +1648,12 @@ fn plan_action(
                 return Err(format!("guard clause {c} is not boolean"));
             }
             let key = format!("{net_id}#clause:{}/{}", action.id, n + 1);
-            let error = element_refs
+            let error = action
+                .errors
+                .iter()
+                .find(|e| e.clause == n + 1)
+                .map(|e| e.error.clone())
+                .or_else(|| element_refs
                 .get(&key)
                 .and_then(|iris| {
                     iris.iter().find_map(|iri| {
@@ -1538,7 +1661,7 @@ fn plan_action(
                         let name = frag.split('-').nth(1)?;
                         declared_errors.iter().find(|d| *d == name).cloned()
                     })
-                })
+                }))
                 .unwrap_or_else(|| format!("{}Guard{}", ap.camel, n + 1));
             ap.clauses.push(Clause { src, expr, error });
         }
@@ -1585,8 +1708,227 @@ fn plan_action(
                 fields: Vec::new(),
             };
         }
+        for em in &action.emits {
+            let ev = schema
+                .event_by_id(&em.event)
+                .ok_or_else(|| format!("emits: event {} is not declared", em.event))?;
+            let mut fields = Vec::new();
+            for p in &ev.parameters {
+                let ty = Ty::parse(&p.typ, &struct_names)
+                    .map_err(|e| format!("event {}.{}: {e}", ev.id, p.name))?;
+                let src = em
+                    .bindings
+                    .get(&p.name)
+                    .ok_or_else(|| format!("emits {}: no binding for {}", ev.id, p.name))?;
+                let r = resolve_text(&mut ap, plan, schema, src)?;
+                let t = type_of(&ap, plan, &r);
+                if t != ty {
+                    return Err(format!("emits {}.{} is {ty}, bound to {src} ({t})", ev.id, p.name));
+                }
+                fields.push((p.name.clone(), snake(&p.name), ty, r));
+            }
+            let when = if em.when.trim().is_empty() {
+                None
+            } else {
+                let r = resolve_text(&mut ap, plan, schema, &em.when)?;
+                if type_of(&ap, plan, &r) != Ty::Bool {
+                    return Err(format!("emits {}: when {} is not boolean", ev.id, em.when));
+                }
+                Some(r)
+            };
+            ap.emits.push(EmitPlan {
+                name: camel(&ev.id),
+                fields,
+                when,
+            });
+        }
+    } else if !action.emits.is_empty() {
+        return Err("emits on a net without declared events".into());
     }
     Ok(ap)
+}
+
+/// A guard expression's text (an event binding, a condition, a view's
+/// requirement), resolved against `ap`.
+pub fn resolve_text(ap: &mut ActionPlan, plan: &Plan, schema: &Schema, src: &str) -> Result<RExpr, String> {
+    let node = pflow_tokenmodel::guard::compile(src)
+        .map_err(|e| format!("{src}: {e}"))?
+        .ok_or_else(|| format!("{src:?} is empty"))?;
+    let node = acl::desugar(&node, schema).map_err(|e| e.to_string())?;
+    let e = expr::lower(&node)?;
+    resolve(ap, plan, &e)
+}
+
+/// A bare action with only parameters: the context a view's requirement or
+/// a genesis event resolves in.
+fn bare_action(id: &str, params: Vec<Param>) -> ActionPlan {
+    ActionPlan {
+        id: id.to_string(),
+        fn_name: snake(id),
+        camel: camel(id),
+        params,
+        slots: Vec::new(),
+        bindings: Vec::new(),
+        access: None,
+        guard: String::new(),
+        clauses: Vec::new(),
+        checks: Vec::new(),
+        token_delta: Vec::new(),
+        ops: Vec::new(),
+        event: EventPlan::Legacy,
+        emits: Vec::new(),
+    }
+}
+
+/// The views, interfaces, genesis events and metadata of a canonical
+/// standard (v2.1).
+fn plan_surface(plan: &mut Plan, schema: &Schema) -> Result<(), String> {
+    let struct_names = plan.struct_names();
+    let genesis_idx = |plan: &Plan, n: &str| -> Result<usize, String> {
+        plan.genesis
+            .iter()
+            .position(|g| g.name == n)
+            .ok_or_else(|| format!("${n} is not a genesis parameter"))
+    };
+    let mut meta: Vec<usize> = (0..plan.genesis.len())
+        .filter(|g| plan.genesis[*g].ty == Ty::Str)
+        .collect();
+    for v in &schema.views {
+        let mut params = Vec::new();
+        for p in &v.params {
+            let ty = Ty::parse(&p.typ, &struct_names).map_err(|e| format!("view {}: {e}", v.name))?;
+            if !ty.is_key() {
+                return Err(format!("view {}: parameter {} is {ty}", v.name, p.name));
+            }
+            params.push(Param {
+                name: p.name.clone(),
+                field: snake(&p.name),
+                ty,
+                kind: ParamKind::Net,
+            });
+        }
+        let mut ap = bare_action(&v.name, params);
+        let text = v.value.trim();
+        let value = if let Some(g) = text.strip_prefix('$') {
+            ViewValue::Genesis(genesis_idx(plan, g)?)
+        } else if let Some(inner) = text.strip_prefix("concat(").and_then(|r| r.strip_suffix(')')) {
+            let (a, b) = inner
+                .split_once(',')
+                .ok_or_else(|| format!("view {}: {text} is not concat(base, id)", v.name))?;
+            let base = genesis_idx(plan, a.trim().trim_start_matches('$'))?;
+            let param = ap
+                .param(b.trim())
+                .ok_or_else(|| format!("view {}: {} is not a parameter", v.name, b.trim()))?;
+            if plan.genesis[base].ty != Ty::Str || ap.params[param].ty != Ty::U64 {
+                return Err(format!("view {}: concat takes a string base and an integer id", v.name));
+            }
+            ViewValue::ConcatId { base, param }
+        } else {
+            return Err(format!("view {}: value {text} is not translated", v.name));
+        };
+        let g = match value {
+            ViewValue::Genesis(g) | ViewValue::ConcatId { base: g, .. } => g,
+        };
+        let want = match v.returns.as_str() {
+            "string" => Ty::Str,
+            "bool" => Ty::Bool,
+            "address" => Ty::Pubkey,
+            r if r.starts_with("uint") => Ty::U64,
+            r => return Err(format!("view {}: returns {r} is not translated", v.name)),
+        };
+        if want == Ty::Pubkey || plan.genesis[g].ty != want {
+            return Err(format!("view {}: returns {}, the value is {}", v.name, v.returns, plan.genesis[g].ty));
+        }
+        if !meta.contains(&g) {
+            meta.push(g);
+        }
+        let require = if v.require.trim().is_empty() {
+            None
+        } else {
+            let r = resolve_text(&mut ap, plan, schema, &v.require)?;
+            if type_of(&ap, plan, &r) != Ty::Bool {
+                return Err(format!("view {}: require is not boolean", v.name));
+            }
+            let e = v
+                .error
+                .as_ref()
+                .map(|e| e.error.clone())
+                .unwrap_or_else(|| format!("{}Require", camel(&v.name)));
+            Some((v.require.clone(), r, e))
+        };
+        plan.views.push(ViewPlan {
+            name: v.name.clone(),
+            ap,
+            returns: v.returns.clone(),
+            value,
+            require,
+        });
+    }
+    meta.sort();
+    plan.meta = meta;
+
+    for i in &schema.interfaces {
+        let h = i.id.trim_start_matches("0x");
+        let n = u32::from_str_radix(h, 16)
+            .ok()
+            .filter(|_| h.len() == 8)
+            .ok_or_else(|| format!("interface {}: id {} is not 4 bytes", i.name, i.id))?;
+        plan.interfaces.push((i.name.clone(), n.to_be_bytes()));
+    }
+
+    for em in &schema.genesis_events {
+        if !em.when.trim().is_empty() {
+            return Err(format!("genesis event {}: a condition is not translated", em.event));
+        }
+        let ev = schema
+            .event_by_id(&em.event)
+            .ok_or_else(|| format!("genesis event {} is not declared", em.event))?;
+        let mut ap = bare_action("genesis", Vec::new());
+        let mut fields = Vec::new();
+        for p in &ev.parameters {
+            let ty = Ty::parse(&p.typ, &struct_names)
+                .map_err(|e| format!("event {}.{}: {e}", ev.id, p.name))?;
+            let src = em
+                .bindings
+                .get(&p.name)
+                .ok_or_else(|| format!("genesis event {}: no binding for {}", ev.id, p.name))?;
+            let RExpr::Lit(l) = resolve_text(&mut ap, plan, schema, src)? else {
+                return Err(format!("genesis event {}.{}: {src} is not a literal", ev.id, p.name));
+            };
+            if l.ty() != ty {
+                return Err(format!("genesis event {}.{} is {ty}, bound to {src}", ev.id, p.name));
+            }
+            fields.push((p.name.clone(), snake(&p.name), ty, l));
+        }
+        plan.genesis_events.push(GenesisEvent {
+            name: camel(&ev.id),
+            fields,
+        });
+    }
+
+    // Every declared event the program emits.
+    let mut events: Vec<EventDef> = Vec::new();
+    let mut add = |name: &str, fields: Vec<(String, String, Ty)>| {
+        if !name.is_empty() && !events.iter().any(|e| e.name == name) {
+            events.push(EventDef {
+                name: name.to_string(),
+                fields,
+            });
+        }
+    };
+    for a in &plan.actions {
+        if let EventPlan::Declared { name, fields } = &a.event {
+            add(name, fields.iter().map(|(n, f, t, _)| (n.clone(), f.clone(), *t)).collect());
+        }
+        for e in &a.emits {
+            add(&e.name, e.fields.iter().map(|(n, f, t, _)| (n.clone(), f.clone(), *t)).collect());
+        }
+    }
+    for e in &plan.genesis_events {
+        add(&e.name, e.fields.iter().map(|(n, f, t, _)| (n.clone(), f.clone(), *t)).collect());
+    }
+    plan.events = events;
+    Ok(())
 }
 
 /// How a declared binding is computed on chain.

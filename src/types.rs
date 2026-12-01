@@ -35,6 +35,9 @@ pub enum Ty {
     VecU64,
     /// `Vec<u8>`: opaque bytes (arguments only).
     Bytes,
+    /// `String`: a genesis parameter only (ERC-20 `name`, ERC-721
+    /// `baseURI`), kept on the `Metadata` account for the declared views.
+    Str,
 }
 
 impl Ty {
@@ -84,6 +87,7 @@ impl Ty {
             Ty::Struct(i) => structs[i].clone(),
             Ty::VecU64 => "Vec<u64>".into(),
             Ty::Bytes => "Vec<u8>".into(),
+            Ty::Str => "String".into(),
         }
     }
 
@@ -96,6 +100,7 @@ impl Ty {
             Ty::Bytes32 => "[0u8; 32]".into(),
             Ty::Struct(i) => format!("{}::default()", structs[i]),
             Ty::VecU64 | Ty::Bytes => "Vec::new()".into(),
+            Ty::Str => "String::new()".into(),
         }
     }
 
@@ -109,6 +114,7 @@ impl Ty {
             Ty::Struct(i) => format!("struct:{}", structs[i]),
             Ty::VecU64 => "vec_u64".into(),
             Ty::Bytes => "bytes".into(),
+            Ty::Str => "string".into(),
         }
     }
 }
@@ -123,6 +129,7 @@ impl fmt::Display for Ty {
             Ty::Struct(i) => write!(f, "struct#{i}"),
             Ty::VecU64 => f.write_str("Vec<u64>"),
             Ty::Bytes => f.write_str("Vec<u8>"),
+            Ty::Str => f.write_str("String"),
         }
     }
 }
@@ -155,7 +162,7 @@ impl StateTy {
             rest = &inner[close + 1..];
         }
         let value = Ty::parse(rest, structs)?;
-        if matches!(value, Ty::VecU64 | Ty::Bytes) {
+        if matches!(value, Ty::VecU64 | Ty::Bytes | Ty::Str) {
             return Err(format!("type {s:?}: an array cannot be stored"));
         }
         if keys.is_empty() {

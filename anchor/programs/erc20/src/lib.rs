@@ -56,8 +56,10 @@ pub mod erc20 {
         let g1: Option<bool> = rt::ge(Some(s_balances_from as i64), Some(amount as i64));
         // guard clause 2: (to != address(0))
         let g2: Option<bool> = rt::not(Some(to == Pubkey::default()));
-        require!(g1 != Some(false), PflowError::TransferGuard1);
-        require!(g2 != Some(false), PflowError::TransferGuard2);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::TransferGuard1);
+            require!(g2 == Some(true), PflowError::TransferGuard2);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         // input arc balances[from]
         {
@@ -126,8 +128,10 @@ pub mod erc20 {
         let g1: Option<bool> = rt::ge(Some(s_balances_from as i64), Some(amount as i64));
         // guard clause 2: (allowances[from][caller] >= amount)
         let g2: Option<bool> = rt::ge(Some(s_allowances_from_caller as i64), Some(amount as i64));
-        require!(g1 != Some(false), PflowError::TransferFromGuard1);
-        require!(g2 != Some(false), PflowError::TransferFromGuard2);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::TransferFromGuard1);
+            require!(g2 == Some(true), PflowError::TransferFromGuard2);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         // input arc balances[from]
         {
@@ -167,7 +171,9 @@ pub mod erc20 {
         let seeds_balances_to: &[&[u8]] = &[BALANCES_SEED, kb_balances_to_0.as_ref(), &[bump_balances_to]];
         // guard clause 1: (to != address(0))
         let g1: Option<bool> = rt::not(Some(to == Pubkey::default()));
-        require!(g1 != Some(false), PflowError::MintGuard1);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::MintGuard1);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         // output arc balances[to]
         {
@@ -196,7 +202,9 @@ pub mod erc20 {
         let s_balances_from: u64 = rt::load::<BalancesEntry>(&ctx.accounts.balances_from, program_id)?.value;
         // guard clause 1: (balances[from] >= amount)
         let g1: Option<bool> = rt::ge(Some(s_balances_from as i64), Some(amount as i64));
-        require!(g1 != Some(false), PflowError::BurnGuard1);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::BurnGuard1);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         // input arc balances[from]
         {
@@ -388,6 +396,8 @@ pub enum PflowError {
     MalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
     GuardError,
+    #[msg("a genesis string is longer than the Metadata account holds")]
+    StringTooLong,
     #[msg("(balances[from] >= amount)")]
     TransferGuard1,
     #[msg("(to != address(0))")]

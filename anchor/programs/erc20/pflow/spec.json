@@ -47,6 +47,7 @@
       },
       "fn": "approve",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -103,6 +104,7 @@
       },
       "fn": "burn",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -156,6 +158,7 @@
       },
       "fn": "mint",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -218,6 +221,7 @@
       },
       "fn": "transfer",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -288,6 +292,7 @@
       },
       "fn": "transfer_from",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -361,39 +366,51 @@
     },
     {
       "code": 6007,
-      "kind": "guard_false",
-      "name": "TransferGuard1"
+      "kind": "malformed_bindings",
+      "name": "StringTooLong"
     },
     {
       "code": 6008,
       "kind": "guard_false",
-      "name": "TransferGuard2"
+      "name": "TransferGuard1"
     },
     {
       "code": 6009,
       "kind": "guard_false",
-      "name": "TransferFromGuard1"
+      "name": "TransferGuard2"
     },
     {
       "code": 6010,
       "kind": "guard_false",
-      "name": "TransferFromGuard2"
+      "name": "TransferFromGuard1"
     },
     {
       "code": 6011,
       "kind": "guard_false",
-      "name": "MintGuard1"
+      "name": "TransferFromGuard2"
     },
     {
       "code": 6012,
       "kind": "guard_false",
+      "name": "MintGuard1"
+    },
+    {
+      "code": 6013,
+      "kind": "guard_false",
       "name": "BurnGuard1"
     }
   ],
+  "events": [],
   "genesis": [],
+  "genesis_args": {},
   "init_entries": [],
+  "interfaces": false,
+  "metadata": [],
   "name": "erc20",
   "net": "erc20",
+  "permit_domain": {
+    "lit": "erc20"
+  },
   "program": "erc20",
   "program_id": "9BYwcZ1GMvEAEvBUJyXkPWf5vQ6GMMsLWj1cYngeHYTs",
   "states": [
@@ -422,5 +439,6 @@
       "ty": "u64"
     }
   ],
-  "structs": {}
+  "structs": {},
+  "views": []
 }

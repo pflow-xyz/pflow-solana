@@ -1,111 +1,27 @@
 {
   "about": "Vectors from testdata/conformance.json that are not held to a program as agreeing, each with its reason. net_refused / guard_untranslatable: the generator refuses the vector's net; `refusal` is text its error must contain, and `make verify` fails once the net generates. disagreement: the program runs the vector and reaches a different verdict from the vector's; generation fails once they agree. Every other vector must be run by a program.",
-  "vectors_sha256": "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b",
+  "vectors_sha256": "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418",
   "skips": [
     {
-      "vector": "AccessControlEnumerable/renounceRole/valid",
-      "net": "pflow/AccessControlEnumerable",
+      "vector": "Combined/vestSafeTransferFrom/receiverAccepted-false",
+      "net": "pflow/Combined",
       "category": "disagreement",
-      "reason": "The caller is address(0) (the owner or role holder after a renounce, or a zero grant). On Solana address(0) is Pubkey::default(), which has no private key, so no transaction can be signed as it: the program can never be called this way. The net (and every EVM backend, where msg.sender can never be address(0) either) treats it as a valid firing.",
-      "detail": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain.",
+      "detail": "the program would end ok (valid), the vector says guard_false with ERC721InvalidReceiver [recomputed receiverAccepted: vector false, chain true]"
     },
     {
-      "vector": "ERC1155/mint/receiverAccepted-false",
-      "net": "pflow/ERC1155",
+      "vector": "ERC4907/safeMint/receiverAccepted-false",
+      "net": "pflow/ERC4907",
       "category": "disagreement",
-      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain. [recomputed receiverAccepted: vector false, chain true; clock 0]",
-      "detail": "the program would end ok (valid), the vector says guard_false"
-    },
-    {
-      "vector": "ERC1363/transferAndCall/valid",
-      "net": "pflow/ERC1363",
-      "category": "disagreement",
-      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain. [recomputed receiverAccepted: vector true, chain false; clock 0]",
-      "detail": "the program would end TransferAndCallGuard3 (guard_false), the vector says valid"
+      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain.",
+      "detail": "the program would end ok (valid), the vector says guard_false with ERC721InvalidReceiver [recomputed receiverAccepted: vector false, chain true]"
     },
     {
       "vector": "ERC1363/approveAndCall/valid",
       "net": "pflow/ERC1363",
       "category": "disagreement",
-      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain. [recomputed spenderAccepted: vector true, chain false; clock 0]",
-      "detail": "the program would end ApproveAndCallGuard3 (guard_false), the vector says valid"
-    },
-    {
-      "vector": "ERC4907/safeTransferFrom/valid",
-      "net": "pflow/ERC4907",
-      "category": "disagreement",
-      "reason": "The caller is address(0) (the owner or role holder after a renounce, or a zero grant). On Solana address(0) is Pubkey::default(), which has no private key, so no transaction can be signed as it: the program can never be called this way. The net (and every EVM backend, where msg.sender can never be address(0) either) treats it as a valid firing.",
-      "detail": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
-    },
-    {
-      "vector": "ERC5192/safeMint/receiverAccepted-false",
-      "net": "pflow/ERC5192",
-      "category": "disagreement",
-      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain. [recomputed receiverAccepted: vector false, chain true; clock 0]",
-      "detail": "the program would end ok (valid), the vector says guard_false"
-    },
-    {
-      "vector": "ERC5725/transferOwnership/valid",
-      "net": "pflow/ERC5725",
-      "category": "disagreement",
-      "reason": "The caller is address(0) (the owner or role holder after a renounce, or a zero grant). On Solana address(0) is Pubkey::default(), which has no private key, so no transaction can be signed as it: the program can never be called this way. The net (and every EVM backend, where msg.sender can never be address(0) either) treats it as a valid firing.",
-      "detail": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
-    },
-    {
-      "vector": "ERC5725/safeTransferFrom/receiverAccepted-false",
-      "net": "pflow/ERC5725",
-      "category": "disagreement",
-      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain. [recomputed receiverAccepted: vector false, chain true; clock 0]",
-      "detail": "the program would end ok (valid), the vector says guard_false"
-    },
-    {
-      "vector": "ERC5725/revoke/valid",
-      "net": "pflow/ERC5725",
-      "category": "disagreement",
-      "reason": "The vector's view binding is not what the contract computes from marking_in at the clock: the program computes views itself (EIP-4626 maxWithdraw, EIP-5725 vestedPayout) and cannot be handed another value. Finding for pflow-rs: the walk draws view bindings at random, so this vector's verdict rests on a value no contract would supply. [recomputed vestedAmount: vector 1, chain 0; clock 5]",
-      "detail": "the program would end RevokeGuard6 (guard_false), the vector says valid"
-    },
-    {
-      "vector": "ZKPoll/transferOwnership/valid",
-      "net": "pflow/ZKPoll",
-      "category": "disagreement",
-      "reason": "The caller is address(0) (the owner or role holder after a renounce, or a zero grant). On Solana address(0) is Pubkey::default(), which has no private key, so no transaction can be signed as it: the program can never be called this way. The net (and every EVM backend, where msg.sender can never be address(0) either) treats it as a valid firing.",
-      "detail": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
-    },
-    {
-      "vector": "ZKPoll/createPoll/valid",
-      "net": "pflow/ZKPoll",
-      "category": "disagreement",
-      "reason": "The caller is address(0) (the owner or role holder after a renounce, or a zero grant). On Solana address(0) is Pubkey::default(), which has no private key, so no transaction can be signed as it: the program can never be called this way. The net (and every EVM backend, where msg.sender can never be address(0) either) treats it as a valid firing.",
-      "detail": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
-    },
-    {
-      "vector": "ZKPoll/closePoll/valid",
-      "net": "pflow/ZKPoll",
-      "category": "disagreement",
-      "reason": "The caller is address(0) (the owner or role holder after a renounce, or a zero grant). On Solana address(0) is Pubkey::default(), which has no private key, so no transaction can be signed as it: the program can never be called this way. The net (and every EVM backend, where msg.sender can never be address(0) either) treats it as a valid firing.",
-      "detail": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
-    },
-    {
-      "vector": "Combined/tokenMint/receiverAccepted-false",
-      "net": "pflow/Combined",
-      "category": "disagreement",
-      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain. [recomputed receiverAccepted: vector false, chain true; clock 0]",
-      "detail": "the program would end ok (valid), the vector says guard_false"
-    },
-    {
-      "vector": "Combined/vestSafeTransferFrom/receiverAccepted-false",
-      "net": "pflow/Combined",
-      "category": "disagreement",
-      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain. [recomputed receiverAccepted: vector false, chain true; clock 0]",
-      "detail": "the program would end ok (valid), the vector says guard_false"
-    },
-    {
-      "vector": "Combined/vaultWithdraw/underflow",
-      "net": "pflow/Combined",
-      "category": "disagreement",
-      "reason": "The vector's view binding is not what the contract computes from marking_in at the clock: the program computes views itself (EIP-4626 maxWithdraw, EIP-5725 vestedPayout) and cannot be handed another value. Finding for pflow-rs: the walk draws view bindings at random, so this vector's verdict rests on a value no contract would supply. [recomputed maxWithdraw: vector 1, chain 0; clock 0]",
-      "detail": "the program would end ERC4626ExceededMaxWithdraw (guard_false), the vector says underflow"
+      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain.",
+      "detail": "the program would end ERC1363InvalidSpender (guard_false), the vector says valid [recomputed spenderAccepted: vector true, chain false]"
     },
     {
       "vector": "poll-register",

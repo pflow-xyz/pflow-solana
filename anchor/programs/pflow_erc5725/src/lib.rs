@@ -16,6 +16,10 @@ declare_id!("6VDorUvachs745bsj8GF3XhufgoYUEVpUGkAtEpFTkXy");
 pub const NAME: &[u8] = b"pflow_erc5725";
 /// Seed of the marking account.
 pub const MARKING_SEED: &[u8] = b"marking";
+/// Seed of the metadata account (the genesis values the views return).
+pub const METADATA_SEED: &[u8] = b"metadata";
+/// The longest genesis string the metadata account holds, in bytes.
+pub const MAX_STRING: usize = 128;
 /// Seed prefix of `payoutBalances` entries.
 pub const PAYOUT_BALANCES_SEED: &[u8] = b"payoutBalances";
 /// Seed prefix of `owners` entries.
@@ -38,8 +42,18 @@ pub mod pflow_erc5725 {
     use super::*;
 
     /// Creates the marking: the net's initial values, with its genesis parameters.
-    pub fn initialize(ctx: Context<Initialize>, initial_owner: Pubkey) -> Result<()> {
+    pub fn initialize(ctx: Context<Initialize>, initial_owner: Pubkey, name: String, symbol: String, base_uri: String) -> Result<()> {
         let program_id = ctx.program_id;
+        {
+            let md = &mut ctx.accounts.metadata;
+            md.bump = ctx.bumps.metadata;
+            require!(name.len() <= MAX_STRING, PflowError::StringTooLong);
+            md.name = name.clone();
+            require!(symbol.len() <= MAX_STRING, PflowError::StringTooLong);
+            md.symbol = symbol.clone();
+            require!(base_uri.len() <= MAX_STRING, PflowError::StringTooLong);
+            md.base_uri = base_uri.clone();
+        }
         {
             let m = &mut ctx.accounts.marking;
             m.event_sequence = 0;
@@ -64,7 +78,9 @@ pub mod pflow_erc5725 {
         require!(access.is_some(), PflowError::GuardError);
         // guard clause 1: (newOwner != address(0))
         let g1: Option<bool> = rt::not(Some(new_owner == Pubkey::default()));
-        require!(g1 != Some(false), PflowError::OwnableInvalidOwner);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::OwnableInvalidOwner);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         let ev_previous_owner: Pubkey = caller;
         let ev_new_owner: Pubkey = new_owner;
@@ -96,7 +112,7 @@ pub mod pflow_erc5725 {
         Ok(())
     }
 
-    /// Transition `transferFrom`, guard `from != address(0) && to != address(0) && owners[tokenId] == from && (caller == from || tokenApprovals[tokenId] == caller || operatorApprovals[from][caller])`.
+    /// Transition `transferFrom`, guard `to != address(0) && owners[tokenId] != address(0) && (caller == owners[tokenId] || tokenApprovals[tokenId] == caller || operatorApprovals[owners[tokenId]][caller]) && owners[tokenId] == from`.
     pub fn transfer_from<'info>(ctx: Context<'info, TransferFromAccounts<'info>>, from: Pubkey, to: Pubkey, token_id: u64) -> Result<()> {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
@@ -120,23 +136,25 @@ pub mod pflow_erc5725 {
         // entry 3: balances[to]
         let bump_balances_to = rt::check_pda(&ctx.accounts.balances_to, &[BALANCES_SEED, kb_balances_to_0.as_ref()], program_id)?;
         let seeds_balances_to: &[&[u8]] = &[BALANCES_SEED, kb_balances_to_0.as_ref(), &[bump_balances_to]];
-        let kb_operator_approvals_from_caller_0 = from;
-        let kb_operator_approvals_from_caller_1 = caller;
-        // entry 4: operatorApprovals[from][caller]
-        rt::check_pda(&ctx.accounts.operator_approvals_from_caller, &[OPERATOR_APPROVALS_SEED, kb_operator_approvals_from_caller_0.as_ref(), kb_operator_approvals_from_caller_1.as_ref()], program_id)?;
-        let s_operator_approvals_from_caller: bool = rt::load::<OperatorApprovalsEntry>(&ctx.accounts.operator_approvals_from_caller, program_id)?.value;
-        // guard clause 1: (from != address(0))
-        let g1: Option<bool> = rt::not(Some(from == Pubkey::default()));
-        // guard clause 2: (to != address(0))
-        let g2: Option<bool> = rt::not(Some(to == Pubkey::default()));
-        // guard clause 3: (owners[tokenId] == from)
-        let g3: Option<bool> = Some(s_owners_token_id == from);
-        // guard clause 4: (((caller == from) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[from][caller])
-        let g4: Option<bool> = rt::or(rt::or(Some(caller == from), Some(s_token_approvals_token_id == caller)), Some(s_operator_approvals_from_caller));
-        require!(g1 != Some(false), PflowError::ERC721InvalidSender);
-        require!(g2 != Some(false), PflowError::ERC721InvalidReceiver);
-        require!(g3 != Some(false), PflowError::ERC721IncorrectOwner);
-        require!(g4 != Some(false), PflowError::ERC721InsufficientApproval);
+        let kb_operator_approvals_owners_token_id_caller_0 = s_owners_token_id;
+        let kb_operator_approvals_owners_token_id_caller_1 = caller;
+        // entry 4: operatorApprovals[owners[tokenId]][caller]
+        rt::check_pda(&ctx.accounts.operator_approvals_owners_token_id_caller, &[OPERATOR_APPROVALS_SEED, kb_operator_approvals_owners_token_id_caller_0.as_ref(), kb_operator_approvals_owners_token_id_caller_1.as_ref()], program_id)?;
+        let s_operator_approvals_owners_token_id_caller: bool = rt::load::<OperatorApprovalsEntry>(&ctx.accounts.operator_approvals_owners_token_id_caller, program_id)?.value;
+        // guard clause 1: (to != address(0))
+        let g1: Option<bool> = rt::not(Some(to == Pubkey::default()));
+        // guard clause 2: (owners[tokenId] != address(0))
+        let g2: Option<bool> = rt::not(Some(s_owners_token_id == Pubkey::default()));
+        // guard clause 3: (((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])
+        let g3: Option<bool> = rt::or(rt::or(Some(caller == s_owners_token_id), Some(s_token_approvals_token_id == caller)), Some(s_operator_approvals_owners_token_id_caller));
+        // guard clause 4: (owners[tokenId] == from)
+        let g4: Option<bool> = Some(s_owners_token_id == from);
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC721InvalidReceiver);
+            require!(g2 == Some(true), PflowError::ERC721NonexistentToken);
+            require!(g3 == Some(true), PflowError::ERC721InsufficientApproval);
+            require!(g4 == Some(true), PflowError::ERC721IncorrectOwner);
+        }
         require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some(), PflowError::GuardError);
         let ev_from: Pubkey = from;
         let ev_to: Pubkey = to;
@@ -180,7 +198,7 @@ pub mod pflow_erc5725 {
         Ok(())
     }
 
-    /// Transition `safeTransferFrom`, guard `from != address(0) && to != address(0) && owners[tokenId] == from && (caller == from || tokenApprovals[tokenId] == caller || operatorApprovals[from][caller]) && receiverAccepted`.
+    /// Transition `safeTransferFrom`, guard `to != address(0) && owners[tokenId] != address(0) && (caller == owners[tokenId] || tokenApprovals[tokenId] == caller || operatorApprovals[owners[tokenId]][caller]) && owners[tokenId] == from && receiverAccepted`.
     pub fn safe_transfer_from<'info>(ctx: Context<'info, SafeTransferFromAccounts<'info>>, from: Pubkey, to: Pubkey, token_id: u64, data: Vec<u8>) -> Result<()> {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
@@ -204,11 +222,11 @@ pub mod pflow_erc5725 {
         // entry 3: balances[to]
         let bump_balances_to = rt::check_pda(&ctx.accounts.balances_to, &[BALANCES_SEED, kb_balances_to_0.as_ref()], program_id)?;
         let seeds_balances_to: &[&[u8]] = &[BALANCES_SEED, kb_balances_to_0.as_ref(), &[bump_balances_to]];
-        let kb_operator_approvals_from_caller_0 = from;
-        let kb_operator_approvals_from_caller_1 = caller;
-        // entry 4: operatorApprovals[from][caller]
-        rt::check_pda(&ctx.accounts.operator_approvals_from_caller, &[OPERATOR_APPROVALS_SEED, kb_operator_approvals_from_caller_0.as_ref(), kb_operator_approvals_from_caller_1.as_ref()], program_id)?;
-        let s_operator_approvals_from_caller: bool = rt::load::<OperatorApprovalsEntry>(&ctx.accounts.operator_approvals_from_caller, program_id)?.value;
+        let kb_operator_approvals_owners_token_id_caller_0 = s_owners_token_id;
+        let kb_operator_approvals_owners_token_id_caller_1 = caller;
+        // entry 4: operatorApprovals[owners[tokenId]][caller]
+        rt::check_pda(&ctx.accounts.operator_approvals_owners_token_id_caller, &[OPERATOR_APPROVALS_SEED, kb_operator_approvals_owners_token_id_caller_0.as_ref(), kb_operator_approvals_owners_token_id_caller_1.as_ref()], program_id)?;
+        let s_operator_approvals_owners_token_id_caller: bool = rt::load::<OperatorApprovalsEntry>(&ctx.accounts.operator_approvals_owners_token_id_caller, program_id)?.value;
         // binding receiverAccepted: to.code.length == 0 || IERC721Receiver(to).onERC721Received(caller, from, tokenId, data) == IERC721Receiver.onERC721Received.selector
         let b_receiver_accepted: bool = {
             let mut payload: Vec<u8> = Vec::new();
@@ -218,21 +236,23 @@ pub mod pflow_erc5725 {
             rt::push(&mut payload, &data);
             rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [21u8, 11u8, 122u8, 2u8], payload)?
         };
-        // guard clause 1: (from != address(0))
-        let g1: Option<bool> = rt::not(Some(from == Pubkey::default()));
-        // guard clause 2: (to != address(0))
-        let g2: Option<bool> = rt::not(Some(to == Pubkey::default()));
-        // guard clause 3: (owners[tokenId] == from)
-        let g3: Option<bool> = Some(s_owners_token_id == from);
-        // guard clause 4: (((caller == from) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[from][caller])
-        let g4: Option<bool> = rt::or(rt::or(Some(caller == from), Some(s_token_approvals_token_id == caller)), Some(s_operator_approvals_from_caller));
+        // guard clause 1: (to != address(0))
+        let g1: Option<bool> = rt::not(Some(to == Pubkey::default()));
+        // guard clause 2: (owners[tokenId] != address(0))
+        let g2: Option<bool> = rt::not(Some(s_owners_token_id == Pubkey::default()));
+        // guard clause 3: (((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])
+        let g3: Option<bool> = rt::or(rt::or(Some(caller == s_owners_token_id), Some(s_token_approvals_token_id == caller)), Some(s_operator_approvals_owners_token_id_caller));
+        // guard clause 4: (owners[tokenId] == from)
+        let g4: Option<bool> = Some(s_owners_token_id == from);
         // guard clause 5: receiverAccepted
         let g5: Option<bool> = Some(b_receiver_accepted);
-        require!(g1 != Some(false), PflowError::ERC721InvalidSender);
-        require!(g2 != Some(false), PflowError::ERC721InvalidReceiver);
-        require!(g3 != Some(false), PflowError::ERC721IncorrectOwner);
-        require!(g4 != Some(false), PflowError::ERC721InsufficientApproval);
-        require!(g5 != Some(false), PflowError::SafeTransferFromGuard5);
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) || g5 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC721InvalidReceiver);
+            require!(g2 == Some(true), PflowError::ERC721NonexistentToken);
+            require!(g3 == Some(true), PflowError::ERC721InsufficientApproval);
+            require!(g4 == Some(true), PflowError::ERC721IncorrectOwner);
+            require!(g5 == Some(true), PflowError::ERC721InvalidReceiver);
+        }
         require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some() && g5.is_some(), PflowError::GuardError);
         let ev_from: Pubkey = from;
         let ev_to: Pubkey = to;
@@ -299,8 +319,10 @@ pub mod pflow_erc5725 {
         let g1: Option<bool> = rt::not(Some(s_owners_token_id == Pubkey::default()));
         // guard clause 2: ((owners[tokenId] == caller) || operatorApprovals[owners[tokenId]][caller])
         let g2: Option<bool> = rt::or(Some(s_owners_token_id == caller), Some(s_operator_approvals_owners_token_id_caller));
-        require!(g1 != Some(false), PflowError::ERC721NonexistentToken);
-        require!(g2 != Some(false), PflowError::ERC721InvalidApprover);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC721NonexistentToken);
+            require!(g2 == Some(true), PflowError::ERC721InvalidApprover);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         let ev_owner: Pubkey = s_owners_token_id;
         let ev_approved: Pubkey = to;
@@ -335,7 +357,9 @@ pub mod pflow_erc5725 {
         let seeds_operator_approvals_caller_operator: &[&[u8]] = &[OPERATOR_APPROVALS_SEED, kb_operator_approvals_caller_operator_0.as_ref(), kb_operator_approvals_caller_operator_1.as_ref(), &[bump_operator_approvals_caller_operator]];
         // guard clause 1: (operator != address(0))
         let g1: Option<bool> = rt::not(Some(operator == Pubkey::default()));
-        require!(g1 != Some(false), PflowError::ERC721InvalidOperator);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC721InvalidOperator);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         let ev_owner: Pubkey = caller;
         let ev_operator: Pubkey = operator;
@@ -401,12 +425,14 @@ pub mod pflow_erc5725 {
         let g5: Option<bool> = rt::gt(Some(schedule.end as i64), Some(schedule.start as i64));
         // guard clause 6: (schedule.revokedAt == 0)
         let g6: Option<bool> = rt::eq(Some(schedule.revoked_at as i64), Some(0i64));
-        require!(g1 != Some(false), PflowError::CreateGuard1);
-        require!(g2 != Some(false), PflowError::CreateGuard2);
-        require!(g3 != Some(false), PflowError::CreateGuard3);
-        require!(g4 != Some(false), PflowError::CreateGuard4);
-        require!(g5 != Some(false), PflowError::CreateGuard5);
-        require!(g6 != Some(false), PflowError::CreateGuard6);
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) || g5 == Some(false) || g6 == Some(false) {
+            require!(g1 == Some(true), PflowError::CreateGuard1);
+            require!(g2 == Some(true), PflowError::CreateGuard2);
+            require!(g3 == Some(true), PflowError::CreateGuard3);
+            require!(g4 == Some(true), PflowError::CreateGuard4);
+            require!(g5 == Some(true), PflowError::CreateGuard5);
+            require!(g6 == Some(true), PflowError::CreateGuard6);
+        }
         require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some() && g5.is_some() && g6.is_some(), PflowError::GuardError);
         let ev_from: Pubkey = Pubkey::default();
         let ev_to: Pubkey = beneficiary;
@@ -489,10 +515,12 @@ pub mod pflow_erc5725 {
         let g3: Option<bool> = rt::gt(Some(b_vested_amount), Some(s_claimed_token_id as i64));
         // guard clause 4: (claimAmount == (vestedAmount - claimed[tokenId]))
         let g4: Option<bool> = rt::eq(Some(claim_amount as i64), rt::sub(Some(b_vested_amount), Some(s_claimed_token_id as i64)));
-        require!(g1 != Some(false), PflowError::ClaimGuard1);
-        require!(g2 != Some(false), PflowError::ClaimGuard2);
-        require!(g3 != Some(false), PflowError::ClaimGuard3);
-        require!(g4 != Some(false), PflowError::ClaimGuard4);
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) {
+            require!(g1 == Some(true), PflowError::ClaimGuard1);
+            require!(g2 == Some(true), PflowError::ClaimGuard2);
+            require!(g3 == Some(true), PflowError::ClaimGuard3);
+            require!(g4 == Some(true), PflowError::ClaimGuard4);
+        }
         require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some(), PflowError::GuardError);
         let ev_token_id: u64 = Some(token_id as i64).unwrap_or(0) as u64;
         let ev_recipient: Pubkey = caller;
@@ -518,7 +546,7 @@ pub mod pflow_erc5725 {
         Ok(())
     }
 
-    /// Transition `revoke`, guard `creators[tokenId] == caller && schedules[tokenId].revocable && schedules[tokenId].revokedAt == 0 && now > 0 && vestedAmount <= schedules[tokenId].total && unvestedAmount == schedules[tokenId].total - vestedAmount && revoked.total == vestedAmount && revoked.start == schedules[tokenId].start && revoked.end == schedules[tokenId].end && !revoked.revocable && revoked.revokedAt == now`.
+    /// Transition `revoke`, guard `creators[tokenId] == caller && schedules[tokenId].revocable && schedules[tokenId].revokedAt == 0 && now > 0 && vestedAmount <= schedules[tokenId].total && vestedAmount >= claimed[tokenId] && unvestedAmount == schedules[tokenId].total - vestedAmount && revoked.total == vestedAmount && revoked.start == schedules[tokenId].start && revoked.end == schedules[tokenId].end && !revoked.revocable && revoked.revokedAt == now`.
     pub fn revoke<'info>(ctx: Context<'info, RevokeAccounts<'info>>, token_id: u64, revoked: VestingSchedule, unvested_amount: u64) -> Result<()> {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
@@ -542,6 +570,10 @@ pub mod pflow_erc5725 {
         // entry 2: creators[tokenId]
         rt::check_pda(&ctx.accounts.creators_token_id, &[CREATORS_SEED, kb_creators_token_id_0.as_ref()], program_id)?;
         let s_creators_token_id: Pubkey = rt::load::<CreatorsEntry>(&ctx.accounts.creators_token_id, program_id)?.value;
+        let kb_claimed_token_id_0 = (token_id).to_le_bytes();
+        // entry 3: claimed[tokenId]
+        rt::check_pda(&ctx.accounts.claimed_token_id, &[CLAIMED_SEED, kb_claimed_token_id_0.as_ref()], program_id)?;
+        let s_claimed_token_id: u64 = rt::load::<ClaimedEntry>(&ctx.accounts.claimed_token_id, program_id)?.value;
         // binding now: block.timestamp
         let b_now: i64 = rt::now()?;
         // binding vestedAmount: vestedPayout(tokenId) = revokedAt != 0 ? total : now < start ? 0 : now >= end ? total : total * (now - start) / (end - start), over schedules[tokenId] at block time now
@@ -556,30 +588,35 @@ pub mod pflow_erc5725 {
         let g4: Option<bool> = rt::gt(Some(b_now), Some(0i64));
         // guard clause 5: (vestedAmount <= schedules[tokenId].total)
         let g5: Option<bool> = rt::le(Some(b_vested_amount), Some(s_schedules_token_id.total as i64));
-        // guard clause 6: (unvestedAmount == (schedules[tokenId].total - vestedAmount))
-        let g6: Option<bool> = rt::eq(Some(unvested_amount as i64), rt::sub(Some(s_schedules_token_id.total as i64), Some(b_vested_amount)));
-        // guard clause 7: (revoked.total == vestedAmount)
-        let g7: Option<bool> = rt::eq(Some(revoked.total as i64), Some(b_vested_amount));
-        // guard clause 8: (revoked.start == schedules[tokenId].start)
-        let g8: Option<bool> = rt::eq(Some(revoked.start as i64), Some(s_schedules_token_id.start as i64));
-        // guard clause 9: (revoked.end == schedules[tokenId].end)
-        let g9: Option<bool> = rt::eq(Some(revoked.end as i64), Some(s_schedules_token_id.end as i64));
-        // guard clause 10: (!revoked.revocable)
-        let g10: Option<bool> = rt::not(Some(revoked.revocable));
-        // guard clause 11: (revoked.revokedAt == now)
-        let g11: Option<bool> = rt::eq(Some(revoked.revoked_at as i64), Some(b_now));
-        require!(g1 != Some(false), PflowError::RevokeGuard1);
-        require!(g2 != Some(false), PflowError::RevokeGuard2);
-        require!(g3 != Some(false), PflowError::RevokeGuard3);
-        require!(g4 != Some(false), PflowError::RevokeGuard4);
-        require!(g5 != Some(false), PflowError::RevokeGuard5);
-        require!(g6 != Some(false), PflowError::RevokeGuard6);
-        require!(g7 != Some(false), PflowError::RevokeGuard7);
-        require!(g8 != Some(false), PflowError::RevokeGuard8);
-        require!(g9 != Some(false), PflowError::RevokeGuard9);
-        require!(g10 != Some(false), PflowError::RevokeGuard10);
-        require!(g11 != Some(false), PflowError::RevokeGuard11);
-        require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some() && g5.is_some() && g6.is_some() && g7.is_some() && g8.is_some() && g9.is_some() && g10.is_some() && g11.is_some(), PflowError::GuardError);
+        // guard clause 6: (vestedAmount >= claimed[tokenId])
+        let g6: Option<bool> = rt::ge(Some(b_vested_amount), Some(s_claimed_token_id as i64));
+        // guard clause 7: (unvestedAmount == (schedules[tokenId].total - vestedAmount))
+        let g7: Option<bool> = rt::eq(Some(unvested_amount as i64), rt::sub(Some(s_schedules_token_id.total as i64), Some(b_vested_amount)));
+        // guard clause 8: (revoked.total == vestedAmount)
+        let g8: Option<bool> = rt::eq(Some(revoked.total as i64), Some(b_vested_amount));
+        // guard clause 9: (revoked.start == schedules[tokenId].start)
+        let g9: Option<bool> = rt::eq(Some(revoked.start as i64), Some(s_schedules_token_id.start as i64));
+        // guard clause 10: (revoked.end == schedules[tokenId].end)
+        let g10: Option<bool> = rt::eq(Some(revoked.end as i64), Some(s_schedules_token_id.end as i64));
+        // guard clause 11: (!revoked.revocable)
+        let g11: Option<bool> = rt::not(Some(revoked.revocable));
+        // guard clause 12: (revoked.revokedAt == now)
+        let g12: Option<bool> = rt::eq(Some(revoked.revoked_at as i64), Some(b_now));
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) || g5 == Some(false) || g6 == Some(false) || g7 == Some(false) || g8 == Some(false) || g9 == Some(false) || g10 == Some(false) || g11 == Some(false) || g12 == Some(false) {
+            require!(g1 == Some(true), PflowError::RevokeGuard1);
+            require!(g2 == Some(true), PflowError::RevokeGuard2);
+            require!(g3 == Some(true), PflowError::RevokeGuard3);
+            require!(g4 == Some(true), PflowError::RevokeGuard4);
+            require!(g5 == Some(true), PflowError::RevokeGuard5);
+            require!(g6 == Some(true), PflowError::RevokeGuard6);
+            require!(g7 == Some(true), PflowError::RevokeGuard7);
+            require!(g8 == Some(true), PflowError::RevokeGuard8);
+            require!(g9 == Some(true), PflowError::RevokeGuard9);
+            require!(g10 == Some(true), PflowError::RevokeGuard10);
+            require!(g11 == Some(true), PflowError::RevokeGuard11);
+            require!(g12 == Some(true), PflowError::RevokeGuard12);
+        }
+        require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some() && g5.is_some() && g6.is_some() && g7.is_some() && g8.is_some() && g9.is_some() && g10.is_some() && g11.is_some() && g12.is_some(), PflowError::GuardError);
         // input arc schedules[tokenId]
         {
             let mut e = rt::load::<SchedulesEntry>(&ctx.accounts.schedules_token_id, program_id)?;
@@ -650,11 +687,13 @@ pub mod pflow_erc5725 {
         let g4: Option<bool> = rt::ge(Some(s_claimed_token_id as i64), Some(s_schedules_token_id.total as i64));
         // guard clause 5: (claimedAmount == claimed[tokenId])
         let g5: Option<bool> = rt::eq(Some(claimed_amount as i64), Some(s_claimed_token_id as i64));
-        require!(g1 != Some(false), PflowError::BurnGuard1);
-        require!(g2 != Some(false), PflowError::BurnGuard2);
-        require!(g3 != Some(false), PflowError::BurnGuard3);
-        require!(g4 != Some(false), PflowError::BurnGuard4);
-        require!(g5 != Some(false), PflowError::BurnGuard5);
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) || g5 == Some(false) {
+            require!(g1 == Some(true), PflowError::BurnGuard1);
+            require!(g2 == Some(true), PflowError::BurnGuard2);
+            require!(g3 == Some(true), PflowError::BurnGuard3);
+            require!(g4 == Some(true), PflowError::BurnGuard4);
+            require!(g5 == Some(true), PflowError::BurnGuard5);
+        }
         require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some() && g5.is_some(), PflowError::GuardError);
         let ev_from: Pubkey = from;
         let ev_to: Pubkey = Pubkey::default();
@@ -723,7 +762,9 @@ pub mod pflow_erc5725 {
         require!(access.is_some(), PflowError::GuardError);
         // guard clause 1: (to != address(0))
         let g1: Option<bool> = rt::not(Some(to == Pubkey::default()));
-        require!(g1 != Some(false), PflowError::FundPayoutGuard1);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::FundPayoutGuard1);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         // output arc payoutBalances[to]
         {
@@ -736,6 +777,45 @@ pub mod pflow_erc5725 {
         rt::close_if_zero(&ctx.accounts.payout_balances_to, &ctx.accounts.caller, program_id)?;
         ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
         Ok(())
+    }
+
+    /// View `name` (string): returns `$name` as return data.
+    pub fn name<'info>(ctx: Context<'info, NameView<'info>>) -> Result<String> {
+        let program_id = ctx.program_id;
+        let _ = program_id;
+        Ok(ctx.accounts.metadata.name.clone())
+    }
+
+    /// View `symbol` (string): returns `$symbol` as return data.
+    pub fn symbol<'info>(ctx: Context<'info, SymbolView<'info>>) -> Result<String> {
+        let program_id = ctx.program_id;
+        let _ = program_id;
+        Ok(ctx.accounts.metadata.symbol.clone())
+    }
+
+    /// View `tokenURI` (string): returns `concat($baseURI, tokenId)` as return data.
+    /// Requires `owners[tokenId] != address(0)`, else `ERC721NonexistentToken`.
+    pub fn token_uri<'info>(ctx: Context<'info, TokenURIView<'info>>, token_id: u64) -> Result<String> {
+        let program_id = ctx.program_id;
+        let _ = program_id;
+        require!(token_id <= rt::MAX, PflowError::MalformedBindings);
+        let kb_owners_token_id_0 = (token_id).to_le_bytes();
+        // entry 0: owners[tokenId]
+        rt::check_pda(&ctx.accounts.owners_token_id, &[OWNERS_SEED, kb_owners_token_id_0.as_ref()], program_id)?;
+        let s_owners_token_id: Pubkey = rt::load::<OwnersEntry>(&ctx.accounts.owners_token_id, program_id)?.value;
+        let ok: Option<bool> = rt::not(Some(s_owners_token_id == Pubkey::default()));
+        require!(ok == Some(true), PflowError::ERC721NonexistentToken);
+        Ok(rt::concat_id(&ctx.accounts.metadata.base_uri, token_id))
+    }
+
+    /// ERC-165 `supportsInterface(bytes4)`: true for IERC165, IERC721, IERC721Metadata.
+    pub fn supports_interface(_ctx: Context<SupportsInterface>, interface_id: [u8; 4]) -> Result<bool> {
+        Ok(matches!(
+            interface_id,
+            [0x01, 0xff, 0xc9, 0xa7] | // IERC165
+            [0x80, 0xac, 0x58, 0xcd] | // IERC721
+            [0x5b, 0x5e, 0x13, 0x9f] // IERC721Metadata
+        ))
     }
 }
 
@@ -764,6 +844,22 @@ pub struct Marking {
     pub total_locked: u64,
     /// Data state `nextTokenId`.
     pub next_token_id: u64,
+}
+
+/// The genesis values the declared views return (ERC-20 `name`, ERC-721 `baseURI`), written once by `initialize`.
+#[account]
+#[derive(InitSpace)]
+pub struct Metadata {
+    pub bump: u8,
+    /// Genesis parameter `name`.
+    #[max_len(128)]
+    pub name: String,
+    /// Genesis parameter `symbol`.
+    #[max_len(128)]
+    pub symbol: String,
+    /// Genesis parameter `baseURI`.
+    #[max_len(128)]
+    pub base_uri: String,
 }
 
 /// One entry of `payoutBalances`: PDA `[PAYOUT_BALANCES_SEED, Pubkey]`.
@@ -828,6 +924,8 @@ pub struct Initialize<'info> {
     pub caller: Signer<'info>,
     #[account(init, payer = caller, space = 8 + Marking::INIT_SPACE, seeds = [MARKING_SEED], bump)]
     pub marking: Box<Account<'info, Marking>>,
+    #[account(init, payer = caller, space = 8 + Metadata::INIT_SPACE, seeds = [METADATA_SEED], bump)]
+    pub metadata: Box<Account<'info, Metadata>>,
     pub system_program: Program<'info, System>,
 }
 
@@ -871,10 +969,10 @@ pub struct TransferFromAccounts<'info> {
     /// reads and writes it in place so an entry named twice stays exact.
     #[account(mut)]
     pub balances_to: UncheckedAccount<'info>,
-    /// CHECK: entry `operatorApprovals[from][caller]`; its PDA and owner are checked in the handler, which
+    /// CHECK: entry `operatorApprovals[owners[tokenId]][caller]`; its PDA and owner are checked in the handler, which
     /// reads and writes it in place so an entry named twice stays exact.
     #[account(mut)]
-    pub operator_approvals_from_caller: UncheckedAccount<'info>,
+    pub operator_approvals_owners_token_id_caller: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
 }
 
@@ -900,10 +998,10 @@ pub struct SafeTransferFromAccounts<'info> {
     /// reads and writes it in place so an entry named twice stays exact.
     #[account(mut)]
     pub balances_to: UncheckedAccount<'info>,
-    /// CHECK: entry `operatorApprovals[from][caller]`; its PDA and owner are checked in the handler, which
+    /// CHECK: entry `operatorApprovals[owners[tokenId]][caller]`; its PDA and owner are checked in the handler, which
     /// reads and writes it in place so an entry named twice stays exact.
     #[account(mut)]
-    pub operator_approvals_from_caller: UncheckedAccount<'info>,
+    pub operator_approvals_owners_token_id_caller: UncheckedAccount<'info>,
     /// CHECK: the `onERC721Received` receiver; must be `to` (checked in the handler).
     pub receiver_to: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
@@ -1015,6 +1113,10 @@ pub struct RevokeAccounts<'info> {
     /// reads and writes it in place so an entry named twice stays exact.
     #[account(mut)]
     pub creators_token_id: UncheckedAccount<'info>,
+    /// CHECK: entry `claimed[tokenId]`; its PDA and owner are checked in the handler, which
+    /// reads and writes it in place so an entry named twice stays exact.
+    #[account(mut)]
+    pub claimed_token_id: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
 }
 
@@ -1063,6 +1165,29 @@ pub struct FundPayoutAccounts<'info> {
     pub payout_balances_to: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
 }
+
+#[derive(Accounts)]
+pub struct NameView<'info> {
+    #[account(seeds = [METADATA_SEED], bump = metadata.bump)]
+    pub metadata: Box<Account<'info, Metadata>>,
+}
+
+#[derive(Accounts)]
+pub struct SymbolView<'info> {
+    #[account(seeds = [METADATA_SEED], bump = metadata.bump)]
+    pub metadata: Box<Account<'info, Metadata>>,
+}
+
+#[derive(Accounts)]
+pub struct TokenURIView<'info> {
+    #[account(seeds = [METADATA_SEED], bump = metadata.bump)]
+    pub metadata: Box<Account<'info, Metadata>>,
+    /// CHECK: entry `owners[tokenId]`; its PDA and owner are checked in the handler.
+    pub owners_token_id: UncheckedAccount<'info>,
+}
+
+#[derive(Accounts)]
+pub struct SupportsInterface {}
 
 /// The standard's `OwnershipTransferred` event.
 #[event]
@@ -1119,6 +1244,8 @@ pub enum PflowError {
     MalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
     GuardError,
+    #[msg("a genesis string is longer than the Metadata account holds")]
+    StringTooLong,
     #[msg("OwnableUnauthorizedAccount(address)")]
     OwnableUnauthorizedAccount,
     #[msg("OwnableInvalidOwner(address)")]
@@ -1139,8 +1266,6 @@ pub enum PflowError {
     ERC721InvalidApprover,
     #[msg("ERC721InvalidOperator(address)")]
     ERC721InvalidOperator,
-    #[msg("receiverAccepted")]
-    SafeTransferFromGuard5,
     #[msg("(tokenId == nextTokenId)")]
     CreateGuard1,
     #[msg("(beneficiary != address(0))")]
@@ -1171,18 +1296,20 @@ pub enum PflowError {
     RevokeGuard4,
     #[msg("(vestedAmount <= schedules[tokenId].total)")]
     RevokeGuard5,
-    #[msg("(unvestedAmount == (schedules[tokenId].total - vestedAmount))")]
+    #[msg("(vestedAmount >= claimed[tokenId])")]
     RevokeGuard6,
-    #[msg("(revoked.total == vestedAmount)")]
+    #[msg("(unvestedAmount == (schedules[tokenId].total - vestedAmount))")]
     RevokeGuard7,
-    #[msg("(revoked.start == schedules[tokenId].start)")]
+    #[msg("(revoked.total == vestedAmount)")]
     RevokeGuard8,
-    #[msg("(revoked.end == schedules[tokenId].end)")]
+    #[msg("(revoked.start == schedules[tokenId].start)")]
     RevokeGuard9,
-    #[msg("(!revoked.revocable)")]
+    #[msg("(revoked.end == schedules[tokenId].end)")]
     RevokeGuard10,
-    #[msg("(revoked.revokedAt == now)")]
+    #[msg("(!revoked.revocable)")]
     RevokeGuard11,
+    #[msg("(revoked.revokedAt == now)")]
+    RevokeGuard12,
     #[msg("(from != address(0))")]
     BurnGuard1,
     #[msg("(from == caller)")]

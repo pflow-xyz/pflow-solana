@@ -23,6 +23,7 @@
       "name": "erc721-go-pflow-mint",
       "net": "go-pflow/ERC721Token",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "amount": 1,
@@ -49,6 +50,6 @@
       "transition": "mint"
     }
   ],
-  "suite": "pflow-cel/conformance.json@2",
-  "vectors_sha256": "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b"
+  "suite": "pflow-cel/conformance.json@3",
+  "vectors_sha256": "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418"
 }

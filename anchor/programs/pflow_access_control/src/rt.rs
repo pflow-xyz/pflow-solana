@@ -340,13 +340,15 @@ fn instruction_at(d: &[u8], index: usize) -> Option<(Pubkey, &[u8])> {
     Some((program, d.get(at..at + len)?))
 }
 
-/// `signatureValid` (source: signature) for ERC-2612 `permit`: the
-/// instruction just before this one is an ed25519 program instruction
-/// verifying one signature, by `owner`, over [`permit_digest`]. The ed25519
-/// program has already checked the signature itself, or the transaction
-/// would have failed.
+/// `signer` (source: signature) for ERC-2612 `permit`: the key whose
+/// signature over [`permit_digest`] the ed25519 program verified in the
+/// instruction just before this one, as `ecrecover` gives the signer's
+/// address. The ed25519 program has already checked the signature itself,
+/// or the transaction would have failed. No such instruction, or one over
+/// another message, is `Pubkey::default()`: `address(0)`, as `ecrecover`
+/// returns for a malformed signature.
 #[allow(clippy::too_many_arguments)]
-pub fn permit_signed(
+pub fn permit_signer(
     instructions: &AccountInfo,
     program_id: &Pubkey,
     name: &[u8],
@@ -355,21 +357,21 @@ pub fn permit_signed(
     value: u64,
     nonce: u64,
     deadline: u64,
-) -> Result<bool> {
+) -> Result<Pubkey> {
     require_keys_eq!(instructions.key(), INSTRUCTIONS_ID, PflowError::WrongAccount);
     let digest = permit_digest(program_id, name, owner, spender, value, nonce, deadline);
     let d = instructions.try_borrow_data()?;
     let Some(current) = d.len().checked_sub(2).and_then(|at| u16_at(&d, at)) else {
-        return Ok(false);
+        return Ok(Pubkey::default());
     };
     if current == 0 {
-        return Ok(false);
+        return Ok(Pubkey::default());
     }
     let Some((program, data)) = instruction_at(&d, current - 1) else {
-        return Ok(false);
+        return Ok(Pubkey::default());
     };
     if program != ED25519_ID || data.first() != Some(&1) {
-        return Ok(false);
+        return Ok(Pubkey::default());
     }
     // One signature's offsets: signature, its instruction; public key, its
     // instruction; message, its size, its instruction. All in this one.
@@ -377,12 +379,27 @@ pub fn permit_signed(
     let (Some(_sig), Some(sig_ix), Some(pk), Some(pk_ix), Some(msg), Some(msg_len), Some(msg_ix)) =
         (off(0), off(1), off(2), off(3), off(4), off(5), off(6))
     else {
-        return Ok(false);
+        return Ok(Pubkey::default());
     };
     if sig_ix != 0xffff || pk_ix != 0xffff || msg_ix != 0xffff {
-        return Ok(false);
+        return Ok(Pubkey::default());
     }
-    let key_ok = data.get(pk..pk + 32) == Some(owner.as_ref());
     let msg_ok = msg_len == 32 && data.get(msg..msg + 32) == Some(&digest[..]);
-    Ok(key_ok && msg_ok)
+    if !msg_ok {
+        return Ok(Pubkey::default());
+    }
+    Ok(data
+        .get(pk..pk + 32)
+        .and_then(|k| Pubkey::try_from(k).ok())
+        .unwrap_or_default())
+}
+
+/// OpenZeppelin's `tokenURI` rule: the base followed by the decimal id, or
+/// the empty string when the base is empty.
+pub fn concat_id(base: &str, id: u64) -> String {
+    if base.is_empty() {
+        String::new()
+    } else {
+        format!("{base}{id}")
+    }
 }

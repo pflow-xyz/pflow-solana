@@ -40,6 +40,7 @@
       },
       "fn": "cast_vote",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": {
         "arg": "proof",
@@ -76,6 +77,7 @@
       },
       "fn": "close_poll",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -92,6 +94,7 @@
       },
       "fn": "create_poll",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -128,6 +131,7 @@
       },
       "fn": "register_voter",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -162,6 +166,7 @@
       },
       "fn": "renounce_ownership",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -193,6 +198,7 @@
       },
       "fn": "transfer_ownership",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -238,58 +244,112 @@
     },
     {
       "code": 6007,
+      "kind": "malformed_bindings",
+      "name": "StringTooLong"
+    },
+    {
+      "code": 6008,
       "kind": "unauthorized",
       "name": "OwnableUnauthorizedAccount"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "kind": "guard_false",
       "name": "OwnableInvalidOwner"
     },
     {
-      "code": 6009,
+      "code": 6010,
       "kind": "guard_false",
       "name": "CreatePollGuard1"
     },
     {
-      "code": 6010,
+      "code": 6011,
       "kind": "guard_false",
       "name": "RegisterVoterGuard1"
     },
     {
-      "code": 6011,
+      "code": 6012,
       "kind": "guard_false",
       "name": "RegisterVoterGuard2"
     },
     {
-      "code": 6012,
+      "code": 6013,
       "kind": "guard_false",
       "name": "RegisterVoterGuard3"
     },
     {
-      "code": 6013,
+      "code": 6014,
       "kind": "guard_false",
       "name": "CastVoteGuard1"
     },
     {
-      "code": 6014,
+      "code": 6015,
       "kind": "guard_false",
       "name": "CastVoteGuard2"
     },
     {
-      "code": 6015,
+      "code": 6016,
       "kind": "guard_false",
       "name": "CastVoteGuard3"
     },
     {
-      "code": 6016,
+      "code": 6017,
       "kind": "guard_false",
       "name": "CastVoteGuard4"
     },
     {
-      "code": 6017,
+      "code": 6018,
       "kind": "guard_false",
       "name": "ClosePollGuard1"
+    }
+  ],
+  "events": [
+    {
+      "fields": [
+        [
+          "previousOwner",
+          "address"
+        ],
+        [
+          "newOwner",
+          "address"
+        ]
+      ],
+      "name": "OwnershipTransferred"
+    },
+    {
+      "fields": [],
+      "name": "PollCreated"
+    },
+    {
+      "fields": [
+        [
+          "commitment",
+          "u64"
+        ],
+        [
+          "weight",
+          "u64"
+        ]
+      ],
+      "name": "VoterRegistered"
+    },
+    {
+      "fields": [
+        [
+          "nullifier",
+          "u64"
+        ],
+        [
+          "choice",
+          "u64"
+        ]
+      ],
+      "name": "VoteCast"
+    },
+    {
+      "fields": [],
+      "name": "PollClosed"
     }
   ],
   "genesis": [
@@ -298,9 +358,17 @@
       "ty": "address"
     }
   ],
+  "genesis_args": {
+    "initialOwner": "0x00000000000000000000000000000000000000a1"
+  },
   "init_entries": [],
+  "interfaces": false,
+  "metadata": [],
   "name": "pflow_zkpoll",
   "net": "pflow/ZKPoll",
+  "permit_domain": {
+    "lit": "pflow_zkpoll"
+  },
   "program": "pflow_zkpoll",
   "program_id": "BeN6CWWTe6oo6YRU8KZ31fEZ7S2pt7hqQ9oe6TFqg2MD",
   "states": [
@@ -347,5 +415,6 @@
       "ty": "u64"
     }
   ],
-  "structs": {}
+  "structs": {},
+  "views": []
 }

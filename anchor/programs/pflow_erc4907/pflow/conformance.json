@@ -3,7 +3,7 @@
     {
       "agrees": true,
       "bindings": {
-        "account": "0x0000000000000000000000000000000000000000",
+        "account": "0x00000000000000000000000000000000000000a2",
         "caller": "0x00000000000000000000000000000000000000a1",
         "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
       },
@@ -17,7 +17,11 @@
       },
       "marking_in": {
         "balances": {},
-        "operatorApprovals": {},
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000b0": true
+          }
+        },
         "owners": {},
         "roleAdmin": {},
         "roles": {
@@ -32,9 +36,10 @@
       "name": "ERC4907/grantRole/tampered-output",
       "net": "pflow/ERC4907",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "account": "0x0000000000000000000000000000000000000000",
+            "account": "0x00000000000000000000000000000000000000a2",
             "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
             "sender": "0x00000000000000000000000000000000000000a1"
           },
@@ -42,13 +47,17 @@
         },
         "marking": {
           "balances": {},
-          "operatorApprovals": {},
+          "operatorApprovals": {
+            "0x00000000000000000000000000000000000000a2": {
+              "0x00000000000000000000000000000000000000b0": true
+            }
+          },
           "owners": {},
           "roleAdmin": {},
           "roles": {
             "0x0000000000000000000000000000000000000000000000000000000000000000": {
-              "0x0000000000000000000000000000000000000000": true,
-              "0x00000000000000000000000000000000000000a1": true
+              "0x00000000000000000000000000000000000000a1": true,
+              "0x00000000000000000000000000000000000000a2": true
             }
           },
           "tokenApprovals": {},
@@ -63,7 +72,7 @@
     {
       "agrees": true,
       "bindings": {
-        "account": "0x0000000000000000000000000000000000000000",
+        "account": "0x00000000000000000000000000000000000000a2",
         "caller": "0x00000000000000000000000000000000000000a1",
         "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
       },
@@ -75,7 +84,11 @@
       },
       "marking_in": {
         "balances": {},
-        "operatorApprovals": {},
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000b0": true
+          }
+        },
         "owners": {},
         "roleAdmin": {},
         "roles": {
@@ -90,9 +103,10 @@
       "name": "ERC4907/grantRole/valid",
       "net": "pflow/ERC4907",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "account": "0x0000000000000000000000000000000000000000",
+            "account": "0x00000000000000000000000000000000000000a2",
             "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
             "sender": "0x00000000000000000000000000000000000000a1"
           },
@@ -100,13 +114,17 @@
         },
         "marking": {
           "balances": {},
-          "operatorApprovals": {},
+          "operatorApprovals": {
+            "0x00000000000000000000000000000000000000a2": {
+              "0x00000000000000000000000000000000000000b0": true
+            }
+          },
           "owners": {},
           "roleAdmin": {},
           "roles": {
             "0x0000000000000000000000000000000000000000000000000000000000000000": {
-              "0x0000000000000000000000000000000000000000": true,
-              "0x00000000000000000000000000000000000000a1": true
+              "0x00000000000000000000000000000000000000a1": true,
+              "0x00000000000000000000000000000000000000a2": true
             }
           },
           "tokenApprovals": {},
@@ -121,7 +139,7 @@
     {
       "agrees": true,
       "bindings": {
-        "account": "0x0000000000000000000000000000000000000000",
+        "account": "0x00000000000000000000000000000000000000a2",
         "caller": "0x000000000000000000000000000000000000dead",
         "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
       },
@@ -130,12 +148,17 @@
       "encodable": true,
       "expect": {
         "at": "grantRole",
+        "error": "AccessControlUnauthorizedAccount",
         "valid": false,
         "violation": "unauthorized"
       },
       "marking_in": {
         "balances": {},
-        "operatorApprovals": {},
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000b0": true
+          }
+        },
         "owners": {},
         "roleAdmin": {},
         "roles": {
@@ -150,6 +173,7 @@
       "name": "ERC4907/grantRole/caller-stranger",
       "net": "pflow/ERC4907",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -160,7 +184,7 @@
     {
       "agrees": true,
       "bindings": {
-        "account": "0x0000000000000000000000000000000000000000",
+        "account": "0x00000000000000000000000000000000000000a2",
         "caller": "0x00000000000000000000000000000000000000a2",
         "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
       },
@@ -169,12 +193,17 @@
       "encodable": true,
       "expect": {
         "at": "grantRole",
+        "error": "AccessControlUnauthorizedAccount",
         "valid": false,
         "violation": "unauthorized"
       },
       "marking_in": {
         "balances": {},
-        "operatorApprovals": {},
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000b0": true
+          }
+        },
         "owners": {},
         "roleAdmin": {},
         "roles": {
@@ -189,6 +218,7 @@
       "name": "ERC4907/grantRole/caller-minter",
       "net": "pflow/ERC4907",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -199,9 +229,9 @@
     {
       "agrees": true,
       "bindings": {
-        "account": "0x00000000000000000000000000000000000000a1",
+        "account": "0x00000000000000000000000000000000000000a2",
         "caller": "0x00000000000000000000000000000000000000a1",
-        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        "role": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
       },
       "clock": 0,
       "disagreement": null,
@@ -229,10 +259,11 @@
       "name": "ERC4907/revokeRole/valid",
       "net": "pflow/ERC4907",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "account": "0x00000000000000000000000000000000000000a1",
-            "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "account": "0x00000000000000000000000000000000000000a2",
+            "role": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6",
             "sender": "0x00000000000000000000000000000000000000a1"
           },
           "name": "RoleRevoked"
@@ -243,8 +274,8 @@
           "owners": {},
           "roleAdmin": {},
           "roles": {
-            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
-              "0x00000000000000000000000000000000000000a2": true
+            "0x0000000000000000000000000000000000000000000000000000000000000000": {
+              "0x00000000000000000000000000000000000000a1": true
             }
           },
           "tokenApprovals": {},
@@ -259,15 +290,16 @@
     {
       "agrees": true,
       "bindings": {
-        "account": "0x00000000000000000000000000000000000000a1",
+        "account": "0x00000000000000000000000000000000000000a2",
         "caller": "0x000000000000000000000000000000000000dead",
-        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        "role": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
       },
       "clock": 0,
       "disagreement": null,
       "encodable": true,
       "expect": {
         "at": "revokeRole",
+        "error": "AccessControlUnauthorizedAccount",
         "valid": false,
         "violation": "unauthorized"
       },
@@ -291,6 +323,7 @@
       "name": "ERC4907/revokeRole/caller-stranger",
       "net": "pflow/ERC4907",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -301,15 +334,16 @@
     {
       "agrees": true,
       "bindings": {
-        "account": "0x00000000000000000000000000000000000000a1",
+        "account": "0x00000000000000000000000000000000000000a2",
         "caller": "0x00000000000000000000000000000000000000a2",
-        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        "role": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
       },
       "clock": 0,
       "disagreement": null,
       "encodable": true,
       "expect": {
         "at": "revokeRole",
+        "error": "AccessControlUnauthorizedAccount",
         "valid": false,
         "violation": "unauthorized"
       },
@@ -333,6 +367,7 @@
       "name": "ERC4907/revokeRole/caller-minter",
       "net": "pflow/ERC4907",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -355,11 +390,7 @@
       },
       "marking_in": {
         "balances": {},
-        "operatorApprovals": {
-          "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000b0": true
-          }
-        },
+        "operatorApprovals": {},
         "owners": {},
         "roleAdmin": {},
         "roles": {
@@ -374,6 +405,7 @@
       "name": "ERC4907/renounceRole/valid",
       "net": "pflow/ERC4907",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "account": "0x00000000000000000000000000000000000000a1",
@@ -384,11 +416,7 @@
         },
         "marking": {
           "balances": {},
-          "operatorApprovals": {
-            "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000b0": true
-            }
-          },
+          "operatorApprovals": {},
           "owners": {},
           "roleAdmin": {},
           "roles": {},
@@ -404,11 +432,11 @@
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000c3",
+        "caller": "0x00000000000000000000000000000000000000a2",
         "currentExpires": 0,
-        "from": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000a2",
         "to": "0x00000000000000000000000000000000000000a2",
-        "tokenId": 1
+        "tokenId": 10
       },
       "clock": 0,
       "disagreement": null,
@@ -418,11 +446,11 @@
       },
       "marking_in": {
         "balances": {
-          "0x00000000000000000000000000000000000000c3": 1
+          "0x00000000000000000000000000000000000000a2": 1
         },
         "operatorApprovals": {},
         "owners": {
-          "1": "0x00000000000000000000000000000000000000c3"
+          "10": "0x00000000000000000000000000000000000000a2"
         },
         "roleAdmin": {},
         "roles": {
@@ -433,20 +461,19 @@
             "0x00000000000000000000000000000000000000a2": true
           }
         },
-        "tokenApprovals": {
-          "1": "0x00000000000000000000000000000000000000a2"
-        },
+        "tokenApprovals": {},
         "userExpires": {},
         "users": {}
       },
       "name": "ERC4907/transferFrom/valid",
       "net": "pflow/ERC4907",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "from": "0x00000000000000000000000000000000000000c3",
+            "from": "0x00000000000000000000000000000000000000a2",
             "to": "0x00000000000000000000000000000000000000a2",
-            "tokenId": 1
+            "tokenId": 10
           },
           "name": "Transfer"
         },
@@ -456,7 +483,7 @@
           },
           "operatorApprovals": {},
           "owners": {
-            "1": "0x00000000000000000000000000000000000000a2"
+            "10": "0x00000000000000000000000000000000000000a2"
           },
           "roleAdmin": {},
           "roles": {
@@ -477,16 +504,79 @@
       "transition": "transferFrom"
     },
     {
-      "agrees": false,
-      "disagreement": "The caller is address(0) (the owner or role holder after a renounce, or a zero grant). On Solana address(0) is Pubkey::default(), which has no private key, so no transaction can be signed as it: the program can never be called this way. The net (and every EVM backend, where msg.sender can never be address(0) either) treats it as a valid firing.",
-      "encodable": false,
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "currentExpires": 0,
+        "from": "0x00000000000000000000000000000000000000a2",
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000b0",
+        "tokenId": 3
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
       "expect": {
         "valid": true
       },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000a2": 1
+        },
+        "operatorApprovals": {},
+        "owners": {
+          "3": "0x00000000000000000000000000000000000000a2"
+        },
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenApprovals": {},
+        "userExpires": {},
+        "users": {}
+      },
       "name": "ERC4907/safeTransferFrom/valid",
       "net": "pflow/ERC4907",
-      "transition": "safeTransferFrom",
-      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "from": "0x00000000000000000000000000000000000000a2",
+            "to": "0x00000000000000000000000000000000000000b0",
+            "tokenId": 3
+          },
+          "name": "Transfer"
+        },
+        "marking": {
+          "balances": {
+            "0x00000000000000000000000000000000000000b0": 1
+          },
+          "operatorApprovals": {},
+          "owners": {
+            "3": "0x00000000000000000000000000000000000000b0"
+          },
+          "roleAdmin": {},
+          "roles": {
+            "0x0000000000000000000000000000000000000000000000000000000000000000": {
+              "0x00000000000000000000000000000000000000a1": true
+            },
+            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+              "0x00000000000000000000000000000000000000a2": true
+            }
+          },
+          "tokenApprovals": {},
+          "userExpires": {},
+          "users": {}
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "safeTransferFrom"
     },
     {
       "agrees": true,
@@ -500,28 +590,65 @@
       "name": "ERC4907/safeTransferFrom/without-receiverAccepted",
       "net": "pflow/ERC4907",
       "transition": "safeTransferFrom",
-      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
-    },
-    {
-      "agrees": true,
-      "disagreement": null,
-      "encodable": false,
-      "expect": {
-        "at": "safeTransferFrom",
-        "valid": false,
-        "violation": "guard_false"
-      },
-      "name": "ERC4907/safeTransferFrom/receiverAccepted-false",
-      "net": "pflow/ERC4907",
-      "transition": "safeTransferFrom",
-      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+      "why": "declared binding receiverAccepted is missing (the program computes it)"
     },
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000b0",
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "currentExpires": 0,
+        "from": "0x00000000000000000000000000000000000000a2",
+        "receiverAccepted": false,
         "to": "0x00000000000000000000000000000000000000b0",
-        "tokenId": 1
+        "tokenId": 3
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeTransferFrom",
+        "error": "ERC721InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000a2": 1
+        },
+        "operatorApprovals": {},
+        "owners": {
+          "3": "0x00000000000000000000000000000000000000a2"
+        },
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenApprovals": {},
+        "userExpires": {},
+        "users": {}
+      },
+      "name": "ERC4907/safeTransferFrom/receiverAccepted-false",
+      "net": "pflow/ERC4907",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "safeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "to": "0x00000000000000000000000000000000000000a1",
+        "tokenId": 2
       },
       "clock": 0,
       "disagreement": null,
@@ -531,20 +658,20 @@
       },
       "marking_in": {
         "balances": {
-          "0x00000000000000000000000000000000000000b0": 1
+          "0x00000000000000000000000000000000000000a2": 1
         },
         "operatorApprovals": {
-          "0x00000000000000000000000000000000000000a1": {
-            "0x00000000000000000000000000000000000000c3": true
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a1": true
           }
         },
         "owners": {
-          "1": "0x00000000000000000000000000000000000000b0"
+          "2": "0x00000000000000000000000000000000000000a2"
         },
         "roleAdmin": {},
         "roles": {
-          "0x0000000000000000000000000000000000000000000000000000000000000000": {
-            "0x00000000000000000000000000000000000000a1": true
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000b0": true
           }
         },
         "tokenApprovals": {},
@@ -554,34 +681,35 @@
       "name": "ERC4907/approve/valid",
       "net": "pflow/ERC4907",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "approved": "0x00000000000000000000000000000000000000b0",
-            "owner": "0x00000000000000000000000000000000000000b0",
-            "tokenId": 1
+            "approved": "0x00000000000000000000000000000000000000a1",
+            "owner": "0x00000000000000000000000000000000000000a2",
+            "tokenId": 2
           },
           "name": "Approval"
         },
         "marking": {
           "balances": {
-            "0x00000000000000000000000000000000000000b0": 1
+            "0x00000000000000000000000000000000000000a2": 1
           },
           "operatorApprovals": {
-            "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000c3": true
-            }
-          },
-          "owners": {
-            "1": "0x00000000000000000000000000000000000000b0"
-          },
-          "roleAdmin": {},
-          "roles": {
-            "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000c3": {
               "0x00000000000000000000000000000000000000a1": true
             }
           },
+          "owners": {
+            "2": "0x00000000000000000000000000000000000000a2"
+          },
+          "roleAdmin": {},
+          "roles": {
+            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+              "0x00000000000000000000000000000000000000b0": true
+            }
+          },
           "tokenApprovals": {
-            "1": "0x00000000000000000000000000000000000000b0"
+            "2": "0x00000000000000000000000000000000000000a1"
           },
           "userExpires": {},
           "users": {}
@@ -595,7 +723,7 @@
       "agrees": true,
       "bindings": {
         "approved": true,
-        "caller": "0x00000000000000000000000000000000000000b0",
+        "caller": "0x00000000000000000000000000000000000000a1",
         "operator": "0x00000000000000000000000000000000000000c3"
       },
       "clock": 0,
@@ -606,11 +734,7 @@
       },
       "marking_in": {
         "balances": {},
-        "operatorApprovals": {
-          "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000b0": true
-          }
-        },
+        "operatorApprovals": {},
         "owners": {},
         "roleAdmin": {},
         "roles": {},
@@ -621,22 +745,20 @@
       "name": "ERC4907/setApprovalForAll/valid",
       "net": "pflow/ERC4907",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "approved": true,
             "operator": "0x00000000000000000000000000000000000000c3",
-            "owner": "0x00000000000000000000000000000000000000b0"
+            "owner": "0x00000000000000000000000000000000000000a1"
           },
           "name": "ApprovalForAll"
         },
         "marking": {
           "balances": {},
           "operatorApprovals": {
-            "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": {
               "0x00000000000000000000000000000000000000c3": true
-            },
-            "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000b0": true
             }
           },
           "owners": {},
@@ -656,8 +778,8 @@
       "bindings": {
         "caller": "0x00000000000000000000000000000000000000a2",
         "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000b0",
-        "tokenId": 1
+        "to": "0x00000000000000000000000000000000000000a2",
+        "tokenId": 3
       },
       "clock": 0,
       "disagreement": null,
@@ -671,6 +793,9 @@
         "owners": {},
         "roleAdmin": {},
         "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
           "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
             "0x00000000000000000000000000000000000000a2": true
           }
@@ -682,24 +807,28 @@
       "name": "ERC4907/safeMint/valid",
       "net": "pflow/ERC4907",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "from": "0x0000000000000000000000000000000000000000",
-            "to": "0x00000000000000000000000000000000000000b0",
-            "tokenId": 1
+            "to": "0x00000000000000000000000000000000000000a2",
+            "tokenId": 3
           },
           "name": "Transfer"
         },
         "marking": {
           "balances": {
-            "0x00000000000000000000000000000000000000b0": 1
+            "0x00000000000000000000000000000000000000a2": 1
           },
           "operatorApprovals": {},
           "owners": {
-            "1": "0x00000000000000000000000000000000000000b0"
+            "3": "0x00000000000000000000000000000000000000a2"
           },
           "roleAdmin": {},
           "roles": {
+            "0x0000000000000000000000000000000000000000000000000000000000000000": {
+              "0x00000000000000000000000000000000000000a1": true
+            },
             "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
               "0x00000000000000000000000000000000000000a2": true
             }
@@ -718,14 +847,15 @@
       "bindings": {
         "caller": "0x000000000000000000000000000000000000dead",
         "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000b0",
-        "tokenId": 1
+        "to": "0x00000000000000000000000000000000000000a2",
+        "tokenId": 3
       },
       "clock": 0,
       "disagreement": null,
       "encodable": true,
       "expect": {
         "at": "safeMint",
+        "error": "AccessControlUnauthorizedAccount",
         "valid": false,
         "violation": "unauthorized"
       },
@@ -735,6 +865,9 @@
         "owners": {},
         "roleAdmin": {},
         "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
           "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
             "0x00000000000000000000000000000000000000a2": true
           }
@@ -746,6 +879,7 @@
       "name": "ERC4907/safeMint/caller-stranger",
       "net": "pflow/ERC4907",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -758,14 +892,15 @@
       "bindings": {
         "caller": "0x00000000000000000000000000000000000000a1",
         "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000b0",
-        "tokenId": 1
+        "to": "0x00000000000000000000000000000000000000a2",
+        "tokenId": 3
       },
       "clock": 0,
       "disagreement": null,
       "encodable": true,
       "expect": {
         "at": "safeMint",
+        "error": "AccessControlUnauthorizedAccount",
         "valid": false,
         "violation": "unauthorized"
       },
@@ -775,6 +910,9 @@
         "owners": {},
         "roleAdmin": {},
         "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
           "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
             "0x00000000000000000000000000000000000000a2": true
           }
@@ -786,6 +924,7 @@
       "name": "ERC4907/safeMint/caller-admin",
       "net": "pflow/ERC4907",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -808,18 +947,19 @@
       "why": "declared binding receiverAccepted is missing (the program computes it)"
     },
     {
-      "agrees": true,
+      "agrees": false,
       "bindings": {
         "caller": "0x00000000000000000000000000000000000000a2",
-        "receiverAccepted": false,
-        "to": "0x00000000000000000000000000000000000000b0",
-        "tokenId": 1
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000a2",
+        "tokenId": 3
       },
       "clock": 0,
-      "disagreement": null,
+      "disagreement": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain.",
       "encodable": true,
       "expect": {
         "at": "safeMint",
+        "error": "ERC721InvalidReceiver",
         "valid": false,
         "violation": "guard_false"
       },
@@ -829,6 +969,9 @@
         "owners": {},
         "roleAdmin": {},
         "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
           "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
             "0x00000000000000000000000000000000000000a2": true
           }
@@ -840,20 +983,53 @@
       "name": "ERC4907/safeMint/receiverAccepted-false",
       "net": "pflow/ERC4907",
       "predicted": {
-        "event": null,
-        "marking": null,
-        "result": "SafeMintGuard3"
+        "emitted": [],
+        "event": {
+          "fields": {
+            "from": "0x0000000000000000000000000000000000000000",
+            "to": "0x00000000000000000000000000000000000000a2",
+            "tokenId": 3
+          },
+          "name": "Transfer"
+        },
+        "marking": {
+          "balances": {
+            "0x00000000000000000000000000000000000000a2": 1
+          },
+          "operatorApprovals": {},
+          "owners": {
+            "3": "0x00000000000000000000000000000000000000a2"
+          },
+          "roleAdmin": {},
+          "roles": {
+            "0x0000000000000000000000000000000000000000000000000000000000000000": {
+              "0x00000000000000000000000000000000000000a1": true
+            },
+            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+              "0x00000000000000000000000000000000000000a2": true
+            }
+          },
+          "tokenApprovals": {},
+          "userExpires": {},
+          "users": {}
+        },
+        "result": "ok"
       },
-      "recomputed": {},
+      "recomputed": {
+        "receiverAccepted": {
+          "chain": true,
+          "vector": false
+        }
+      },
       "transition": "safeMint"
     },
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000c3",
+        "caller": "0x00000000000000000000000000000000000000a2",
         "currentExpires": 0,
-        "from": "0x00000000000000000000000000000000000000c3",
-        "tokenId": 5
+        "from": "0x00000000000000000000000000000000000000a2",
+        "tokenId": 10
       },
       "clock": 0,
       "disagreement": null,
@@ -863,19 +1039,16 @@
       },
       "marking_in": {
         "balances": {
-          "0x00000000000000000000000000000000000000c3": 1
+          "0x00000000000000000000000000000000000000a2": 1
         },
         "operatorApprovals": {},
         "owners": {
-          "5": "0x00000000000000000000000000000000000000c3"
+          "10": "0x00000000000000000000000000000000000000a2"
         },
         "roleAdmin": {},
         "roles": {
-          "0x0000000000000000000000000000000000000000000000000000000000000000": {
-            "0x00000000000000000000000000000000000000a1": true
-          },
           "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
-            "0x00000000000000000000000000000000000000b0": true
+            "0x00000000000000000000000000000000000000a2": true
           }
         },
         "tokenApprovals": {},
@@ -885,11 +1058,12 @@
       "name": "ERC4907/burn/valid",
       "net": "pflow/ERC4907",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "from": "0x00000000000000000000000000000000000000c3",
+            "from": "0x00000000000000000000000000000000000000a2",
             "to": "0x0000000000000000000000000000000000000000",
-            "tokenId": 5
+            "tokenId": 10
           },
           "name": "Transfer"
         },
@@ -899,11 +1073,8 @@
           "owners": {},
           "roleAdmin": {},
           "roles": {
-            "0x0000000000000000000000000000000000000000000000000000000000000000": {
-              "0x00000000000000000000000000000000000000a1": true
-            },
             "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
-              "0x00000000000000000000000000000000000000b0": true
+              "0x00000000000000000000000000000000000000a2": true
             }
           },
           "tokenApprovals": {},
@@ -918,11 +1089,11 @@
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000c3",
+        "caller": "0x00000000000000000000000000000000000000a2",
         "currentExpires": 0,
-        "expires": 3,
-        "tokenId": 1,
-        "user": "0x00000000000000000000000000000000000000a1"
+        "expires": 5,
+        "tokenId": 3,
+        "user": "0x00000000000000000000000000000000000000c3"
       },
       "clock": 0,
       "disagreement": null,
@@ -932,20 +1103,19 @@
       },
       "marking_in": {
         "balances": {
-          "0x00000000000000000000000000000000000000c3": 1
+          "0x00000000000000000000000000000000000000a2": 1
         },
-        "operatorApprovals": {
-          "0x00000000000000000000000000000000000000b0": {
-            "0x00000000000000000000000000000000000000c3": true
-          }
-        },
+        "operatorApprovals": {},
         "owners": {
-          "1": "0x00000000000000000000000000000000000000c3"
+          "3": "0x00000000000000000000000000000000000000a2"
         },
         "roleAdmin": {},
         "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
           "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
-            "0x00000000000000000000000000000000000000b0": true
+            "0x00000000000000000000000000000000000000a2": true
           }
         },
         "tokenApprovals": {},
@@ -955,38 +1125,38 @@
       "name": "ERC4907/setUser/valid",
       "net": "pflow/ERC4907",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
-            "expires": 3,
-            "tokenId": 1,
-            "user": "0x00000000000000000000000000000000000000a1"
+            "expires": 5,
+            "tokenId": 3,
+            "user": "0x00000000000000000000000000000000000000c3"
           },
           "name": "UpdateUser"
         },
         "marking": {
           "balances": {
-            "0x00000000000000000000000000000000000000c3": 1
+            "0x00000000000000000000000000000000000000a2": 1
           },
-          "operatorApprovals": {
-            "0x00000000000000000000000000000000000000b0": {
-              "0x00000000000000000000000000000000000000c3": true
-            }
-          },
+          "operatorApprovals": {},
           "owners": {
-            "1": "0x00000000000000000000000000000000000000c3"
+            "3": "0x00000000000000000000000000000000000000a2"
           },
           "roleAdmin": {},
           "roles": {
+            "0x0000000000000000000000000000000000000000000000000000000000000000": {
+              "0x00000000000000000000000000000000000000a1": true
+            },
             "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
-              "0x00000000000000000000000000000000000000b0": true
+              "0x00000000000000000000000000000000000000a2": true
             }
           },
           "tokenApprovals": {},
           "userExpires": {
-            "1": 3
+            "3": 5
           },
           "users": {
-            "1": "0x00000000000000000000000000000000000000a1"
+            "3": "0x00000000000000000000000000000000000000c3"
           }
         },
         "result": "ok"
@@ -996,40 +1166,72 @@
     },
     {
       "agrees": true,
-      "disagreement": null,
-      "encodable": false,
-      "expect": {
-        "at": "approve",
-        "valid": false,
-        "violation": "guard_false"
-      },
-      "name": "ERC4907/approve/guard_false",
-      "net": "pflow/ERC4907",
-      "transition": "approve",
-      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
-    },
-    {
-      "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000a1",
-        "receiverAccepted": true,
-        "to": "0x0000000000000000000000000000000000000000",
-        "tokenId": 0
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "currentExpires": 0,
+        "expires": 2,
+        "tokenId": 0,
+        "user": "0x00000000000000000000000000000000000000b0"
       },
       "clock": 0,
       "disagreement": null,
       "encodable": true,
       "expect": {
-        "at": "safeMint",
+        "at": "setUser",
         "valid": false,
-        "violation": "unauthorized"
+        "violation": "guard_false"
       },
       "marking_in": {
         "balances": {},
         "operatorApprovals": {},
         "owners": {},
         "roleAdmin": {},
+        "roles": {},
+        "tokenApprovals": {},
+        "userExpires": {},
+        "users": {}
+      },
+      "name": "ERC4907/setUser/guard_false",
+      "net": "pflow/ERC4907",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "SetUserGuard1"
+      },
+      "recomputed": {},
+      "transition": "setUser"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "currentExpires": 0,
+        "from": "0x00000000000000000000000000000000000000b0",
+        "tokenId": 3
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "burn",
+        "error": "ERC721InsufficientApproval",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000b0": 1
+        },
+        "operatorApprovals": {},
+        "owners": {
+          "3": "0x00000000000000000000000000000000000000b0"
+        },
+        "roleAdmin": {},
         "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
           "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
             "0x00000000000000000000000000000000000000a2": true
           }
@@ -1038,9 +1240,235 @@
         "userExpires": {},
         "users": {}
       },
-      "name": "ERC4907/safeMint/unauthorized",
+      "name": "ERC4907/burn/guard_false-ERC721InsufficientApproval",
       "net": "pflow/ERC4907",
       "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721InsufficientApproval"
+      },
+      "recomputed": {},
+      "transition": "burn"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "to": "0x00000000000000000000000000000000000000a1",
+        "tokenId": 3
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "approve",
+        "error": "ERC721InvalidApprover",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000c3": 1
+        },
+        "operatorApprovals": {},
+        "owners": {
+          "3": "0x00000000000000000000000000000000000000c3"
+        },
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenApprovals": {},
+        "userExpires": {},
+        "users": {}
+      },
+      "name": "ERC4907/approve/guard_false-ERC721InvalidApprover",
+      "net": "pflow/ERC4907",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721InvalidApprover"
+      },
+      "recomputed": {},
+      "transition": "approve"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "approved": false,
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "operator": "0x0000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "setApprovalForAll",
+        "error": "ERC721InvalidOperator",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {},
+        "owners": {},
+        "roleAdmin": {},
+        "roles": {},
+        "tokenApprovals": {},
+        "userExpires": {},
+        "users": {}
+      },
+      "name": "ERC4907/setApprovalForAll/guard_false-ERC721InvalidOperator",
+      "net": "pflow/ERC4907",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721InvalidOperator"
+      },
+      "recomputed": {},
+      "transition": "setApprovalForAll"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "transferFrom",
+        "error": "ERC721InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "name": "ERC4907/transferFrom/guard_false-ERC721InvalidReceiver",
+      "net": "pflow/ERC4907",
+      "transition": "transferFrom",
+      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000c3",
+        "tokenId": 100
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeMint",
+        "error": "ERC721InvalidSender",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000b0": 1
+        },
+        "operatorApprovals": {},
+        "owners": {
+          "100": "0x00000000000000000000000000000000000000b0"
+        },
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenApprovals": {},
+        "userExpires": {},
+        "users": {}
+      },
+      "name": "ERC4907/safeMint/guard_false-ERC721InvalidSender",
+      "net": "pflow/ERC4907",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721InvalidSender"
+      },
+      "recomputed": {},
+      "transition": "safeMint"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "currentExpires": 0,
+        "from": "0x0000000000000000000000000000000000000000",
+        "tokenId": 2
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "burn",
+        "error": "ERC721NonexistentToken",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {},
+        "owners": {},
+        "roleAdmin": {},
+        "roles": {},
+        "tokenApprovals": {},
+        "userExpires": {},
+        "users": {}
+      },
+      "name": "ERC4907/burn/guard_false-ERC721NonexistentToken",
+      "net": "pflow/ERC4907",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721NonexistentToken"
+      },
+      "recomputed": {},
+      "transition": "burn"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000c3",
+        "tokenId": 5
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeMint",
+        "error": "AccessControlUnauthorizedAccount",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {},
+        "owners": {},
+        "roleAdmin": {},
+        "roles": {},
+        "tokenApprovals": {},
+        "userExpires": {},
+        "users": {}
+      },
+      "name": "ERC4907/safeMint/unauthorized-AccessControlUnauthorizedAccount",
+      "net": "pflow/ERC4907",
+      "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
@@ -1049,6 +1477,6 @@
       "transition": "safeMint"
     }
   ],
-  "suite": "pflow-cel/conformance.json@2",
-  "vectors_sha256": "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b"
+  "suite": "pflow-cel/conformance.json@3",
+  "vectors_sha256": "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418"
 }

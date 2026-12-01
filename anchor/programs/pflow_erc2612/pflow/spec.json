@@ -39,6 +39,7 @@
       },
       "fn": "approve",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -86,6 +87,7 @@
       },
       "fn": "burn",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -135,6 +137,7 @@
       },
       "fn": "grant_role",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -206,6 +209,7 @@
       },
       "fn": "mint",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -281,8 +285,9 @@
       },
       "fn": "permit",
       "instructions": true,
+      "metadata": true,
       "permit": {
-        "binding": "signatureValid",
+        "binding": "signer",
         "deadline": "deadline",
         "nonce_slot": 1,
         "owner": "owner",
@@ -353,6 +358,7 @@
       },
       "fn": "renounce_role",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -405,6 +411,7 @@
       },
       "fn": "revoke_role",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -476,6 +483,7 @@
       },
       "fn": "transfer",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -538,6 +546,7 @@
       },
       "fn": "transfer_from",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -611,98 +620,170 @@
     },
     {
       "code": 6007,
+      "kind": "malformed_bindings",
+      "name": "StringTooLong"
+    },
+    {
+      "code": 6008,
       "kind": "unauthorized",
       "name": "AccessControlUnauthorizedAccount"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "kind": "guard_false",
       "name": "AccessControlBadConfirmation"
     },
     {
-      "code": 6009,
+      "code": 6010,
       "kind": "guard_false",
       "name": "ERC20InsufficientBalance"
     },
     {
-      "code": 6010,
+      "code": 6011,
       "kind": "guard_false",
       "name": "ERC20InvalidReceiver"
     },
     {
-      "code": 6011,
+      "code": 6012,
       "kind": "declared",
       "name": "ERC20InvalidSender"
     },
     {
-      "code": 6012,
+      "code": 6013,
       "kind": "guard_false",
       "name": "ERC20InvalidSpender"
     },
     {
-      "code": 6013,
-      "kind": "guard_false",
-      "name": "ERC20InsufficientAllowance"
-    },
-    {
       "code": 6014,
       "kind": "guard_false",
-      "name": "ERC2612ExpiredSignature"
+      "name": "ERC20InvalidApprover"
     },
     {
       "code": 6015,
       "kind": "guard_false",
-      "name": "ERC2612InvalidSigner"
+      "name": "ERC20InsufficientAllowance"
     },
     {
       "code": 6016,
       "kind": "guard_false",
-      "name": "GrantRoleGuard1"
+      "name": "ERC2612ExpiredSignature"
     },
     {
       "code": 6017,
       "kind": "guard_false",
-      "name": "RevokeRoleGuard1"
+      "name": "ERC2612InvalidSigner"
     },
     {
       "code": 6018,
       "kind": "guard_false",
-      "name": "RenounceRoleGuard2"
+      "name": "GrantRoleGuard1"
     },
     {
       "code": 6019,
       "kind": "guard_false",
-      "name": "ApproveGuard2"
+      "name": "RevokeRoleGuard1"
     },
     {
       "code": 6020,
       "kind": "guard_false",
-      "name": "TransferFromGuard1"
+      "name": "RenounceRoleGuard2"
     },
     {
       "code": 6021,
       "kind": "guard_false",
-      "name": "TransferFromGuard2"
+      "name": "ApproveGuard2"
     },
     {
       "code": 6022,
       "kind": "guard_false",
-      "name": "TransferFromGuard4"
-    },
-    {
-      "code": 6023,
-      "kind": "guard_false",
-      "name": "PermitGuard3"
-    },
-    {
-      "code": 6024,
-      "kind": "guard_false",
-      "name": "PermitGuard4"
-    },
-    {
-      "code": 6025,
-      "kind": "guard_false",
       "name": "PermitGuard5"
+    }
+  ],
+  "events": [
+    {
+      "fields": [
+        [
+          "role",
+          "bytes32"
+        ],
+        [
+          "account",
+          "address"
+        ],
+        [
+          "sender",
+          "address"
+        ]
+      ],
+      "name": "RoleGranted"
+    },
+    {
+      "fields": [
+        [
+          "role",
+          "bytes32"
+        ],
+        [
+          "account",
+          "address"
+        ],
+        [
+          "sender",
+          "address"
+        ]
+      ],
+      "name": "RoleRevoked"
+    },
+    {
+      "fields": [
+        [
+          "from",
+          "address"
+        ],
+        [
+          "to",
+          "address"
+        ],
+        [
+          "value",
+          "u64"
+        ]
+      ],
+      "name": "Transfer"
+    },
+    {
+      "fields": [
+        [
+          "owner",
+          "address"
+        ],
+        [
+          "spender",
+          "address"
+        ],
+        [
+          "value",
+          "u64"
+        ]
+      ],
+      "name": "Approval"
+    },
+    {
+      "fields": [
+        [
+          "role",
+          "bytes32"
+        ],
+        [
+          "previousAdminRole",
+          "bytes32"
+        ],
+        [
+          "newAdminRole",
+          "bytes32"
+        ]
+      ],
+      "name": "RoleAdminChanged"
     }
   ],
   "genesis": [
@@ -713,8 +794,27 @@
     {
       "name": "minter",
       "ty": "address"
+    },
+    {
+      "name": "name",
+      "ty": "string"
+    },
+    {
+      "name": "symbol",
+      "ty": "string"
+    },
+    {
+      "name": "decimals",
+      "ty": "u64"
     }
   ],
+  "genesis_args": {
+    "decimals": 18,
+    "defaultAdmin": "0x00000000000000000000000000000000000000a1",
+    "minter": "0x00000000000000000000000000000000000000a2",
+    "name": "Pflow Token",
+    "symbol": "PFLOW"
+  },
   "init_entries": [
     {
       "keys": [
@@ -739,8 +839,26 @@
       "state": "roles"
     }
   ],
+  "interfaces": true,
+  "metadata": [
+    [
+      "name",
+      "string"
+    ],
+    [
+      "symbol",
+      "string"
+    ],
+    [
+      "decimals",
+      "u64"
+    ]
+  ],
   "name": "pflow_erc2612",
   "net": "pflow/ERC2612",
+  "permit_domain": {
+    "genesis": "name"
+  },
   "program": "pflow_erc2612",
   "program_id": "3JJrdJRF9popCAftD4FNGtsKu2tTEpfynJ6LMhqgAFxS",
   "states": [
@@ -797,5 +915,31 @@
       "ty": "u64"
     }
   ],
-  "structs": {}
+  "structs": {},
+  "views": [
+    {
+      "args": [],
+      "fn": "name",
+      "metadata": true,
+      "name": "name",
+      "returns": "string",
+      "slots": []
+    },
+    {
+      "args": [],
+      "fn": "symbol",
+      "metadata": true,
+      "name": "symbol",
+      "returns": "string",
+      "slots": []
+    },
+    {
+      "args": [],
+      "fn": "decimals",
+      "metadata": true,
+      "name": "decimals",
+      "returns": "u8",
+      "slots": []
+    }
+  ]
 }

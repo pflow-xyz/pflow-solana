@@ -34,6 +34,7 @@
       },
       "fn": "approve",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -102,6 +103,7 @@
       },
       "fn": "burn",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -141,7 +143,7 @@
         {
           "keys": [
             {
-              "param": "from"
+              "slot": 0
             },
             {
               "caller": true
@@ -186,6 +188,7 @@
       },
       "fn": "grant_role",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -257,6 +260,7 @@
       },
       "fn": "renounce_role",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -309,6 +313,7 @@
       },
       "fn": "revoke_role",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -385,6 +390,7 @@
       },
       "fn": "safe_mint",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [
@@ -478,6 +484,7 @@
       },
       "fn": "safe_transfer_from",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [
@@ -524,7 +531,7 @@
         {
           "keys": [
             {
-              "param": "from"
+              "slot": 0
             },
             {
               "caller": true
@@ -577,6 +584,7 @@
       },
       "fn": "set_approval_for_all",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -634,6 +642,7 @@
       },
       "fn": "transfer_from",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -673,7 +682,7 @@
         {
           "keys": [
             {
-              "param": "from"
+              "slot": 0
             },
             {
               "caller": true
@@ -731,78 +740,78 @@
     },
     {
       "code": 6007,
+      "kind": "malformed_bindings",
+      "name": "StringTooLong"
+    },
+    {
+      "code": 6008,
       "kind": "unauthorized",
       "name": "AccessControlUnauthorizedAccount"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "kind": "guard_false",
       "name": "AccessControlBadConfirmation"
     },
     {
-      "code": 6009,
+      "code": 6010,
       "kind": "declared",
       "name": "ERC721InvalidOwner"
     },
     {
-      "code": 6010,
+      "code": 6011,
       "kind": "guard_false",
       "name": "ERC721NonexistentToken"
     },
     {
-      "code": 6011,
+      "code": 6012,
       "kind": "guard_false",
       "name": "ERC721IncorrectOwner"
     },
     {
-      "code": 6012,
+      "code": 6013,
       "kind": "guard_false",
       "name": "ERC721InvalidSender"
     },
     {
-      "code": 6013,
+      "code": 6014,
       "kind": "guard_false",
       "name": "ERC721InvalidReceiver"
     },
     {
-      "code": 6014,
+      "code": 6015,
       "kind": "guard_false",
       "name": "ERC721InsufficientApproval"
     },
     {
-      "code": 6015,
+      "code": 6016,
       "kind": "guard_false",
       "name": "ERC721InvalidApprover"
     },
     {
-      "code": 6016,
+      "code": 6017,
       "kind": "guard_false",
       "name": "ERC721InvalidOperator"
     },
     {
-      "code": 6017,
+      "code": 6018,
       "kind": "guard_false",
       "name": "GrantRoleGuard1"
     },
     {
-      "code": 6018,
+      "code": 6019,
       "kind": "guard_false",
       "name": "RevokeRoleGuard1"
     },
     {
-      "code": 6019,
+      "code": 6020,
       "kind": "guard_false",
       "name": "RenounceRoleGuard2"
     },
     {
-      "code": 6020,
-      "kind": "guard_false",
-      "name": "TransferFromGuard5"
-    },
-    {
       "code": 6021,
       "kind": "guard_false",
-      "name": "SafeTransferFromGuard5"
+      "name": "TransferFromGuard5"
     },
     {
       "code": 6022,
@@ -812,27 +821,120 @@
     {
       "code": 6023,
       "kind": "guard_false",
-      "name": "SafeMintGuard1"
-    },
-    {
-      "code": 6024,
-      "kind": "guard_false",
-      "name": "SafeMintGuard3"
-    },
-    {
-      "code": 6025,
-      "kind": "guard_false",
-      "name": "BurnGuard1"
-    },
-    {
-      "code": 6026,
-      "kind": "guard_false",
-      "name": "BurnGuard2"
-    },
-    {
-      "code": 6027,
-      "kind": "guard_false",
       "name": "BurnGuard3"
+    }
+  ],
+  "events": [
+    {
+      "fields": [
+        [
+          "role",
+          "bytes32"
+        ],
+        [
+          "account",
+          "address"
+        ],
+        [
+          "sender",
+          "address"
+        ]
+      ],
+      "name": "RoleGranted"
+    },
+    {
+      "fields": [
+        [
+          "role",
+          "bytes32"
+        ],
+        [
+          "account",
+          "address"
+        ],
+        [
+          "sender",
+          "address"
+        ]
+      ],
+      "name": "RoleRevoked"
+    },
+    {
+      "fields": [
+        [
+          "from",
+          "address"
+        ],
+        [
+          "to",
+          "address"
+        ],
+        [
+          "tokenId",
+          "u64"
+        ]
+      ],
+      "name": "Transfer"
+    },
+    {
+      "fields": [
+        [
+          "owner",
+          "address"
+        ],
+        [
+          "approved",
+          "address"
+        ],
+        [
+          "tokenId",
+          "u64"
+        ]
+      ],
+      "name": "Approval"
+    },
+    {
+      "fields": [
+        [
+          "owner",
+          "address"
+        ],
+        [
+          "operator",
+          "address"
+        ],
+        [
+          "approved",
+          "bool"
+        ]
+      ],
+      "name": "ApprovalForAll"
+    },
+    {
+      "fields": [
+        [
+          "tokenId",
+          "u64"
+        ]
+      ],
+      "name": "Locked"
+    },
+    {
+      "fields": [
+        [
+          "role",
+          "bytes32"
+        ],
+        [
+          "previousAdminRole",
+          "bytes32"
+        ],
+        [
+          "newAdminRole",
+          "bytes32"
+        ]
+      ],
+      "name": "RoleAdminChanged"
     }
   ],
   "genesis": [
@@ -843,8 +945,27 @@
     {
       "name": "minter",
       "ty": "address"
+    },
+    {
+      "name": "name",
+      "ty": "string"
+    },
+    {
+      "name": "symbol",
+      "ty": "string"
+    },
+    {
+      "name": "baseURI",
+      "ty": "string"
     }
   ],
+  "genesis_args": {
+    "baseURI": "https://pflow.xyz/token/",
+    "defaultAdmin": "0x00000000000000000000000000000000000000a1",
+    "minter": "0x00000000000000000000000000000000000000a2",
+    "name": "Pflow Token",
+    "symbol": "PFLOW"
+  },
   "init_entries": [
     {
       "keys": [
@@ -869,8 +990,26 @@
       "state": "roles"
     }
   ],
+  "interfaces": true,
+  "metadata": [
+    [
+      "name",
+      "string"
+    ],
+    [
+      "symbol",
+      "string"
+    ],
+    [
+      "baseURI",
+      "string"
+    ]
+  ],
   "name": "pflow_erc5192",
   "net": "pflow/ERC5192",
+  "permit_domain": {
+    "genesis": "name"
+  },
   "program": "pflow_erc5192",
   "program_id": "EjYKgauNP8sr3Mi5iXzAbJcGYFNff1YqyWPWUVyqBmjh",
   "states": [
@@ -940,5 +1079,45 @@
       "ty": "bool"
     }
   ],
-  "structs": {}
+  "structs": {},
+  "views": [
+    {
+      "args": [],
+      "fn": "name",
+      "metadata": true,
+      "name": "name",
+      "returns": "string",
+      "slots": []
+    },
+    {
+      "args": [],
+      "fn": "symbol",
+      "metadata": true,
+      "name": "symbol",
+      "returns": "string",
+      "slots": []
+    },
+    {
+      "args": [
+        {
+          "name": "tokenId",
+          "ty": "u64"
+        }
+      ],
+      "fn": "token_uri",
+      "metadata": true,
+      "name": "tokenURI",
+      "returns": "string",
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "tokenId"
+            }
+          ],
+          "state": "owners"
+        }
+      ]
+    }
+  ]
 }

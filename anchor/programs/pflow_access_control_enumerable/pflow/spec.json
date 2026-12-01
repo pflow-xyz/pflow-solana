@@ -39,6 +39,7 @@
       },
       "fn": "grant_role",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -77,6 +78,17 @@
           "keys": [
             {
               "param": "role"
+            },
+            {
+              "param": "account"
+            }
+          ],
+          "state": "roleMemberPositions"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
             }
           ],
           "state": "roleAdmin"
@@ -84,7 +96,7 @@
         {
           "keys": [
             {
-              "slot": 3
+              "slot": 4
             },
             {
               "caller": true
@@ -121,6 +133,11 @@
           "kind": "net",
           "name": "moved",
           "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "shift",
+          "ty": "u64"
         }
       ],
       "batch": [],
@@ -144,6 +161,7 @@
       },
       "fn": "renounce_role",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -177,6 +195,28 @@
             }
           ],
           "state": "roleMemberCount"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
+            },
+            {
+              "param": "callerConfirmation"
+            }
+          ],
+          "state": "roleMemberPositions"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
+            },
+            {
+              "param": "moved"
+            }
+          ],
+          "state": "roleMemberPositions"
         },
         {
           "keys": [
@@ -218,6 +258,11 @@
           "kind": "net",
           "name": "moved",
           "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "shift",
+          "ty": "u64"
         }
       ],
       "batch": [],
@@ -241,6 +286,7 @@
       },
       "fn": "revoke_role",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -281,6 +327,28 @@
               "param": "role"
             },
             {
+              "param": "account"
+            }
+          ],
+          "state": "roleMemberPositions"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
+            },
+            {
+              "param": "moved"
+            }
+          ],
+          "state": "roleMemberPositions"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
+            },
+            {
               "param": "index"
             }
           ],
@@ -297,7 +365,7 @@
         {
           "keys": [
             {
-              "slot": 4
+              "slot": 6
             },
             {
               "caller": true
@@ -347,63 +415,114 @@
     },
     {
       "code": 6007,
+      "kind": "malformed_bindings",
+      "name": "StringTooLong"
+    },
+    {
+      "code": 6008,
       "kind": "unauthorized",
       "name": "AccessControlUnauthorizedAccount"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "kind": "guard_false",
       "name": "AccessControlBadConfirmation"
     },
     {
-      "code": 6009,
+      "code": 6010,
       "kind": "guard_false",
       "name": "GrantRoleGuard1"
     },
     {
-      "code": 6010,
+      "code": 6011,
       "kind": "guard_false",
       "name": "GrantRoleGuard2"
     },
     {
-      "code": 6011,
+      "code": 6012,
       "kind": "guard_false",
       "name": "RevokeRoleGuard1"
     },
     {
-      "code": 6012,
+      "code": 6013,
       "kind": "guard_false",
       "name": "RevokeRoleGuard2"
     },
     {
-      "code": 6013,
+      "code": 6014,
       "kind": "guard_false",
       "name": "RevokeRoleGuard3"
     },
     {
-      "code": 6014,
+      "code": 6015,
       "kind": "guard_false",
       "name": "RevokeRoleGuard4"
     },
     {
-      "code": 6015,
-      "kind": "guard_false",
-      "name": "RenounceRoleGuard2"
-    },
-    {
       "code": 6016,
       "kind": "guard_false",
-      "name": "RenounceRoleGuard3"
+      "name": "RevokeRoleGuard5"
     },
     {
       "code": 6017,
       "kind": "guard_false",
-      "name": "RenounceRoleGuard4"
+      "name": "RenounceRoleGuard2"
     },
     {
       "code": 6018,
       "kind": "guard_false",
+      "name": "RenounceRoleGuard3"
+    },
+    {
+      "code": 6019,
+      "kind": "guard_false",
+      "name": "RenounceRoleGuard4"
+    },
+    {
+      "code": 6020,
+      "kind": "guard_false",
       "name": "RenounceRoleGuard5"
+    },
+    {
+      "code": 6021,
+      "kind": "guard_false",
+      "name": "RenounceRoleGuard6"
+    }
+  ],
+  "events": [
+    {
+      "fields": [
+        [
+          "role",
+          "bytes32"
+        ],
+        [
+          "account",
+          "address"
+        ],
+        [
+          "sender",
+          "address"
+        ]
+      ],
+      "name": "RoleGranted"
+    },
+    {
+      "fields": [
+        [
+          "role",
+          "bytes32"
+        ],
+        [
+          "account",
+          "address"
+        ],
+        [
+          "sender",
+          "address"
+        ]
+      ],
+      "name": "RoleRevoked"
     }
   ],
   "genesis": [
@@ -412,6 +531,9 @@
       "ty": "address"
     }
   ],
+  "genesis_args": {
+    "defaultAdmin": "0x00000000000000000000000000000000000000a1"
+  },
   "init_entries": [
     {
       "keys": [
@@ -442,10 +564,26 @@
         }
       ],
       "state": "roleMemberCount"
+    },
+    {
+      "keys": [
+        {
+          "lit": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "genesis": "defaultAdmin"
+        }
+      ],
+      "state": "roleMemberPositions"
     }
   ],
+  "interfaces": true,
+  "metadata": [],
   "name": "pflow_access_control_enumerable",
   "net": "pflow/AccessControlEnumerable",
+  "permit_domain": {
+    "lit": "pflow_access_control_enumerable"
+  },
   "program": "pflow_access_control_enumerable",
   "program_id": "xk76g87NkTKzsh9Dx5G61PBv9o9UKpD5Cz6K9Ph3Z5s",
   "states": [
@@ -486,7 +624,18 @@
       ],
       "kind": "map",
       "ty": "u64"
+    },
+    {
+      "entry": "RoleMemberPositionsEntry",
+      "id": "roleMemberPositions",
+      "keys": [
+        "bytes32",
+        "address"
+      ],
+      "kind": "map",
+      "ty": "u64"
     }
   ],
-  "structs": {}
+  "structs": {},
+  "views": []
 }

@@ -34,7 +34,7 @@ use sha2::{Digest, Sha256};
 use crate::expr::BinOp;
 use crate::plan::{
     slots_in, ActionPlan, ArcVal, BatchKey, BindingSrc, EventPlan, InitVal, KeyRef, Lit, Op, Plan,
-    RExpr, Target, TokenCheckKind, View,
+    RExpr, Target, TokenCheckKind, View, ViewPlan, ViewValue,
 };
 use crate::types::{bare, StateTy, Ty};
 
@@ -68,13 +68,35 @@ pub fn generate(plan: &Plan, program_id: &str) -> Result<Program, String> {
     }
     for a in &plan.actions {
         names.push(accounts_ty(a));
-        if let EventPlan::Declared { name, .. } = &a.event {
-            if !name.is_empty() && !names.contains(name) {
-                names.push(name.clone());
-            }
+        if let EventPlan::Legacy = &a.event {
+            names.push(format!("{}Event", a.camel));
         }
     }
+    for e in &plan.events {
+        names.push(e.name.clone());
+    }
+    for v in &plan.views {
+        names.push(view_accounts_ty(v));
+    }
+    if !plan.interfaces.is_empty() {
+        names.push("SupportsInterface".to_string());
+    }
+    if !plan.meta.is_empty() {
+        names.push("Metadata".to_string());
+    }
     names.extend(["Marking".to_string(), "Initialize".to_string(), "PflowError".to_string()]);
+    let mut fns: Vec<String> = plan.actions.iter().map(|a| a.fn_name.clone()).collect();
+    fns.extend(plan.views.iter().map(|v| v.ap.fn_name.clone()));
+    if !plan.interfaces.is_empty() {
+        fns.push("supports_interface".into());
+    }
+    fns.push("initialize".into());
+    fns.sort();
+    for w in fns.windows(2) {
+        if w[0] == w[1] {
+            return Err(format!("two instructions are both named {}", w[0]));
+        }
+    }
     let mut sorted = names.clone();
     sorted.sort();
     for w in sorted.windows(2) {
@@ -126,6 +148,12 @@ pub fn generate(plan: &Plan, program_id: &str) -> Result<Program, String> {
     writeln!(w, "pub const NAME: &[u8] = b\"{}\";", plan.crate_name).unwrap();
     writeln!(w, "/// Seed of the marking account.").unwrap();
     writeln!(w, "pub const MARKING_SEED: &[u8] = b\"marking\";").unwrap();
+    if !plan.meta.is_empty() {
+        writeln!(w, "/// Seed of the metadata account (the genesis values the views return).").unwrap();
+        writeln!(w, "pub const METADATA_SEED: &[u8] = b\"metadata\";").unwrap();
+        writeln!(w, "/// The longest genesis string the metadata account holds, in bytes.").unwrap();
+        writeln!(w, "pub const MAX_STRING: usize = {MAX_STRING};").unwrap();
+    }
     for s in &plan.states {
         if matches!(s.ty, StateTy::Map { .. }) {
             writeln!(w, "/// Seed prefix of `{}` entries.", s.id).unwrap();
@@ -149,6 +177,14 @@ pub fn generate(plan: &Plan, program_id: &str) -> Result<Program, String> {
     for a in &plan.actions {
         writeln!(w).unwrap();
         handler(w, plan, a)?;
+    }
+    for v in &plan.views {
+        writeln!(w).unwrap();
+        view_handler(w, plan, v);
+    }
+    if !plan.interfaces.is_empty() {
+        writeln!(w).unwrap();
+        supports_interface(w, plan);
     }
     writeln!(w, "}}").unwrap();
     writeln!(w).unwrap();
@@ -203,6 +239,27 @@ pub fn generate(plan: &Plan, program_id: &str) -> Result<Program, String> {
         }
     }
     writeln!(w, "}}").unwrap();
+    if !plan.meta.is_empty() {
+        writeln!(w).unwrap();
+        writeln!(
+            w,
+            "/// The genesis values the declared views return (ERC-20 `name`, ERC-721 `baseURI`), written once by `initialize`."
+        )
+        .unwrap();
+        writeln!(w, "#[account]").unwrap();
+        writeln!(w, "#[derive(InitSpace)]").unwrap();
+        writeln!(w, "pub struct Metadata {{").unwrap();
+        writeln!(w, "    pub bump: u8,").unwrap();
+        for g in &plan.meta {
+            let p = &plan.genesis[*g];
+            writeln!(w, "    /// Genesis parameter `{}`.", p.name).unwrap();
+            if p.ty == Ty::Str {
+                writeln!(w, "    #[max_len({MAX_STRING})]").unwrap();
+            }
+            writeln!(w, "    pub {}: {},", p.field, p.ty.rust(&sn)).unwrap();
+        }
+        writeln!(w, "}}").unwrap();
+    }
     for s in &plan.states {
         if let StateTy::Map { keys, value } = &s.ty {
             writeln!(w).unwrap();
@@ -231,6 +288,10 @@ pub fn generate(plan: &Plan, program_id: &str) -> Result<Program, String> {
     writeln!(w, "    pub caller: Signer<'info>,").unwrap();
     writeln!(w, "    #[account(init, payer = caller, space = 8 + Marking::INIT_SPACE, seeds = [MARKING_SEED], bump)]").unwrap();
     writeln!(w, "    pub marking: Box<Account<'info, Marking>>,").unwrap();
+    if !plan.meta.is_empty() {
+        writeln!(w, "    #[account(init, payer = caller, space = 8 + Metadata::INIT_SPACE, seeds = [METADATA_SEED], bump)]").unwrap();
+        writeln!(w, "    pub metadata: Box<Account<'info, Metadata>>,").unwrap();
+    }
     for e in &plan.init_entries {
         writeln!(
             w,
@@ -279,6 +340,10 @@ pub fn generate(plan: &Plan, program_id: &str) -> Result<Program, String> {
             .unwrap();
             writeln!(w, "    pub {}: UncheckedAccount<'info>,", c.field).unwrap();
         }
+        if a.needs_metadata(plan) {
+            writeln!(w, "    #[account(seeds = [METADATA_SEED], bump = metadata.bump)]").unwrap();
+            writeln!(w, "    pub metadata: Box<Account<'info, Metadata>>,").unwrap();
+        }
         if a.needs_instructions() {
             writeln!(
                 w,
@@ -290,26 +355,46 @@ pub fn generate(plan: &Plan, program_id: &str) -> Result<Program, String> {
         writeln!(w, "    pub system_program: Program<'info, System>,").unwrap();
         writeln!(w, "}}").unwrap();
     }
+    for v in &plan.views {
+        writeln!(w).unwrap();
+        writeln!(w, "#[derive(Accounts)]").unwrap();
+        writeln!(w, "pub struct {}<'info> {{", view_accounts_ty(v)).unwrap();
+        if view_needs_meta(v) {
+            writeln!(w, "    #[account(seeds = [METADATA_SEED], bump = metadata.bump)]").unwrap();
+            writeln!(w, "    pub metadata: Box<Account<'info, Metadata>>,").unwrap();
+        }
+        for (si, s) in v.ap.slots.iter().enumerate() {
+            writeln!(
+                w,
+                "    /// CHECK: entry `{}`; its PDA and owner are checked in the handler.",
+                slot_src(plan, &v.ap, si)
+            )
+            .unwrap();
+            writeln!(w, "    pub {}: UncheckedAccount<'info>,", s.field).unwrap();
+        }
+        writeln!(w, "}}").unwrap();
+    }
+    if !plan.interfaces.is_empty() {
+        writeln!(w).unwrap();
+        writeln!(w, "#[derive(Accounts)]").unwrap();
+        writeln!(w, "pub struct SupportsInterface {{}}").unwrap();
+    }
     writeln!(w).unwrap();
 
     // ---- events ----
-    let mut emitted: Vec<String> = Vec::new();
+    for e in &plan.events {
+        writeln!(w, "/// The standard's `{}` event.", e.name).unwrap();
+        writeln!(w, "#[event]").unwrap();
+        writeln!(w, "pub struct {} {{", e.name).unwrap();
+        for (_, f, t) in &e.fields {
+            writeln!(w, "    pub {f}: {},", t.rust(&sn)).unwrap();
+        }
+        writeln!(w, "}}").unwrap();
+        writeln!(w).unwrap();
+    }
     for a in &plan.actions {
         match &a.event {
-            EventPlan::Declared { name, fields } => {
-                if name.is_empty() || emitted.contains(name) {
-                    continue;
-                }
-                emitted.push(name.clone());
-                writeln!(w, "/// The standard's `{name}` event.").unwrap();
-                writeln!(w, "#[event]").unwrap();
-                writeln!(w, "pub struct {name} {{").unwrap();
-                for (_, f, t, _) in fields {
-                    writeln!(w, "    pub {f}: {},", t.rust(&sn)).unwrap();
-                }
-                writeln!(w, "}}").unwrap();
-                writeln!(w).unwrap();
-            }
+            EventPlan::Declared { .. } => {}
             EventPlan::Legacy => {
                 writeln!(w, "/// Emitted when `{}` fires.", a.id).unwrap();
                 writeln!(w, "#[event]").unwrap();
@@ -346,6 +431,154 @@ pub fn entry_ty(state_id: &str) -> String {
 
 pub fn accounts_ty(a: &ActionPlan) -> String {
     format!("{}Accounts", a.camel)
+}
+
+pub fn view_accounts_ty(v: &ViewPlan) -> String {
+    format!("{}View", v.ap.camel)
+}
+
+/// The longest genesis string the `Metadata` account holds, in bytes.
+pub const MAX_STRING: usize = 128;
+
+pub fn view_needs_meta(v: &ViewPlan) -> bool {
+    matches!(v.value, ViewValue::Genesis(_) | ViewValue::ConcatId { .. })
+}
+
+/// Writes the PDA checks and loads of `ap`'s slots (all read).
+fn load_slots(w: &mut String, plan: &Plan, a: &ActionPlan, indent: &str) {
+    let sn = plan.struct_names();
+    for (i, s) in a.slots.iter().enumerate() {
+        let st = &plan.states[s.state];
+        let StateTy::Map { keys, .. } = &st.ty else {
+            unreachable!()
+        };
+        let mut seeds = vec![seed_const(&st.field)];
+        for (j, (k, t)) in s.keys.iter().zip(keys).enumerate() {
+            let src = match k {
+                KeyRef::Caller => "caller".to_string(),
+                KeyRef::Param(p) => a.params[*p].field.clone(),
+                KeyRef::Slot(x) => format!("s_{}", a.slots[*x].field),
+                KeyRef::Lit(l) => lit_rust(l),
+            };
+            seeds.push(key_bytes(w, &format!("kb_{}_{j}", s.field), &src, *t, indent));
+        }
+        writeln!(w, "{indent}// entry {}: {}", i, slot_src(plan, a, i)).unwrap();
+        writeln!(
+            w,
+            "{indent}rt::check_pda(&ctx.accounts.{f}, &[{}], program_id)?;",
+            seeds.join(", "),
+            f = s.field
+        )
+        .unwrap();
+        writeln!(
+            w,
+            "{indent}let s_{f}: {} = rt::load::<{}>(&ctx.accounts.{f}, program_id)?.value;",
+            st.ty.value_ty().rust(&sn),
+            entry_ty(&st.id),
+            f = s.field
+        )
+        .unwrap();
+    }
+}
+
+/// A declared view: an instruction that returns its value as return data.
+fn view_handler(w: &mut String, plan: &Plan, v: &ViewPlan) {
+    let sn = plan.struct_names();
+    let a = &v.ap;
+    let args: Vec<String> = a
+        .params
+        .iter()
+        .map(|p| format!(", {}: {}", p.field, p.ty.rust(&sn)))
+        .collect();
+    writeln!(
+        w,
+        "    /// View `{}` ({}): returns `{}` as return data.",
+        v.name, v.returns, plan_view_src(plan, v)
+    )
+    .unwrap();
+    if let Some((src, _, e)) = &v.require {
+        writeln!(w, "    /// Requires `{src}`, else `{e}`.").unwrap();
+    }
+    writeln!(
+        w,
+        "    pub fn {}<'info>(ctx: Context<'info, {}<'info>>{}) -> Result<{}> {{",
+        a.fn_name,
+        view_accounts_ty(v),
+        args.concat(),
+        v.rust_ret()
+    )
+    .unwrap();
+    writeln!(w, "        let program_id = ctx.program_id;").unwrap();
+    writeln!(w, "        let _ = program_id;").unwrap();
+    for p in &a.params {
+        if p.ty == Ty::U64 {
+            writeln!(w, "        require!({} <= rt::MAX, PflowError::MalformedBindings);", p.field).unwrap();
+        }
+    }
+    load_slots(w, plan, a, "        ");
+    if let Some((_, r, e)) = &v.require {
+        writeln!(w, "        let ok: Option<bool> = {};", bexpr(plan, a, r)).unwrap();
+        writeln!(w, "        require!(ok == Some(true), PflowError::{e});").unwrap();
+    }
+    let value = match &v.value {
+        ViewValue::Genesis(g) => {
+            let f = &plan.genesis[*g].field;
+            match v.rust_ret() {
+                "String" => format!("ctx.accounts.metadata.{f}.clone()"),
+                "u8" => format!("ctx.accounts.metadata.{f} as u8"),
+                _ => format!("ctx.accounts.metadata.{f}"),
+            }
+        }
+        ViewValue::ConcatId { base, param } => format!(
+            "rt::concat_id(&ctx.accounts.metadata.{}, {})",
+            plan.genesis[*base].field, a.params[*param].field
+        ),
+    };
+    writeln!(w, "        Ok({value})").unwrap();
+    writeln!(w, "    }}").unwrap();
+}
+
+fn plan_view_src(plan: &Plan, v: &ViewPlan) -> String {
+    match &v.value {
+        ViewValue::Genesis(g) => format!("${}", plan.genesis[*g].name),
+        ViewValue::ConcatId { base, param } => format!(
+            "concat(${}, {})",
+            plan.genesis[*base].name, v.ap.params[*param].name
+        ),
+    }
+}
+
+/// ERC-165 `supportsInterface`, as a view instruction. Solana has no
+/// ERC-165: the program answers the same question for the EVM interface
+/// ids its net declares (`Schema.interfaces`, IERC165 included), so a
+/// client written against the standard can ask it. `0xffffffff` is never
+/// supported, as EIP-165 requires.
+fn supports_interface(w: &mut String, plan: &Plan) {
+    let names: Vec<String> = plan.interfaces.iter().map(|(n, _)| n.clone()).collect();
+    writeln!(
+        w,
+        "    /// ERC-165 `supportsInterface(bytes4)`: true for {}.",
+        names.join(", ")
+    )
+    .unwrap();
+    writeln!(
+        w,
+        "    pub fn supports_interface(_ctx: Context<SupportsInterface>, interface_id: [u8; 4]) -> Result<bool> {{"
+    )
+    .unwrap();
+    writeln!(w, "        Ok(matches!(").unwrap();
+    writeln!(w, "            interface_id,").unwrap();
+    for (i, (n, id)) in plan.interfaces.iter().enumerate() {
+        let sep = if i + 1 == plan.interfaces.len() { "" } else { " |" };
+        writeln!(
+            w,
+            "            [0x{:02x}, 0x{:02x}, 0x{:02x}, 0x{:02x}]{sep} // {n}",
+            id[0], id[1], id[2], id[3]
+        )
+        .unwrap();
+    }
+    writeln!(w, "        ))").unwrap();
+    writeln!(w, "    }}").unwrap();
 }
 
 pub fn seed_const(field: &str) -> String {
@@ -407,6 +640,38 @@ fn initialize(w: &mut String, plan: &Plan) {
     )
     .unwrap();
     writeln!(w, "        let program_id = ctx.program_id;").unwrap();
+    if !plan.meta.is_empty() {
+        writeln!(w, "        {{").unwrap();
+        writeln!(w, "            let md = &mut ctx.accounts.metadata;").unwrap();
+        writeln!(w, "            md.bump = ctx.bumps.metadata;").unwrap();
+        for g in &plan.meta {
+            let p = &plan.genesis[*g];
+            if p.ty == Ty::Str {
+                writeln!(
+                    w,
+                    "            require!({}.len() <= MAX_STRING, PflowError::StringTooLong);",
+                    p.field
+                )
+                .unwrap();
+                writeln!(w, "            md.{f} = {f}.clone();", f = p.field).unwrap();
+            } else {
+                if plan
+                    .views
+                    .iter()
+                    .any(|v| v.rust_ret() == "u8" && matches!(v.value, ViewValue::Genesis(x) if x == *g))
+                {
+                    writeln!(
+                        w,
+                        "            require!({} <= u8::MAX as u64, PflowError::MalformedBindings);",
+                        p.field
+                    )
+                    .unwrap();
+                }
+                writeln!(w, "            md.{f} = {f};", f = p.field).unwrap();
+            }
+        }
+        writeln!(w, "        }}").unwrap();
+    }
     let iv = |v: &InitVal| -> String {
         match v {
             InitVal::Lit(l) => lit_rust(l),
@@ -467,6 +732,14 @@ fn initialize(w: &mut String, plan: &Plan) {
         )
         .unwrap();
         writeln!(w, "        }}").unwrap();
+    }
+    for e in &plan.genesis_events {
+        let fs: Vec<String> = e
+            .fields
+            .iter()
+            .map(|(_, f, _, l)| format!("{f}: {}", lit_rust(l)))
+            .collect();
+        writeln!(w, "        emit!({} {{ {} }});", e.name, fs.join(", ")).unwrap();
     }
     writeln!(w, "        Ok(())").unwrap();
     writeln!(w, "    }}").unwrap();
@@ -562,6 +835,14 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
     if let EventPlan::Declared { fields, .. } = &a.event {
         for (_, _, _, e) in fields {
             slots_in(a, e, &mut read);
+        }
+    }
+    for em in &a.emits {
+        for (_, _, _, e) in &em.fields {
+            slots_in(a, e, &mut read);
+        }
+        if let Some(c) = &em.when {
+            slots_in(a, c, &mut read);
         }
     }
     for b in &a.bindings {
@@ -742,8 +1023,12 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
             BindingSrc::Signature(p) => {
                 writeln!(
                     w,
-                    "        let {}: bool = rt::permit_signed(&ctx.accounts.instructions, program_id, NAME, &{}, &{}, {}, s_{}, {})?;",
+                    "        let {}: Pubkey = rt::permit_signer(&ctx.accounts.instructions, program_id, {}, &{}, &{}, {}, s_{}, {})?;",
                     b.field,
+                    match plan.meta_name() {
+                        Some(g) => format!("ctx.accounts.metadata.{}.as_bytes()", plan.genesis[g].field),
+                        None => "NAME".to_string(),
+                    },
                     a.params[p.owner].field,
                     a.params[p.spender].field,
                     a.params[p.value].field,
@@ -793,22 +1078,29 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
         }
     }
 
-    // 4. (b) the guard: every clause, then the first false one fails.
+    // 4. (b) the guard: every clause, in order. A false guard fails with
+    // the error of its first clause that does not hold (OpenZeppelin's
+    // check order, `firing::failing_clause`).
     if !a.clauses.is_empty() {
         for (n, c) in a.clauses.iter().enumerate() {
             writeln!(w, "        // guard clause {}: {}", n + 1, c.src).unwrap();
             writeln!(w, "        let g{}: Option<bool> = {};", n + 1, bexpr(plan, a, &c.expr))
                 .unwrap();
         }
+        let any_false: Vec<String> = (1..=a.clauses.len())
+            .map(|n| format!("g{n} == Some(false)"))
+            .collect();
+        writeln!(w, "        if {} {{", any_false.join(" || ")).unwrap();
         for (n, c) in a.clauses.iter().enumerate() {
             writeln!(
                 w,
-                "        require!(g{} != Some(false), PflowError::{});",
+                "            require!(g{} == Some(true), PflowError::{});",
                 n + 1,
                 c.error
             )
             .unwrap();
         }
+        writeln!(w, "        }}").unwrap();
         let all: Vec<String> = (1..=a.clauses.len())
             .map(|n| format!("g{n}.is_some()"))
             .collect();
@@ -833,6 +1125,28 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
                 )
                 .unwrap();
             }
+        }
+    }
+
+    for (k, em) in a.emits.iter().enumerate() {
+        match &em.when {
+            Some(c) => writeln!(
+                w,
+                "        let em{k}_on: bool = {} == Some(true);",
+                bexpr(plan, a, c)
+            )
+            .unwrap(),
+            None => writeln!(w, "        let em{k}_on: bool = true;").unwrap(),
+        }
+        for (_, f, t, e) in &em.fields {
+            writeln!(
+                w,
+                "        let em{k}_{}: {} = {};",
+                bare(f),
+                t.rust(&sn),
+                plain(plan, a, e, *t)
+            )
+            .unwrap();
         }
     }
 
@@ -1003,6 +1317,16 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
             }
             writeln!(w, "        emit!({}Event {{ {ev} }});", a.camel).unwrap();
         }
+    }
+    for (k, em) in a.emits.iter().enumerate() {
+        let fs: Vec<String> = em
+            .fields
+            .iter()
+            .map(|(_, f, _, _)| format!("{f}: em{k}_{}", bare(f)))
+            .collect();
+        writeln!(w, "        if em{k}_on {{").unwrap();
+        writeln!(w, "            emit!({} {{ {} }});", em.name, fs.join(", ")).unwrap();
+        writeln!(w, "        }}").unwrap();
     }
     writeln!(w, "        Ok(())").unwrap();
     writeln!(w, "    }}").unwrap();
@@ -1505,13 +1829,15 @@ fn instruction_at(d: &[u8], index: usize) -> Option<(Pubkey, &[u8])> {
     Some((program, d.get(at..at + len)?))
 }
 
-/// `signatureValid` (source: signature) for ERC-2612 `permit`: the
-/// instruction just before this one is an ed25519 program instruction
-/// verifying one signature, by `owner`, over [`permit_digest`]. The ed25519
-/// program has already checked the signature itself, or the transaction
-/// would have failed.
+/// `signer` (source: signature) for ERC-2612 `permit`: the key whose
+/// signature over [`permit_digest`] the ed25519 program verified in the
+/// instruction just before this one, as `ecrecover` gives the signer's
+/// address. The ed25519 program has already checked the signature itself,
+/// or the transaction would have failed. No such instruction, or one over
+/// another message, is `Pubkey::default()`: `address(0)`, as `ecrecover`
+/// returns for a malformed signature.
 #[allow(clippy::too_many_arguments)]
-pub fn permit_signed(
+pub fn permit_signer(
     instructions: &AccountInfo,
     program_id: &Pubkey,
     name: &[u8],
@@ -1520,21 +1846,21 @@ pub fn permit_signed(
     value: u64,
     nonce: u64,
     deadline: u64,
-) -> Result<bool> {
+) -> Result<Pubkey> {
     require_keys_eq!(instructions.key(), INSTRUCTIONS_ID, PflowError::WrongAccount);
     let digest = permit_digest(program_id, name, owner, spender, value, nonce, deadline);
     let d = instructions.try_borrow_data()?;
     let Some(current) = d.len().checked_sub(2).and_then(|at| u16_at(&d, at)) else {
-        return Ok(false);
+        return Ok(Pubkey::default());
     };
     if current == 0 {
-        return Ok(false);
+        return Ok(Pubkey::default());
     }
     let Some((program, data)) = instruction_at(&d, current - 1) else {
-        return Ok(false);
+        return Ok(Pubkey::default());
     };
     if program != ED25519_ID || data.first() != Some(&1) {
-        return Ok(false);
+        return Ok(Pubkey::default());
     }
     // One signature's offsets: signature, its instruction; public key, its
     // instruction; message, its size, its instruction. All in this one.
@@ -1542,13 +1868,28 @@ pub fn permit_signed(
     let (Some(_sig), Some(sig_ix), Some(pk), Some(pk_ix), Some(msg), Some(msg_len), Some(msg_ix)) =
         (off(0), off(1), off(2), off(3), off(4), off(5), off(6))
     else {
-        return Ok(false);
+        return Ok(Pubkey::default());
     };
     if sig_ix != 0xffff || pk_ix != 0xffff || msg_ix != 0xffff {
-        return Ok(false);
+        return Ok(Pubkey::default());
     }
-    let key_ok = data.get(pk..pk + 32) == Some(owner.as_ref());
     let msg_ok = msg_len == 32 && data.get(msg..msg + 32) == Some(&digest[..]);
-    Ok(key_ok && msg_ok)
+    if !msg_ok {
+        return Ok(Pubkey::default());
+    }
+    Ok(data
+        .get(pk..pk + 32)
+        .and_then(|k| Pubkey::try_from(k).ok())
+        .unwrap_or_default())
+}
+
+/// OpenZeppelin's `tokenURI` rule: the base followed by the decimal id, or
+/// the empty string when the base is empty.
+pub fn concat_id(base: &str, id: u64) -> String {
+    if base.is_empty() {
+        String::new()
+    } else {
+        format!("{base}{id}")
+    }
 }
 "#;

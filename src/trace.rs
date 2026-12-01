@@ -39,6 +39,15 @@ pub fn genesis_args(schema: &Schema) -> BTreeMap<String, Value> {
         .collect()
 }
 
+/// The walk's genesis arguments for a plan's parameters.
+pub fn plan_genesis_args(plan: &Plan) -> BTreeMap<String, Value> {
+    let all = walk::genesis_args();
+    plan.genesis
+        .iter()
+        .filter_map(|g| all.get(&g.name).map(|v| (g.name.clone(), v.clone())))
+        .collect()
+}
+
 /// A binding's zero, for an argument a proposal leaves out.
 pub fn zero_of(_plan: &Plan, t: Ty) -> Value {
     match t {
@@ -49,6 +58,7 @@ pub fn zero_of(_plan: &Plan, t: Ty) -> Value {
         Ty::Struct(_) => json!({}),
         Ty::VecU64 => json!([]),
         Ty::Bytes => json!([]),
+        Ty::Str => json!(""),
     }
 }
 
@@ -221,14 +231,14 @@ pub fn realize(plan: &Plan, ap: &ActionPlan, m: &Marking, b: &Bindings, clock_hi
                 Some(x) => json!(x),
                 None => proposed.clone(),
             },
-            BindingSrc::Signature(p) => {
-                let owner = b
-                    .get(&ap.params[p.owner].name)
-                    .and_then(Value::as_str)
-                    .unwrap_or(ZERO);
-                let want = proposed.as_bool().unwrap_or(false);
-                // The test signs with the owner's key; the zero address has none.
-                json!(want && owner != ZERO && !owner.is_empty())
+            BindingSrc::Signature(_) => {
+                // The test signs the permit with the proposed signer's key,
+                // so the program's recovered signer is that address; the
+                // zero address has no key, and is what no signature gives.
+                match proposed.as_str() {
+                    Some(a) if a.len() == 42 && a.starts_with("0x") => json!(a),
+                    _ => json!(ZERO),
+                }
             }
             BindingSrc::Callback(c) => {
                 let r = b
@@ -311,11 +321,13 @@ pub fn expected_error(
                 .map_err(|e| e.to_string())?
                 .ok_or("guard_false without a guard")?;
             let mc = firing::canonical(schema, m);
+            // The first clause that does not hold (false, or no value), as
+            // `firing::failing_clause` names it and OpenZeppelin checks.
             g.conjuncts()
                 .iter()
-                .position(|c| eval::eval_guard(c, schema, &mc, b) == Ok(false))
+                .position(|c| eval::eval_guard(c, schema, &mc, b) != Ok(true))
                 .map(|i| ap.clauses[i].error.clone())
-                .ok_or("guard_false, but no clause is false")?
+                .ok_or("guard_false, but every clause holds")?
         }
         other => return Err(format!("{} has no program error ({v})", other.as_str())),
     })
@@ -359,6 +371,156 @@ pub fn expected_event(
             json!({ "name": format!("{}Event", ap.camel), "fields": out })
         }
     })
+}
+
+/// The events a fired step emits after the declared one (`Action.emits`),
+/// each when its condition holds over the input marking.
+pub fn expected_emits(schema: &Schema, ap: &ActionPlan, m: &Marking, b: &Bindings) -> Result<Value, String> {
+    let action = schema.action_by_id(&ap.id).unwrap();
+    let mc = firing::canonical(schema, m);
+    let eval_text = |src: &str| -> Result<Value, String> {
+        let node = pflow_tokenmodel::guard::compile(src)
+            .map_err(|e| e.to_string())?
+            .ok_or("empty expression")?;
+        let node = acl::desugar(&node, schema).map_err(|e| e.to_string())?;
+        eval::eval_value(&node, schema, &mc, b).map_err(|e| format!("{src}: {e}"))
+    };
+    let mut out = Vec::new();
+    for (em, plan_em) in action.emits.iter().zip(&ap.emits) {
+        if !em.when.trim().is_empty() && eval_text(&em.when)? != json!(true) {
+            continue;
+        }
+        let mut fields = Map::new();
+        for (pname, _, _, _) in &plan_em.fields {
+            fields.insert(pname.clone(), eval_text(&em.bindings[pname])?);
+        }
+        out.push(json!({"name": plan_em.name, "fields": fields}));
+    }
+    Ok(json!(out))
+}
+
+/// The events `initialize` emits (`Schema.genesis_events`).
+pub fn genesis_events(plan: &Plan) -> Value {
+    use crate::plan::Lit;
+    let lit = |l: &Lit| match l {
+        Lit::Int(n) => json!(n),
+        Lit::Bool(b) => json!(b),
+        Lit::ZeroAddress => json!(ZERO),
+        Lit::Bytes32(x) => json!(format!("0x{}", x.iter().map(|b| format!("{b:02x}")).collect::<String>())),
+    };
+    json!(plan
+        .genesis_events
+        .iter()
+        .map(|e| {
+            let fields: Map<String, Value> = e
+                .fields
+                .iter()
+                .map(|(n, _, _, l)| (n.clone(), lit(l)))
+                .collect();
+            json!({"name": e.name, "fields": fields})
+        })
+        .collect::<Vec<_>>())
+}
+
+/// What each declared view returns over the marking `m` of the
+/// instantiated schema `inst`, for the calls the harness makes: each view
+/// without parameters once; one with an id for an id the marking holds and
+/// for one it does not. And the ERC-165 answers: every declared interface,
+/// `0xffffffff` (never) and `0x00000000`.
+pub fn view_checks(plan: &Plan, inst: &Schema, m: &Marking) -> Result<Value, String> {
+    let mc = firing::canonical(inst, m);
+    // Integer ids the marking holds as a map's first key.
+    let mut ids: BTreeSet<i64> = BTreeSet::new();
+    for st in &plan.states {
+        if let StateTy::Map { keys, .. } = &st.ty {
+            if keys.first() == Some(&Ty::U64) {
+                if let Some(o) = mc.get(&st.id).and_then(Value::as_object) {
+                    ids.extend(o.keys().filter_map(|k| k.parse::<i64>().ok()));
+                }
+            }
+        }
+    }
+    let unknown = ids.iter().next_back().map_or(1, |x| x + 1);
+    let mut calls = Vec::new();
+    for v in &plan.views {
+        let decl = inst
+            .views
+            .iter()
+            .find(|d| d.name == v.name)
+            .ok_or_else(|| format!("view {} is not in the instantiated schema", v.name))?;
+        let arg_sets: Vec<Bindings> = match v.ap.params.as_slice() {
+            [] => vec![Bindings::new()],
+            [p] if p.ty == Ty::U64 => {
+                let mut sets = Vec::new();
+                for id in ids.iter().take(1).chain(std::iter::once(&unknown)) {
+                    let mut b = Bindings::new();
+                    b.insert(p.name.clone(), json!(id));
+                    sets.push(b);
+                }
+                sets
+            }
+            _ => return Err(format!("view {}: only no parameters or one integer id are checked", v.name)),
+        };
+        for b in arg_sets {
+            let mut full = b.clone();
+            full.insert("caller".into(), json!(ZERO));
+            let expect = match &v.require {
+                Some((src, _, err)) => {
+                    let node = pflow_tokenmodel::guard::compile(src)
+                        .map_err(|e| e.to_string())?
+                        .ok_or("empty require")?;
+                    let node = acl::desugar(&node, inst).map_err(|e| e.to_string())?;
+                    if eval::eval_guard(&node, inst, &mc, &full) != Ok(true) {
+                        Some(json!({"err": err}))
+                    } else {
+                        None
+                    }
+                }
+                None => None,
+            };
+            let expect = match expect {
+                Some(e) => e,
+                None => json!({"ok": declared_view_value(&decl.value, &b)?}),
+            };
+            calls.push(json!({"view": v.name, "args": b, "expect": expect}));
+        }
+    }
+    let mut ifaces: Vec<Value> = plan
+        .interfaces
+        .iter()
+        .map(|(n, id)| json!({"name": n, "id": hex4(id), "expect": true}))
+        .collect();
+    if !plan.interfaces.is_empty() {
+        for probe in [[0xff; 4], [0u8; 4]] {
+            if !plan.interfaces.iter().any(|(_, id)| *id == probe) {
+                ifaces.push(json!({"name": null, "id": hex4(&probe), "expect": false}));
+            }
+        }
+    }
+    Ok(json!({"views": calls, "interfaces": ifaces}))
+}
+
+fn hex4(id: &[u8; 4]) -> String {
+    format!("0x{}", id.iter().map(|b| format!("{b:02x}")).collect::<String>())
+}
+
+/// An instantiated view's value (`"Pflow Token"`, `18`,
+/// `concat("https://..", tokenId)`) for the arguments `b`.
+fn declared_view_value(text: &str, b: &Bindings) -> Result<Value, String> {
+    let t = text.trim();
+    if let Some(inner) = t.strip_prefix("concat(").and_then(|r| r.strip_suffix(')')) {
+        let (base, arg) = inner
+            .rsplit_once(',')
+            .ok_or_else(|| format!("{t}: not concat(base, id)"))?;
+        let base: String =
+            serde_json::from_str(base.trim()).map_err(|e| format!("{t}: base: {e}"))?;
+        let id = b
+            .get(arg.trim())
+            .and_then(Value::as_i64)
+            .ok_or_else(|| format!("{t}: no integer {}", arg.trim()))?;
+        return Ok(json!(if base.is_empty() { String::new() } else { format!("{base}{id}") }));
+    }
+    serde_json::from_str(t).map_err(|e| format!("view value {t}: {e}"))
 }
 
 /// Per-action counts in a trace: accepted, refused by error; and the net's
@@ -539,7 +701,18 @@ fn trace_seed(
         let tries = if cov.ok.get(&t).copied().unwrap_or(0) == 0 { 40 } else { 1 };
         let mut attempt = None;
         for _ in 0..tries {
-            let proposed = walk::propose_bindings(&mut rng, &rt, &t);
+            // The zero address cannot sign a transaction: a proposal with it
+            // as the caller is proposed again (the walk's pool includes it).
+            let mut proposed = walk::propose_bindings(&mut rng, &rt, &t);
+            for _ in 0..64 {
+                if proposed.get("caller").and_then(Value::as_str) != Some(ZERO) {
+                    break;
+                }
+                proposed = walk::propose_bindings(&mut rng, &rt, &t);
+            }
+            if proposed.get("caller").and_then(Value::as_str) == Some(ZERO) {
+                return Err(format!("step {i} ({t}): the walk proposes only the zero address as the caller"));
+            }
             let b = complete(plan, ap, &proposed);
             let r = realize(plan, ap, &before, &b, clock);
             let out = firing::propose(&inst, &capacity, &before, &t, &r.bindings, &Native);
@@ -552,10 +725,12 @@ fn trace_seed(
         let (r, out) = attempt.unwrap();
         clock = r.clock;
         let bindings = r.bindings;
+        let mut emitted = json!([]);
         let (expect, event, after) = match out {
             Ok(next) => {
                 seq += 1;
                 let ev = expected_event(plan, &inst, ap, &before, &bindings, seq)?;
+                emitted = expected_emits(&inst, ap, &before, &bindings)?;
                 rt.set_marking_json(&next);
                 *cov.ok.entry(t.clone()).or_default() += 1;
                 check(&next, Some(i), &mut cov);
@@ -587,22 +762,23 @@ fn trace_seed(
             "clock": clock,
             "expect": expect,
             "event": event,
+            "emitted": emitted,
             "changes": changes,
         }));
         i += 1;
     }
-    let universe: Map<String, Value> = keys
-        .into_iter()
-        .map(|(k, v)| (k, json!(v.into_iter().collect::<Vec<_>>())))
-        .collect();
-    let _ = universe;
+    let last = firing::canonical(&inst, &rt.marking_json());
+    let checks = view_checks(plan, &inst, &last)?;
     let trace = json!({
         "program": plan.crate_name,
         "net": plan.net_id,
         "genesis_args": args,
         "genesis": genesis,
+        "genesis_events": genesis_events(plan),
         "addresses": addrs,
         "steps": steps,
+        "views": checks["views"],
+        "interfaces": checks["interfaces"],
     });
     let complete = done(&cov);
     Ok((trace, cov, complete))

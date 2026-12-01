@@ -73,8 +73,10 @@ pub mod coffeeshop {
         let g1: Option<bool> = rt::not(Some(to == Pubkey::default()));
         // guard clause 2: (price >= 3)
         let g2: Option<bool> = rt::ge(Some(price as i64), Some(3i64));
-        require!(g1 != Some(false), PflowError::ServeGuard1);
-        require!(g2 != Some(false), PflowError::ServeGuard2);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::ServeGuard1);
+            require!(g2 == Some(true), PflowError::ServeGuard2);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         ctx.accounts.marking.cups = rt::debit(ctx.accounts.marking.cups, 1)?;
         // output arc served[to]
@@ -106,8 +108,10 @@ pub mod coffeeshop {
         let g1: Option<bool> = Some(caller == to);
         // guard clause 2: (served[to] >= 1)
         let g2: Option<bool> = rt::ge(Some(s_served_to as i64), Some(1i64));
-        require!(g1 != Some(false), PflowError::RefundGuard1);
-        require!(g2 != Some(false), PflowError::RefundGuard2);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::RefundGuard1);
+            require!(g2 == Some(true), PflowError::RefundGuard2);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         // input arc served[to]
         {
@@ -326,6 +330,8 @@ pub enum PflowError {
     MalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
     GuardError,
+    #[msg("a genesis string is longer than the Metadata account holds")]
+    StringTooLong,
     #[msg("(to != address(0))")]
     ServeGuard1,
     #[msg("(price >= 3)")]

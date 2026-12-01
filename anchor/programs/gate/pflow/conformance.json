@@ -20,6 +20,7 @@
       "name": "gate-step",
       "net": "pflow-cel/Gate",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "caller": "0x000000000000000000000000000000000000c0de",
@@ -60,6 +61,7 @@
       "name": "gate-step-inhibited",
       "net": "pflow-cel/Gate",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "NotEnabled"
@@ -89,6 +91,7 @@
       "name": "gate-step-read-short",
       "net": "pflow-cel/Gate",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "NotEnabled"
@@ -118,6 +121,7 @@
       "name": "gate-step-read-consumed",
       "net": "pflow-cel/Gate",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "caller": "0x000000000000000000000000000000000000c0de",
@@ -158,6 +162,7 @@
       "name": "gate-step-tampered",
       "net": "pflow-cel/Gate",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "caller": "0x000000000000000000000000000000000000c0de",
@@ -198,6 +203,7 @@
       "name": "gate-pair-short",
       "net": "pflow-cel/Gate",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "NotEnabled"
@@ -227,6 +233,7 @@
       "name": "gate-pair-over-capacity",
       "net": "pflow-cel/Gate",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "CapacityExceeded"
@@ -254,6 +261,7 @@
       "name": "gate-cycle-at-capacity",
       "net": "pflow-cel/Gate",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "caller": "0x000000000000000000000000000000000000c0de",
@@ -294,6 +302,7 @@
       "name": "gate-refill-at-capacity",
       "net": "pflow-cel/Gate",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "CapacityExceeded"
@@ -316,6 +325,6 @@
       "why": "malformed_marking at ready: in: want a non-negative integer"
     }
   ],
-  "suite": "pflow-cel/conformance.json@2",
-  "vectors_sha256": "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b"
+  "suite": "pflow-cel/conformance.json@3",
+  "vectors_sha256": "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418"
 }

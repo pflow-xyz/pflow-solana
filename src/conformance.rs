@@ -27,8 +27,9 @@
 //! A vector that cannot be made as a call to a typed instruction (an
 //! unknown transition, a malformed marking, a negative amount, a missing
 //! or unknown argument, a declared binding the program computes itself
-//! left out) is never sent. It agrees iff the vector says the firing is
-//! invalid.
+//! left out, a caller that is the zero address and so cannot sign) is
+//! never sent: it is `not_a_contract_call`, as pflow-solidity reports it,
+//! neither an agreement nor a disagreement.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -46,7 +47,7 @@ pub const VECTORS: &str = include_str!("../testdata/conformance.json");
 
 /// sha256 of [`VECTORS`]. A change to the file fails generation, `check`
 /// and the tests until the new vectors are reviewed and this is updated.
-pub const VECTORS_SHA256: &str = "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b";
+pub const VECTORS_SHA256: &str = "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418";
 
 /// Where the vectors come from, for messages.
 pub const VECTORS_SOURCE: &str = "pflow-rs crates/pflow-cel/testdata/conformance.json";
@@ -244,6 +245,7 @@ fn check_arg(plan: &Plan, t: Ty, v: &Value) -> Result<(), String> {
             Ok(())
         }
         Ty::Bytes => Ok(()),
+        Ty::Str => v.as_str().map(|_| ()).ok_or_else(|| format!("{v} is not a string")),
     }
 }
 
@@ -343,6 +345,8 @@ pub struct Case {
     pub name: String,
     pub transition: String,
     pub expect: String,
+    /// The program's verdict (`valid` or the violation kind), for a call.
+    pub contract: String,
     pub encodable: bool,
     pub agrees: bool,
     pub why: String,
@@ -391,32 +395,42 @@ pub fn cases(plan: &Plan, schema: &Schema) -> Result<Option<(String, Vec<Case>)>
         case.insert("net".into(), json!(net));
         case.insert("transition".into(), json!(t));
         case.insert("expect".into(), f["expect"].clone());
+        let mut contract = String::new();
         let (encodable, agrees, why) = match as_call(plan, &mine, f) {
+            // Not a call the program can receive (as pflow-solidity's
+            // `not_a_contract_call`): neither agreement nor disagreement.
             Err(why) => {
                 case.insert("encodable".into(), json!(false));
                 case.insert("why".into(), json!(why));
-                (false, expect != "valid", why)
+                (false, true, why)
             }
             Ok((m, b)) => {
                 let ap = plan.actions.iter().find(|a| a.id == t).unwrap();
                 let r = trace::realize(plan, ap, &m, &b, 0);
                 let caps = BTreeMap::new();
                 let out = firing::propose(&mine, &caps, &m, &t, &r.bindings, &Native);
-                let (result, marking, event) = match &out {
+                let (result, marking, event, emitted) = match &out {
                     Ok(next) => (
                         "ok".to_string(),
                         json!(next),
                         trace::expected_event(plan, &mine, ap, &m, &r.bindings, 1)?,
+                        trace::expected_emits(&mine, ap, &m, &r.bindings)?,
                     ),
                     Err(viol) => (
                         trace::expected_error(plan, &mine, ap, &m, &r.bindings, viol)
                             .map_err(|e| format!("vector {name}: {e}"))?,
                         Value::Null,
                         Value::Null,
+                        json!([]),
                     ),
                 };
                 let got = verdict_of(plan, &result);
-                let agrees = match expect.as_str() {
+                contract = got.to_string();
+                // A refusal the standard names a custom error for must fail
+                // with that error (an Anchor error code per OZ error name).
+                let want_error = f["expect"]["error"].as_str().unwrap_or("");
+                let error_ok = want_error.is_empty() || result == want_error;
+                let agrees = error_ok && match expect.as_str() {
                     "valid" => {
                         got == "valid" && {
                             let want: Marking = serde_json::from_value(f["marking_out"].clone())
@@ -447,6 +461,9 @@ pub fn cases(plan: &Plan, schema: &Schema) -> Result<Option<(String, Vec<Case>)>
                         .map(|(k, (a, b))| format!("{k}: vector {a}, chain {b}"))
                         .collect();
                     let mut w = format!("the program would end {result} ({got}), the vector says {expect}");
+                    if !error_ok {
+                        w.push_str(&format!(" with {want_error}"));
+                    }
                     if !rc.is_empty() {
                         w.push_str(&format!(" [recomputed {}; clock {}]", rc.join("; "), r.clock));
                     }
@@ -466,7 +483,7 @@ pub fn cases(plan: &Plan, schema: &Schema) -> Result<Option<(String, Vec<Case>)>
                 );
                 case.insert(
                     "predicted".into(),
-                    json!({"result": result, "marking": marking, "event": event}),
+                    json!({"result": result, "marking": marking, "event": event, "emitted": emitted}),
                 );
                 (true, agrees, why)
             }
@@ -493,6 +510,7 @@ pub fn cases(plan: &Plan, schema: &Schema) -> Result<Option<(String, Vec<Case>)>
             name: name.clone(),
             transition: t,
             expect,
+            contract,
             encodable,
             agrees,
             why,

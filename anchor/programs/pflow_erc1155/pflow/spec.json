@@ -47,6 +47,7 @@
       },
       "fn": "burn",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -159,6 +160,7 @@
       },
       "fn": "burn_batch",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -211,6 +213,7 @@
       },
       "fn": "grant_role",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -300,6 +303,7 @@
       },
       "fn": "mint",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [
@@ -424,6 +428,7 @@
       },
       "fn": "mint_batch",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [
@@ -483,6 +488,7 @@
       },
       "fn": "renounce_role",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -535,6 +541,7 @@
       },
       "fn": "revoke_role",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -660,6 +667,7 @@
       },
       "fn": "safe_batch_transfer_from",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [
@@ -742,6 +750,7 @@
       },
       "fn": "safe_transfer_from",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [
@@ -823,6 +832,7 @@
       },
       "fn": "set_approval_for_all",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -880,148 +890,183 @@
     },
     {
       "code": 6007,
+      "kind": "malformed_bindings",
+      "name": "StringTooLong"
+    },
+    {
+      "code": 6008,
       "kind": "unauthorized",
       "name": "AccessControlUnauthorizedAccount"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "kind": "guard_false",
       "name": "AccessControlBadConfirmation"
     },
     {
-      "code": 6009,
+      "code": 6010,
       "kind": "guard_false",
       "name": "ERC1155InsufficientBalance"
     },
     {
-      "code": 6010,
-      "kind": "declared",
-      "name": "ERC1155InvalidSender"
-    },
-    {
       "code": 6011,
-      "kind": "declared",
-      "name": "ERC1155InvalidReceiver"
+      "kind": "guard_false",
+      "name": "ERC1155InvalidSender"
     },
     {
       "code": 6012,
       "kind": "guard_false",
-      "name": "ERC1155MissingApprovalForAll"
+      "name": "ERC1155InvalidReceiver"
     },
     {
       "code": 6013,
       "kind": "guard_false",
-      "name": "ERC1155InvalidOperator"
+      "name": "ERC1155MissingApprovalForAll"
     },
     {
       "code": 6014,
       "kind": "guard_false",
-      "name": "ERC1155InvalidArrayLength"
+      "name": "ERC1155InvalidOperator"
     },
     {
       "code": 6015,
       "kind": "guard_false",
-      "name": "GrantRoleGuard1"
+      "name": "ERC1155InvalidArrayLength"
     },
     {
       "code": 6016,
       "kind": "guard_false",
-      "name": "RevokeRoleGuard1"
+      "name": "GrantRoleGuard1"
     },
     {
       "code": 6017,
       "kind": "guard_false",
-      "name": "RenounceRoleGuard2"
+      "name": "RevokeRoleGuard1"
     },
     {
       "code": 6018,
       "kind": "guard_false",
-      "name": "SafeTransferFromGuard1"
+      "name": "RenounceRoleGuard2"
+    }
+  ],
+  "events": [
+    {
+      "fields": [
+        [
+          "role",
+          "bytes32"
+        ],
+        [
+          "account",
+          "address"
+        ],
+        [
+          "sender",
+          "address"
+        ]
+      ],
+      "name": "RoleGranted"
     },
     {
-      "code": 6019,
-      "kind": "guard_false",
-      "name": "SafeTransferFromGuard2"
+      "fields": [
+        [
+          "role",
+          "bytes32"
+        ],
+        [
+          "account",
+          "address"
+        ],
+        [
+          "sender",
+          "address"
+        ]
+      ],
+      "name": "RoleRevoked"
     },
     {
-      "code": 6020,
-      "kind": "guard_false",
-      "name": "SafeTransferFromGuard5"
+      "fields": [
+        [
+          "operator",
+          "address"
+        ],
+        [
+          "from",
+          "address"
+        ],
+        [
+          "to",
+          "address"
+        ],
+        [
+          "id",
+          "u64"
+        ],
+        [
+          "value",
+          "u64"
+        ]
+      ],
+      "name": "TransferSingle"
     },
     {
-      "code": 6021,
-      "kind": "guard_false",
-      "name": "SafeBatchTransferFromGuard1"
+      "fields": [
+        [
+          "operator",
+          "address"
+        ],
+        [
+          "from",
+          "address"
+        ],
+        [
+          "to",
+          "address"
+        ],
+        [
+          "ids",
+          "vec_u64"
+        ],
+        [
+          "values",
+          "vec_u64"
+        ]
+      ],
+      "name": "TransferBatch"
     },
     {
-      "code": 6022,
-      "kind": "guard_false",
-      "name": "SafeBatchTransferFromGuard2"
+      "fields": [
+        [
+          "account",
+          "address"
+        ],
+        [
+          "operator",
+          "address"
+        ],
+        [
+          "approved",
+          "bool"
+        ]
+      ],
+      "name": "ApprovalForAll"
     },
     {
-      "code": 6023,
-      "kind": "guard_false",
-      "name": "SafeBatchTransferFromGuard3"
-    },
-    {
-      "code": 6024,
-      "kind": "guard_false",
-      "name": "SafeBatchTransferFromGuard5"
-    },
-    {
-      "code": 6025,
-      "kind": "guard_false",
-      "name": "MintGuard1"
-    },
-    {
-      "code": 6026,
-      "kind": "guard_false",
-      "name": "MintGuard2"
-    },
-    {
-      "code": 6027,
-      "kind": "guard_false",
-      "name": "MintBatchGuard1"
-    },
-    {
-      "code": 6028,
-      "kind": "guard_false",
-      "name": "MintBatchGuard2"
-    },
-    {
-      "code": 6029,
-      "kind": "guard_false",
-      "name": "MintBatchGuard3"
-    },
-    {
-      "code": 6030,
-      "kind": "guard_false",
-      "name": "BurnGuard1"
-    },
-    {
-      "code": 6031,
-      "kind": "guard_false",
-      "name": "BurnGuard2"
-    },
-    {
-      "code": 6032,
-      "kind": "guard_false",
-      "name": "BurnGuard3"
-    },
-    {
-      "code": 6033,
-      "kind": "guard_false",
-      "name": "BurnBatchGuard1"
-    },
-    {
-      "code": 6034,
-      "kind": "guard_false",
-      "name": "BurnBatchGuard2"
-    },
-    {
-      "code": 6035,
-      "kind": "guard_false",
-      "name": "BurnBatchGuard3"
+      "fields": [
+        [
+          "role",
+          "bytes32"
+        ],
+        [
+          "previousAdminRole",
+          "bytes32"
+        ],
+        [
+          "newAdminRole",
+          "bytes32"
+        ]
+      ],
+      "name": "RoleAdminChanged"
     }
   ],
   "genesis": [
@@ -1032,8 +1077,17 @@
     {
       "name": "minter",
       "ty": "address"
+    },
+    {
+      "name": "uri",
+      "ty": "string"
     }
   ],
+  "genesis_args": {
+    "defaultAdmin": "0x00000000000000000000000000000000000000a1",
+    "minter": "0x00000000000000000000000000000000000000a2",
+    "uri": "https://pflow.xyz/token/{id}.json"
+  },
   "init_entries": [
     {
       "keys": [
@@ -1058,8 +1112,18 @@
       "state": "roles"
     }
   ],
+  "interfaces": true,
+  "metadata": [
+    [
+      "uri",
+      "string"
+    ]
+  ],
   "name": "pflow_erc1155",
   "net": "pflow/ERC1155",
+  "permit_domain": {
+    "lit": "pflow_erc1155"
+  },
   "program": "pflow_erc1155",
   "program_id": "H21BpRzifXDT94h8v77rxCGi9TzgTY7bPQ3Ba8K4geRu",
   "states": [
@@ -1112,5 +1176,20 @@
       "ty": "u64"
     }
   ],
-  "structs": {}
+  "structs": {},
+  "views": [
+    {
+      "args": [
+        {
+          "name": "id",
+          "ty": "u64"
+        }
+      ],
+      "fn": "uri",
+      "metadata": true,
+      "name": "uri",
+      "returns": "string",
+      "slots": []
+    }
+  ]
 }

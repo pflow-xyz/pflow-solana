@@ -19,6 +19,7 @@
       },
       "fn": "cycle",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -44,6 +45,7 @@
       },
       "fn": "pair",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -69,6 +71,7 @@
       },
       "fn": "refill",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -94,6 +97,7 @@
       },
       "fn": "step",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -136,12 +140,24 @@
       "code": 6006,
       "kind": "guard_error",
       "name": "GuardError"
+    },
+    {
+      "code": 6007,
+      "kind": "malformed_bindings",
+      "name": "StringTooLong"
     }
   ],
+  "events": [],
   "genesis": [],
+  "genesis_args": {},
   "init_entries": [],
+  "interfaces": false,
+  "metadata": [],
   "name": "gate",
   "net": "gate",
+  "permit_domain": {
+    "lit": "gate"
+  },
   "program": "gate",
   "program_id": "4d7jkdCYyhcFz6fPP7isgupfcPSEWhoqcfyyzDrdrFF4",
   "states": [
@@ -166,5 +182,6 @@
       "ty": "u64"
     }
   ],
-  "structs": {}
+  "structs": {},
+  "views": []
 }

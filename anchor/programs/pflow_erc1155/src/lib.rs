@@ -16,6 +16,10 @@ declare_id!("H21BpRzifXDT94h8v77rxCGi9TzgTY7bPQ3Ba8K4geRu");
 pub const NAME: &[u8] = b"pflow_erc1155";
 /// Seed of the marking account.
 pub const MARKING_SEED: &[u8] = b"marking";
+/// Seed of the metadata account (the genesis values the views return).
+pub const METADATA_SEED: &[u8] = b"metadata";
+/// The longest genesis string the metadata account holds, in bytes.
+pub const MAX_STRING: usize = 128;
 /// Seed prefix of `roles` entries.
 pub const ROLES_SEED: &[u8] = b"roles";
 /// Seed prefix of `roleAdmin` entries.
@@ -32,8 +36,14 @@ pub mod pflow_erc1155 {
     use super::*;
 
     /// Creates the marking: the net's initial values, with its genesis parameters.
-    pub fn initialize(ctx: Context<Initialize>, default_admin: Pubkey, minter: Pubkey) -> Result<()> {
+    pub fn initialize(ctx: Context<Initialize>, default_admin: Pubkey, minter: Pubkey, uri: String) -> Result<()> {
         let program_id = ctx.program_id;
+        {
+            let md = &mut ctx.accounts.metadata;
+            md.bump = ctx.bumps.metadata;
+            require!(uri.len() <= MAX_STRING, PflowError::StringTooLong);
+            md.uri = uri.clone();
+        }
         {
             let m = &mut ctx.accounts.marking;
             m.event_sequence = 0;
@@ -51,6 +61,7 @@ pub mod pflow_erc1155 {
             let bump = rt::check_pda(&ctx.accounts.init_roles_1, &[ROLES_SEED, k0.as_ref(), k1.as_ref()], program_id)?;
             rt::store(&ctx.accounts.init_roles_1, &RolesEntry { value: true }, &[ROLES_SEED, k0.as_ref(), k1.as_ref(), &[bump]], &ctx.accounts.caller, program_id)?;
         }
+        emit!(RoleAdminChanged { role: [159u8, 45u8, 240u8, 254u8, 210u8, 199u8, 118u8, 72u8, 222u8, 88u8, 96u8, 164u8, 204u8, 80u8, 140u8, 208u8, 129u8, 140u8, 133u8, 184u8, 184u8, 161u8, 171u8, 76u8, 238u8, 239u8, 141u8, 152u8, 28u8, 137u8, 86u8, 166u8], previous_admin_role: [0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], new_admin_role: [0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8] });
         Ok(())
     }
 
@@ -81,7 +92,9 @@ pub mod pflow_erc1155 {
         require!(access.is_some(), PflowError::GuardError);
         // guard clause 1: (!roles[role][account])
         let g1: Option<bool> = rt::not(Some(s_roles_role_account));
-        require!(g1 != Some(false), PflowError::GrantRoleGuard1);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::GrantRoleGuard1);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = account;
@@ -125,7 +138,9 @@ pub mod pflow_erc1155 {
         require!(access.is_some(), PflowError::GuardError);
         // guard clause 1: roles[role][account]
         let g1: Option<bool> = Some(s_roles_role_account);
-        require!(g1 != Some(false), PflowError::RevokeRoleGuard1);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::RevokeRoleGuard1);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = account;
@@ -157,8 +172,10 @@ pub mod pflow_erc1155 {
         let g1: Option<bool> = Some(caller_confirmation == caller);
         // guard clause 2: roles[role][callerConfirmation]
         let g2: Option<bool> = Some(s_roles_role_caller_confirmation);
-        require!(g1 != Some(false), PflowError::AccessControlBadConfirmation);
-        require!(g2 != Some(false), PflowError::RenounceRoleGuard2);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::AccessControlBadConfirmation);
+            require!(g2 == Some(true), PflowError::RenounceRoleGuard2);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = caller_confirmation;
@@ -175,7 +192,7 @@ pub mod pflow_erc1155 {
         Ok(())
     }
 
-    /// Transition `safeTransferFrom`, guard `from != address(0) && to != address(0) && (caller == from || operatorApprovals[from][caller]) && balances[id][from] >= value && receiverAccepted`.
+    /// Transition `safeTransferFrom`, guard `(caller == from || operatorApprovals[from][caller]) && to != address(0) && from != address(0) && balances[id][from] >= value && receiverAccepted`.
     pub fn safe_transfer_from<'info>(ctx: Context<'info, SafeTransferFromAccounts<'info>>, from: Pubkey, to: Pubkey, id: u64, value: u64, data: Vec<u8>) -> Result<()> {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
@@ -208,21 +225,23 @@ pub mod pflow_erc1155 {
             rt::push(&mut payload, &data);
             rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [242u8, 58u8, 110u8, 97u8], payload)?
         };
-        // guard clause 1: (from != address(0))
-        let g1: Option<bool> = rt::not(Some(from == Pubkey::default()));
+        // guard clause 1: ((caller == from) || operatorApprovals[from][caller])
+        let g1: Option<bool> = rt::or(Some(caller == from), Some(s_operator_approvals_from_caller));
         // guard clause 2: (to != address(0))
         let g2: Option<bool> = rt::not(Some(to == Pubkey::default()));
-        // guard clause 3: ((caller == from) || operatorApprovals[from][caller])
-        let g3: Option<bool> = rt::or(Some(caller == from), Some(s_operator_approvals_from_caller));
+        // guard clause 3: (from != address(0))
+        let g3: Option<bool> = rt::not(Some(from == Pubkey::default()));
         // guard clause 4: (balances[id][from] >= value)
         let g4: Option<bool> = rt::ge(Some(s_balances_id_from as i64), Some(value as i64));
         // guard clause 5: receiverAccepted
         let g5: Option<bool> = Some(b_receiver_accepted);
-        require!(g1 != Some(false), PflowError::SafeTransferFromGuard1);
-        require!(g2 != Some(false), PflowError::SafeTransferFromGuard2);
-        require!(g3 != Some(false), PflowError::ERC1155MissingApprovalForAll);
-        require!(g4 != Some(false), PflowError::ERC1155InsufficientBalance);
-        require!(g5 != Some(false), PflowError::SafeTransferFromGuard5);
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) || g5 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC1155MissingApprovalForAll);
+            require!(g2 == Some(true), PflowError::ERC1155InvalidReceiver);
+            require!(g3 == Some(true), PflowError::ERC1155InvalidSender);
+            require!(g4 == Some(true), PflowError::ERC1155InsufficientBalance);
+            require!(g5 == Some(true), PflowError::ERC1155InvalidReceiver);
+        }
         require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some() && g5.is_some(), PflowError::GuardError);
         let ev_operator: Pubkey = caller;
         let ev_from: Pubkey = from;
@@ -248,7 +267,7 @@ pub mod pflow_erc1155 {
         Ok(())
     }
 
-    /// Transition `safeBatchTransferFrom`, guard `from != address(0) && to != address(0) && (caller == from || operatorApprovals[from][caller]) && len(ids) == len(values) && receiverAccepted`.
+    /// Transition `safeBatchTransferFrom`, guard `(caller == from || operatorApprovals[from][caller]) && to != address(0) && from != address(0) && len(ids) == len(values) && receiverAccepted`.
     pub fn safe_batch_transfer_from<'info>(ctx: Context<'info, SafeBatchTransferFromAccounts<'info>>, from: Pubkey, to: Pubkey, ids: Vec<u64>, values: Vec<u64>, data: Vec<u8>) -> Result<()> {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
@@ -270,21 +289,23 @@ pub mod pflow_erc1155 {
             rt::push(&mut payload, &data);
             rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [188u8, 25u8, 124u8, 129u8], payload)?
         };
-        // guard clause 1: (from != address(0))
-        let g1: Option<bool> = rt::not(Some(from == Pubkey::default()));
+        // guard clause 1: ((caller == from) || operatorApprovals[from][caller])
+        let g1: Option<bool> = rt::or(Some(caller == from), Some(s_operator_approvals_from_caller));
         // guard clause 2: (to != address(0))
         let g2: Option<bool> = rt::not(Some(to == Pubkey::default()));
-        // guard clause 3: ((caller == from) || operatorApprovals[from][caller])
-        let g3: Option<bool> = rt::or(Some(caller == from), Some(s_operator_approvals_from_caller));
+        // guard clause 3: (from != address(0))
+        let g3: Option<bool> = rt::not(Some(from == Pubkey::default()));
         // guard clause 4: (len(ids) == len(values))
         let g4: Option<bool> = rt::eq(Some(ids.len() as i64), Some(values.len() as i64));
         // guard clause 5: receiverAccepted
         let g5: Option<bool> = Some(b_receiver_accepted);
-        require!(g1 != Some(false), PflowError::SafeBatchTransferFromGuard1);
-        require!(g2 != Some(false), PflowError::SafeBatchTransferFromGuard2);
-        require!(g3 != Some(false), PflowError::SafeBatchTransferFromGuard3);
-        require!(g4 != Some(false), PflowError::ERC1155InvalidArrayLength);
-        require!(g5 != Some(false), PflowError::SafeBatchTransferFromGuard5);
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) || g5 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC1155MissingApprovalForAll);
+            require!(g2 == Some(true), PflowError::ERC1155InvalidReceiver);
+            require!(g3 == Some(true), PflowError::ERC1155InvalidSender);
+            require!(g4 == Some(true), PflowError::ERC1155InvalidArrayLength);
+            require!(g5 == Some(true), PflowError::ERC1155InvalidReceiver);
+        }
         require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some() && g5.is_some(), PflowError::GuardError);
         let ev_operator: Pubkey = caller;
         let ev_from: Pubkey = from;
@@ -344,7 +365,9 @@ pub mod pflow_erc1155 {
         let seeds_operator_approvals_caller_operator: &[&[u8]] = &[OPERATOR_APPROVALS_SEED, kb_operator_approvals_caller_operator_0.as_ref(), kb_operator_approvals_caller_operator_1.as_ref(), &[bump_operator_approvals_caller_operator]];
         // guard clause 1: (operator != address(0))
         let g1: Option<bool> = rt::not(Some(operator == Pubkey::default()));
-        require!(g1 != Some(false), PflowError::ERC1155InvalidOperator);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC1155InvalidOperator);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         let ev_account: Pubkey = caller;
         let ev_operator: Pubkey = operator;
@@ -407,8 +430,10 @@ pub mod pflow_erc1155 {
         let g1: Option<bool> = rt::not(Some(to == Pubkey::default()));
         // guard clause 2: receiverAccepted
         let g2: Option<bool> = Some(b_receiver_accepted);
-        require!(g1 != Some(false), PflowError::MintGuard1);
-        require!(g2 != Some(false), PflowError::MintGuard2);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC1155InvalidReceiver);
+            require!(g2 == Some(true), PflowError::ERC1155InvalidReceiver);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         let ev_operator: Pubkey = caller;
         let ev_from: Pubkey = Pubkey::default();
@@ -467,9 +492,11 @@ pub mod pflow_erc1155 {
         let g2: Option<bool> = rt::eq(Some(ids.len() as i64), Some(values.len() as i64));
         // guard clause 3: receiverAccepted
         let g3: Option<bool> = Some(b_receiver_accepted);
-        require!(g1 != Some(false), PflowError::MintBatchGuard1);
-        require!(g2 != Some(false), PflowError::MintBatchGuard2);
-        require!(g3 != Some(false), PflowError::MintBatchGuard3);
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC1155InvalidReceiver);
+            require!(g2 == Some(true), PflowError::ERC1155InvalidArrayLength);
+            require!(g3 == Some(true), PflowError::ERC1155InvalidReceiver);
+        }
         require!(g1.is_some() && g2.is_some() && g3.is_some(), PflowError::GuardError);
         let ev_operator: Pubkey = caller;
         let ev_from: Pubkey = Pubkey::default();
@@ -516,7 +543,7 @@ pub mod pflow_erc1155 {
         Ok(())
     }
 
-    /// Transition `burn`, guard `account != address(0) && (caller == account || operatorApprovals[account][caller]) && balances[id][account] >= value`.
+    /// Transition `burn`, guard `(caller == account || operatorApprovals[account][caller]) && account != address(0) && balances[id][account] >= value`.
     pub fn burn<'info>(ctx: Context<'info, BurnAccounts<'info>>, account: Pubkey, id: u64, value: u64) -> Result<()> {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
@@ -538,15 +565,17 @@ pub mod pflow_erc1155 {
         // entry 2: operatorApprovals[account][caller]
         rt::check_pda(&ctx.accounts.operator_approvals_account_caller, &[OPERATOR_APPROVALS_SEED, kb_operator_approvals_account_caller_0.as_ref(), kb_operator_approvals_account_caller_1.as_ref()], program_id)?;
         let s_operator_approvals_account_caller: bool = rt::load::<OperatorApprovalsEntry>(&ctx.accounts.operator_approvals_account_caller, program_id)?.value;
-        // guard clause 1: (account != address(0))
-        let g1: Option<bool> = rt::not(Some(account == Pubkey::default()));
-        // guard clause 2: ((caller == account) || operatorApprovals[account][caller])
-        let g2: Option<bool> = rt::or(Some(caller == account), Some(s_operator_approvals_account_caller));
+        // guard clause 1: ((caller == account) || operatorApprovals[account][caller])
+        let g1: Option<bool> = rt::or(Some(caller == account), Some(s_operator_approvals_account_caller));
+        // guard clause 2: (account != address(0))
+        let g2: Option<bool> = rt::not(Some(account == Pubkey::default()));
         // guard clause 3: (balances[id][account] >= value)
         let g3: Option<bool> = rt::ge(Some(s_balances_id_account as i64), Some(value as i64));
-        require!(g1 != Some(false), PflowError::BurnGuard1);
-        require!(g2 != Some(false), PflowError::BurnGuard2);
-        require!(g3 != Some(false), PflowError::BurnGuard3);
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC1155MissingApprovalForAll);
+            require!(g2 == Some(true), PflowError::ERC1155InvalidSender);
+            require!(g3 == Some(true), PflowError::ERC1155InsufficientBalance);
+        }
         require!(g1.is_some() && g2.is_some() && g3.is_some(), PflowError::GuardError);
         let ev_operator: Pubkey = caller;
         let ev_from: Pubkey = account;
@@ -572,7 +601,7 @@ pub mod pflow_erc1155 {
         Ok(())
     }
 
-    /// Transition `burnBatch`, guard `account != address(0) && (caller == account || operatorApprovals[account][caller]) && len(ids) == len(values)`.
+    /// Transition `burnBatch`, guard `(caller == account || operatorApprovals[account][caller]) && account != address(0) && len(ids) == len(values)`.
     pub fn burn_batch<'info>(ctx: Context<'info, BurnBatchAccounts<'info>>, account: Pubkey, ids: Vec<u64>, values: Vec<u64>) -> Result<()> {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
@@ -584,15 +613,17 @@ pub mod pflow_erc1155 {
         // entry 0: operatorApprovals[account][caller]
         rt::check_pda(&ctx.accounts.operator_approvals_account_caller, &[OPERATOR_APPROVALS_SEED, kb_operator_approvals_account_caller_0.as_ref(), kb_operator_approvals_account_caller_1.as_ref()], program_id)?;
         let s_operator_approvals_account_caller: bool = rt::load::<OperatorApprovalsEntry>(&ctx.accounts.operator_approvals_account_caller, program_id)?.value;
-        // guard clause 1: (account != address(0))
-        let g1: Option<bool> = rt::not(Some(account == Pubkey::default()));
-        // guard clause 2: ((caller == account) || operatorApprovals[account][caller])
-        let g2: Option<bool> = rt::or(Some(caller == account), Some(s_operator_approvals_account_caller));
+        // guard clause 1: ((caller == account) || operatorApprovals[account][caller])
+        let g1: Option<bool> = rt::or(Some(caller == account), Some(s_operator_approvals_account_caller));
+        // guard clause 2: (account != address(0))
+        let g2: Option<bool> = rt::not(Some(account == Pubkey::default()));
         // guard clause 3: (len(ids) == len(values))
         let g3: Option<bool> = rt::eq(Some(ids.len() as i64), Some(values.len() as i64));
-        require!(g1 != Some(false), PflowError::BurnBatchGuard1);
-        require!(g2 != Some(false), PflowError::BurnBatchGuard2);
-        require!(g3 != Some(false), PflowError::BurnBatchGuard3);
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC1155MissingApprovalForAll);
+            require!(g2 == Some(true), PflowError::ERC1155InvalidSender);
+            require!(g3 == Some(true), PflowError::ERC1155InvalidArrayLength);
+        }
         require!(g1.is_some() && g2.is_some() && g3.is_some(), PflowError::GuardError);
         let ev_operator: Pubkey = caller;
         let ev_from: Pubkey = account;
@@ -638,6 +669,25 @@ pub mod pflow_erc1155 {
         emit!(TransferBatch { operator: ev_operator, from: ev_from, to: ev_to, ids: ev_ids, values: ev_values });
         Ok(())
     }
+
+    /// View `uri` (string): returns `$uri` as return data.
+    pub fn uri<'info>(ctx: Context<'info, UriView<'info>>, id: u64) -> Result<String> {
+        let program_id = ctx.program_id;
+        let _ = program_id;
+        require!(id <= rt::MAX, PflowError::MalformedBindings);
+        Ok(ctx.accounts.metadata.uri.clone())
+    }
+
+    /// ERC-165 `supportsInterface(bytes4)`: true for IERC165, IAccessControl, IERC1155, IERC1155MetadataURI.
+    pub fn supports_interface(_ctx: Context<SupportsInterface>, interface_id: [u8; 4]) -> Result<bool> {
+        Ok(matches!(
+            interface_id,
+            [0x01, 0xff, 0xc9, 0xa7] | // IERC165
+            [0x79, 0x65, 0xdb, 0x0b] | // IAccessControl
+            [0xd9, 0xb6, 0x7a, 0x26] | // IERC1155
+            [0x0e, 0x89, 0x34, 0x1c] // IERC1155MetadataURI
+        ))
+    }
 }
 
 /// The marking: token states, scalar data states and bookkeeping.
@@ -647,6 +697,16 @@ pub struct Marking {
     /// Transitions fired so far.
     pub event_sequence: u64,
     pub bump: u8,
+}
+
+/// The genesis values the declared views return (ERC-20 `name`, ERC-721 `baseURI`), written once by `initialize`.
+#[account]
+#[derive(InitSpace)]
+pub struct Metadata {
+    pub bump: u8,
+    /// Genesis parameter `uri`.
+    #[max_len(128)]
+    pub uri: String,
 }
 
 /// One entry of `roles`: PDA `[ROLES_SEED, [u8; 32], Pubkey]`.
@@ -690,6 +750,8 @@ pub struct Initialize<'info> {
     pub caller: Signer<'info>,
     #[account(init, payer = caller, space = 8 + Marking::INIT_SPACE, seeds = [MARKING_SEED], bump)]
     pub marking: Box<Account<'info, Marking>>,
+    #[account(init, payer = caller, space = 8 + Metadata::INIT_SPACE, seeds = [METADATA_SEED], bump)]
+    pub metadata: Box<Account<'info, Metadata>>,
     /// CHECK: initial entry of `roles`; its PDA is checked in the handler.
     #[account(mut)]
     pub init_roles_0: UncheckedAccount<'info>,
@@ -877,6 +939,15 @@ pub struct BurnBatchAccounts<'info> {
     pub system_program: Program<'info, System>,
 }
 
+#[derive(Accounts)]
+pub struct UriView<'info> {
+    #[account(seeds = [METADATA_SEED], bump = metadata.bump)]
+    pub metadata: Box<Account<'info, Metadata>>,
+}
+
+#[derive(Accounts)]
+pub struct SupportsInterface {}
+
 /// The standard's `RoleGranted` event.
 #[event]
 pub struct RoleGranted {
@@ -921,6 +992,14 @@ pub struct ApprovalForAll {
     pub approved: bool,
 }
 
+/// The standard's `RoleAdminChanged` event.
+#[event]
+pub struct RoleAdminChanged {
+    pub role: [u8; 32],
+    pub previous_admin_role: [u8; 32],
+    pub new_admin_role: [u8; 32],
+}
+
 #[error_code]
 pub enum PflowError {
     #[msg("transition not enabled by the marking")]
@@ -937,6 +1016,8 @@ pub enum PflowError {
     MalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
     GuardError,
+    #[msg("a genesis string is longer than the Metadata account holds")]
+    StringTooLong,
     #[msg("AccessControlUnauthorizedAccount(address,bytes32)")]
     AccessControlUnauthorizedAccount,
     #[msg("AccessControlBadConfirmation()")]
@@ -959,40 +1040,4 @@ pub enum PflowError {
     RevokeRoleGuard1,
     #[msg("roles[role][callerConfirmation]")]
     RenounceRoleGuard2,
-    #[msg("(from != address(0))")]
-    SafeTransferFromGuard1,
-    #[msg("(to != address(0))")]
-    SafeTransferFromGuard2,
-    #[msg("receiverAccepted")]
-    SafeTransferFromGuard5,
-    #[msg("(from != address(0))")]
-    SafeBatchTransferFromGuard1,
-    #[msg("(to != address(0))")]
-    SafeBatchTransferFromGuard2,
-    #[msg("((caller == from) || operatorApprovals[from][caller])")]
-    SafeBatchTransferFromGuard3,
-    #[msg("receiverAccepted")]
-    SafeBatchTransferFromGuard5,
-    #[msg("(to != address(0))")]
-    MintGuard1,
-    #[msg("receiverAccepted")]
-    MintGuard2,
-    #[msg("(to != address(0))")]
-    MintBatchGuard1,
-    #[msg("(len(ids) == len(values))")]
-    MintBatchGuard2,
-    #[msg("receiverAccepted")]
-    MintBatchGuard3,
-    #[msg("(account != address(0))")]
-    BurnGuard1,
-    #[msg("((caller == account) || operatorApprovals[account][caller])")]
-    BurnGuard2,
-    #[msg("(balances[id][account] >= value)")]
-    BurnGuard3,
-    #[msg("(account != address(0))")]
-    BurnBatchGuard1,
-    #[msg("((caller == account) || operatorApprovals[account][caller])")]
-    BurnBatchGuard2,
-    #[msg("(len(ids) == len(values))")]
-    BurnBatchGuard3,
 }

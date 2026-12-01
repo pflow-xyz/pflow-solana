@@ -73,8 +73,10 @@ pub mod bitwrap_erc721 {
         let g1: Option<bool> = Some(s_owners_token_id == from);
         // guard clause 2: (((caller == from) || (approved[tokenId] == caller)) || operators[from][caller])
         let g2: Option<bool> = rt::or(rt::or(Some(caller == from), Some(s_approved_token_id == caller)), Some(s_operators_from_caller));
-        require!(g1 != Some(false), PflowError::TransferFromGuard1);
-        require!(g2 != Some(false), PflowError::TransferFromGuard2);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::TransferFromGuard1);
+            require!(g2 == Some(true), PflowError::TransferFromGuard2);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         // input arc owners[tokenId]
         {
@@ -136,7 +138,9 @@ pub mod bitwrap_erc721 {
         let s_operators_owners_token_id_caller: bool = rt::load::<OperatorsEntry>(&ctx.accounts.operators_owners_token_id_caller, program_id)?.value;
         // guard clause 1: ((owners[tokenId] == caller) || operators[owners[tokenId]][caller])
         let g1: Option<bool> = rt::or(Some(s_owners_token_id == caller), Some(s_operators_owners_token_id_caller));
-        require!(g1 != Some(false), PflowError::ApproveGuard1);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::ApproveGuard1);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         // output arc approved[tokenId]
         {
@@ -189,7 +193,9 @@ pub mod bitwrap_erc721 {
         let seeds_balances_to: &[&[u8]] = &[BALANCES_SEED, kb_balances_to_0.as_ref(), &[bump_balances_to]];
         // guard clause 1: (owners[tokenId] == address(0))
         let g1: Option<bool> = Some(s_owners_token_id == Pubkey::default());
-        require!(g1 != Some(false), PflowError::MintGuard1);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::MintGuard1);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         // output arc owners[tokenId]
         {
@@ -236,7 +242,9 @@ pub mod bitwrap_erc721 {
         let s_operators_owners_token_id_caller: bool = rt::load::<OperatorsEntry>(&ctx.accounts.operators_owners_token_id_caller, program_id)?.value;
         // guard clause 1: (((owners[tokenId] == caller) || (approved[tokenId] == caller)) || operators[owners[tokenId]][caller])
         let g1: Option<bool> = rt::or(rt::or(Some(s_owners_token_id == caller), Some(s_approved_token_id == caller)), Some(s_operators_owners_token_id_caller));
-        require!(g1 != Some(false), PflowError::BurnGuard1);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::BurnGuard1);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         // input arc owners[tokenId]
         {
@@ -472,6 +480,8 @@ pub enum PflowError {
     MalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
     GuardError,
+    #[msg("a genesis string is longer than the Metadata account holds")]
+    StringTooLong,
     #[msg("(owners[tokenId] == from)")]
     TransferFromGuard1,
     #[msg("(((caller == from) || (approved[tokenId] == caller)) || operators[from][caller])")]

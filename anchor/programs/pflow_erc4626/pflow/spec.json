@@ -39,6 +39,7 @@
       },
       "fn": "approve",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -100,6 +101,7 @@
       },
       "fn": "deposit",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -141,6 +143,7 @@
       "event": null,
       "fn": "fund_assets",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -169,6 +172,7 @@
       "event": null,
       "fn": "harvest",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -218,6 +222,7 @@
       },
       "fn": "mint",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -298,6 +303,7 @@
       },
       "fn": "redeem",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -356,6 +362,7 @@
       },
       "fn": "renounce_ownership",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -396,6 +403,7 @@
       },
       "fn": "transfer",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -458,6 +466,7 @@
       },
       "fn": "transfer_from",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -517,6 +526,7 @@
       },
       "fn": "transfer_ownership",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -580,6 +590,7 @@
       },
       "fn": "withdraw",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -658,134 +669,240 @@
     },
     {
       "code": 6007,
+      "kind": "malformed_bindings",
+      "name": "StringTooLong"
+    },
+    {
+      "code": 6008,
       "kind": "unauthorized",
       "name": "OwnableUnauthorizedAccount"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "kind": "guard_false",
       "name": "OwnableInvalidOwner"
     },
     {
-      "code": 6009,
+      "code": 6010,
       "kind": "guard_false",
       "name": "ERC20InsufficientBalance"
     },
     {
-      "code": 6010,
+      "code": 6011,
       "kind": "guard_false",
       "name": "ERC20InvalidReceiver"
     },
     {
-      "code": 6011,
+      "code": 6012,
       "kind": "declared",
       "name": "ERC20InvalidSender"
     },
     {
-      "code": 6012,
+      "code": 6013,
       "kind": "guard_false",
       "name": "ERC20InvalidSpender"
     },
     {
-      "code": 6013,
-      "kind": "guard_false",
-      "name": "ERC20InsufficientAllowance"
-    },
-    {
       "code": 6014,
       "kind": "guard_false",
-      "name": "ERC4626ExceededMaxWithdraw"
+      "name": "ERC20InvalidApprover"
     },
     {
       "code": 6015,
       "kind": "guard_false",
-      "name": "ERC4626ExceededMaxRedeem"
+      "name": "ERC20InsufficientAllowance"
     },
     {
       "code": 6016,
       "kind": "guard_false",
-      "name": "ApproveGuard2"
+      "name": "ERC4626ExceededMaxWithdraw"
     },
     {
       "code": 6017,
       "kind": "guard_false",
-      "name": "TransferFromGuard1"
+      "name": "ERC4626ExceededMaxRedeem"
     },
     {
       "code": 6018,
       "kind": "guard_false",
-      "name": "TransferFromGuard2"
+      "name": "ApproveGuard2"
     },
     {
       "code": 6019,
       "kind": "guard_false",
-      "name": "TransferFromGuard4"
+      "name": "DepositGuard2"
     },
     {
       "code": 6020,
       "kind": "guard_false",
-      "name": "DepositGuard1"
+      "name": "MintGuard2"
     },
     {
       "code": 6021,
       "kind": "guard_false",
-      "name": "DepositGuard2"
+      "name": "WithdrawGuard2"
     },
     {
       "code": 6022,
       "kind": "guard_false",
-      "name": "MintGuard1"
+      "name": "WithdrawGuard4"
     },
     {
       "code": 6023,
       "kind": "guard_false",
-      "name": "MintGuard2"
+      "name": "RedeemGuard2"
     },
     {
       "code": 6024,
       "kind": "guard_false",
-      "name": "WithdrawGuard1"
+      "name": "RedeemGuard4"
     },
     {
       "code": 6025,
       "kind": "guard_false",
-      "name": "WithdrawGuard3"
-    },
-    {
-      "code": 6026,
-      "kind": "guard_false",
-      "name": "WithdrawGuard4"
-    },
-    {
-      "code": 6027,
-      "kind": "guard_false",
-      "name": "RedeemGuard1"
-    },
-    {
-      "code": 6028,
-      "kind": "guard_false",
-      "name": "RedeemGuard3"
-    },
-    {
-      "code": 6029,
-      "kind": "guard_false",
-      "name": "RedeemGuard4"
-    },
-    {
-      "code": 6030,
-      "kind": "guard_false",
       "name": "FundAssetsGuard1"
+    }
+  ],
+  "events": [
+    {
+      "fields": [
+        [
+          "previousOwner",
+          "address"
+        ],
+        [
+          "newOwner",
+          "address"
+        ]
+      ],
+      "name": "OwnershipTransferred"
+    },
+    {
+      "fields": [
+        [
+          "from",
+          "address"
+        ],
+        [
+          "to",
+          "address"
+        ],
+        [
+          "value",
+          "u64"
+        ]
+      ],
+      "name": "Transfer"
+    },
+    {
+      "fields": [
+        [
+          "owner",
+          "address"
+        ],
+        [
+          "spender",
+          "address"
+        ],
+        [
+          "value",
+          "u64"
+        ]
+      ],
+      "name": "Approval"
+    },
+    {
+      "fields": [
+        [
+          "sender",
+          "address"
+        ],
+        [
+          "owner",
+          "address"
+        ],
+        [
+          "assets",
+          "u64"
+        ],
+        [
+          "shares",
+          "u64"
+        ]
+      ],
+      "name": "Deposit"
+    },
+    {
+      "fields": [
+        [
+          "sender",
+          "address"
+        ],
+        [
+          "receiver",
+          "address"
+        ],
+        [
+          "owner",
+          "address"
+        ],
+        [
+          "assets",
+          "u64"
+        ],
+        [
+          "shares",
+          "u64"
+        ]
+      ],
+      "name": "Withdraw"
     }
   ],
   "genesis": [
     {
       "name": "initialOwner",
       "ty": "address"
+    },
+    {
+      "name": "name",
+      "ty": "string"
+    },
+    {
+      "name": "symbol",
+      "ty": "string"
+    },
+    {
+      "name": "decimals",
+      "ty": "u64"
     }
   ],
+  "genesis_args": {
+    "decimals": 18,
+    "initialOwner": "0x00000000000000000000000000000000000000a1",
+    "name": "Pflow Token",
+    "symbol": "PFLOW"
+  },
   "init_entries": [],
+  "interfaces": false,
+  "metadata": [
+    [
+      "name",
+      "string"
+    ],
+    [
+      "symbol",
+      "string"
+    ],
+    [
+      "decimals",
+      "u64"
+    ]
+  ],
   "name": "pflow_erc4626",
   "net": "pflow/ERC4626",
+  "permit_domain": {
+    "genesis": "name"
+  },
   "program": "pflow_erc4626",
   "program_id": "EQqBi6Vr7qLHEGSVRN8C9q2vfYGdfS7U3rqfLWfVoNuh",
   "states": [
@@ -838,5 +955,31 @@
       "ty": "u64"
     }
   ],
-  "structs": {}
+  "structs": {},
+  "views": [
+    {
+      "args": [],
+      "fn": "name",
+      "metadata": true,
+      "name": "name",
+      "returns": "string",
+      "slots": []
+    },
+    {
+      "args": [],
+      "fn": "symbol",
+      "metadata": true,
+      "name": "symbol",
+      "returns": "string",
+      "slots": []
+    },
+    {
+      "args": [],
+      "fn": "decimals",
+      "metadata": true,
+      "name": "decimals",
+      "returns": "u8",
+      "slots": []
+    }
+  ]
 }

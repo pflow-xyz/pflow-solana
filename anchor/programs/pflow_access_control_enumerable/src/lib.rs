@@ -24,6 +24,8 @@ pub const ROLE_ADMIN_SEED: &[u8] = b"roleAdmin";
 pub const ROLE_MEMBERS_SEED: &[u8] = b"roleMembers";
 /// Seed prefix of `roleMemberCount` entries.
 pub const ROLE_MEMBER_COUNT_SEED: &[u8] = b"roleMemberCount";
+/// Seed prefix of `roleMemberPositions` entries.
+pub const ROLE_MEMBER_POSITIONS_SEED: &[u8] = b"roleMemberPositions";
 
 #[program]
 pub mod pflow_access_control_enumerable {
@@ -54,6 +56,12 @@ pub mod pflow_access_control_enumerable {
             let bump = rt::check_pda(&ctx.accounts.init_role_member_count_0, &[ROLE_MEMBER_COUNT_SEED, k0.as_ref()], program_id)?;
             rt::store(&ctx.accounts.init_role_member_count_0, &RoleMemberCountEntry { value: 1 }, &[ROLE_MEMBER_COUNT_SEED, k0.as_ref(), &[bump]], &ctx.accounts.caller, program_id)?;
         }
+        {
+            let k0 = [0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
+            let k1 = default_admin;
+            let bump = rt::check_pda(&ctx.accounts.init_role_member_positions_0, &[ROLE_MEMBER_POSITIONS_SEED, k0.as_ref(), k1.as_ref()], program_id)?;
+            rt::store(&ctx.accounts.init_role_member_positions_0, &RoleMemberPositionsEntry { value: 1 }, &[ROLE_MEMBER_POSITIONS_SEED, k0.as_ref(), k1.as_ref(), &[bump]], &ctx.accounts.caller, program_id)?;
+        }
         Ok(())
     }
 
@@ -80,13 +88,18 @@ pub mod pflow_access_control_enumerable {
         let bump_role_member_count_role = rt::check_pda(&ctx.accounts.role_member_count_role, &[ROLE_MEMBER_COUNT_SEED, kb_role_member_count_role_0.as_ref()], program_id)?;
         let seeds_role_member_count_role: &[&[u8]] = &[ROLE_MEMBER_COUNT_SEED, kb_role_member_count_role_0.as_ref(), &[bump_role_member_count_role]];
         let s_role_member_count_role: u64 = rt::load::<RoleMemberCountEntry>(&ctx.accounts.role_member_count_role, program_id)?.value;
+        let kb_role_member_positions_role_account_0 = role;
+        let kb_role_member_positions_role_account_1 = account;
+        // entry 3: roleMemberPositions[role][account]
+        let bump_role_member_positions_role_account = rt::check_pda(&ctx.accounts.role_member_positions_role_account, &[ROLE_MEMBER_POSITIONS_SEED, kb_role_member_positions_role_account_0.as_ref(), kb_role_member_positions_role_account_1.as_ref()], program_id)?;
+        let seeds_role_member_positions_role_account: &[&[u8]] = &[ROLE_MEMBER_POSITIONS_SEED, kb_role_member_positions_role_account_0.as_ref(), kb_role_member_positions_role_account_1.as_ref(), &[bump_role_member_positions_role_account]];
         let kb_role_admin_role_0 = role;
-        // entry 3: roleAdmin[role]
+        // entry 4: roleAdmin[role]
         rt::check_pda(&ctx.accounts.role_admin_role, &[ROLE_ADMIN_SEED, kb_role_admin_role_0.as_ref()], program_id)?;
         let s_role_admin_role: [u8; 32] = rt::load::<RoleAdminEntry>(&ctx.accounts.role_admin_role, program_id)?.value;
         let kb_roles_role_admin_role_caller_0 = s_role_admin_role;
         let kb_roles_role_admin_role_caller_1 = caller;
-        // entry 4: roles[roleAdmin[role]][caller]
+        // entry 5: roles[roleAdmin[role]][caller]
         rt::check_pda(&ctx.accounts.roles_role_admin_role_caller, &[ROLES_SEED, kb_roles_role_admin_role_caller_0.as_ref(), kb_roles_role_admin_role_caller_1.as_ref()], program_id)?;
         let s_roles_role_admin_role_caller: bool = rt::load::<RolesEntry>(&ctx.accounts.roles_role_admin_role_caller, program_id)?.value;
         // access: onlyRole (roles[roleAdmin[role]][caller])
@@ -97,8 +110,10 @@ pub mod pflow_access_control_enumerable {
         let g1: Option<bool> = rt::not(Some(s_roles_role_account));
         // guard clause 2: (index == (roleMemberCount[role] + 1))
         let g2: Option<bool> = rt::eq(Some(index as i64), rt::add(Some(s_role_member_count_role as i64), Some(1i64)));
-        require!(g1 != Some(false), PflowError::GrantRoleGuard1);
-        require!(g2 != Some(false), PflowError::GrantRoleGuard2);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::GrantRoleGuard1);
+            require!(g2 == Some(true), PflowError::GrantRoleGuard2);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = account;
@@ -121,22 +136,30 @@ pub mod pflow_access_control_enumerable {
             e.value = rt::credit(e.value, 1)?;
             rt::store(&ctx.accounts.role_member_count_role, &e, seeds_role_member_count_role, &ctx.accounts.caller, program_id)?;
         }
+        // output arc roleMemberPositions[role][account]
+        {
+            let mut e = rt::load::<RoleMemberPositionsEntry>(&ctx.accounts.role_member_positions_role_account, program_id)?;
+            e.value = rt::credit(e.value, index)?;
+            rt::store(&ctx.accounts.role_member_positions_role_account, &e, seeds_role_member_positions_role_account, &ctx.accounts.caller, program_id)?;
+        }
         rt::close_if_zero(&ctx.accounts.roles_role_account, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.role_members_role_index, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.role_member_count_role, &ctx.accounts.caller, program_id)?;
+        rt::close_if_zero(&ctx.accounts.role_member_positions_role_account, &ctx.accounts.caller, program_id)?;
         ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
         emit!(RoleGranted { role: ev_role, account: ev_account, sender: ev_sender });
         Ok(())
     }
 
-    /// Transition `revokeRole`, guard `hasRole(role, account) && roleMembers[role][index] == account && count == roleMemberCount[role] && ((index == count && moved == address(0)) || (index != count && moved == roleMembers[role][count]))`.
+    /// Transition `revokeRole`, guard `hasRole(role, account) && index == roleMemberPositions[role][account] && count == roleMemberCount[role] && shift == roleMemberCount[role] - index && ((index == count && moved == address(0)) || (index != count && moved == roleMembers[role][count]))`.
     /// Access: `onlyRole` (`roles[roleAdmin[role]][caller]`).
-    pub fn revoke_role<'info>(ctx: Context<'info, RevokeRoleAccounts<'info>>, role: [u8; 32], account: Pubkey, count: u64, index: u64, moved: Pubkey) -> Result<()> {
+    pub fn revoke_role<'info>(ctx: Context<'info, RevokeRoleAccounts<'info>>, role: [u8; 32], account: Pubkey, count: u64, index: u64, moved: Pubkey, shift: u64) -> Result<()> {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
         require!(count <= rt::MAX, PflowError::MalformedBindings);
         require!(index <= rt::MAX, PflowError::MalformedBindings);
+        require!(shift <= rt::MAX, PflowError::MalformedBindings);
         let kb_roles_role_account_0 = role;
         let kb_roles_role_account_1 = account;
         // entry 0: roles[role][account]
@@ -154,19 +177,29 @@ pub mod pflow_access_control_enumerable {
         let bump_role_member_count_role = rt::check_pda(&ctx.accounts.role_member_count_role, &[ROLE_MEMBER_COUNT_SEED, kb_role_member_count_role_0.as_ref()], program_id)?;
         let seeds_role_member_count_role: &[&[u8]] = &[ROLE_MEMBER_COUNT_SEED, kb_role_member_count_role_0.as_ref(), &[bump_role_member_count_role]];
         let s_role_member_count_role: u64 = rt::load::<RoleMemberCountEntry>(&ctx.accounts.role_member_count_role, program_id)?.value;
+        let kb_role_member_positions_role_account_0 = role;
+        let kb_role_member_positions_role_account_1 = account;
+        // entry 3: roleMemberPositions[role][account]
+        let bump_role_member_positions_role_account = rt::check_pda(&ctx.accounts.role_member_positions_role_account, &[ROLE_MEMBER_POSITIONS_SEED, kb_role_member_positions_role_account_0.as_ref(), kb_role_member_positions_role_account_1.as_ref()], program_id)?;
+        let seeds_role_member_positions_role_account: &[&[u8]] = &[ROLE_MEMBER_POSITIONS_SEED, kb_role_member_positions_role_account_0.as_ref(), kb_role_member_positions_role_account_1.as_ref(), &[bump_role_member_positions_role_account]];
+        let s_role_member_positions_role_account: u64 = rt::load::<RoleMemberPositionsEntry>(&ctx.accounts.role_member_positions_role_account, program_id)?.value;
+        let kb_role_member_positions_role_moved_0 = role;
+        let kb_role_member_positions_role_moved_1 = moved;
+        // entry 4: roleMemberPositions[role][moved]
+        let bump_role_member_positions_role_moved = rt::check_pda(&ctx.accounts.role_member_positions_role_moved, &[ROLE_MEMBER_POSITIONS_SEED, kb_role_member_positions_role_moved_0.as_ref(), kb_role_member_positions_role_moved_1.as_ref()], program_id)?;
+        let seeds_role_member_positions_role_moved: &[&[u8]] = &[ROLE_MEMBER_POSITIONS_SEED, kb_role_member_positions_role_moved_0.as_ref(), kb_role_member_positions_role_moved_1.as_ref(), &[bump_role_member_positions_role_moved]];
         let kb_role_members_role_index_0 = role;
         let kb_role_members_role_index_1 = (index).to_le_bytes();
-        // entry 3: roleMembers[role][index]
+        // entry 5: roleMembers[role][index]
         let bump_role_members_role_index = rt::check_pda(&ctx.accounts.role_members_role_index, &[ROLE_MEMBERS_SEED, kb_role_members_role_index_0.as_ref(), kb_role_members_role_index_1.as_ref()], program_id)?;
         let seeds_role_members_role_index: &[&[u8]] = &[ROLE_MEMBERS_SEED, kb_role_members_role_index_0.as_ref(), kb_role_members_role_index_1.as_ref(), &[bump_role_members_role_index]];
-        let s_role_members_role_index: Pubkey = rt::load::<RoleMembersEntry>(&ctx.accounts.role_members_role_index, program_id)?.value;
         let kb_role_admin_role_0 = role;
-        // entry 4: roleAdmin[role]
+        // entry 6: roleAdmin[role]
         rt::check_pda(&ctx.accounts.role_admin_role, &[ROLE_ADMIN_SEED, kb_role_admin_role_0.as_ref()], program_id)?;
         let s_role_admin_role: [u8; 32] = rt::load::<RoleAdminEntry>(&ctx.accounts.role_admin_role, program_id)?.value;
         let kb_roles_role_admin_role_caller_0 = s_role_admin_role;
         let kb_roles_role_admin_role_caller_1 = caller;
-        // entry 5: roles[roleAdmin[role]][caller]
+        // entry 7: roles[roleAdmin[role]][caller]
         rt::check_pda(&ctx.accounts.roles_role_admin_role_caller, &[ROLES_SEED, kb_roles_role_admin_role_caller_0.as_ref(), kb_roles_role_admin_role_caller_1.as_ref()], program_id)?;
         let s_roles_role_admin_role_caller: bool = rt::load::<RolesEntry>(&ctx.accounts.roles_role_admin_role_caller, program_id)?.value;
         // access: onlyRole (roles[roleAdmin[role]][caller])
@@ -175,17 +208,22 @@ pub mod pflow_access_control_enumerable {
         require!(access.is_some(), PflowError::GuardError);
         // guard clause 1: roles[role][account]
         let g1: Option<bool> = Some(s_roles_role_account);
-        // guard clause 2: (roleMembers[role][index] == account)
-        let g2: Option<bool> = Some(s_role_members_role_index == account);
+        // guard clause 2: (index == roleMemberPositions[role][account])
+        let g2: Option<bool> = rt::eq(Some(index as i64), Some(s_role_member_positions_role_account as i64));
         // guard clause 3: (count == roleMemberCount[role])
         let g3: Option<bool> = rt::eq(Some(count as i64), Some(s_role_member_count_role as i64));
-        // guard clause 4: (((index == count) && (moved == address(0))) || ((index != count) && (moved == roleMembers[role][count])))
-        let g4: Option<bool> = rt::or(rt::and(rt::eq(Some(index as i64), Some(count as i64)), Some(moved == Pubkey::default())), rt::and(rt::not(rt::eq(Some(index as i64), Some(count as i64))), Some(moved == s_role_members_role_count)));
-        require!(g1 != Some(false), PflowError::RevokeRoleGuard1);
-        require!(g2 != Some(false), PflowError::RevokeRoleGuard2);
-        require!(g3 != Some(false), PflowError::RevokeRoleGuard3);
-        require!(g4 != Some(false), PflowError::RevokeRoleGuard4);
-        require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some(), PflowError::GuardError);
+        // guard clause 4: (shift == (roleMemberCount[role] - index))
+        let g4: Option<bool> = rt::eq(Some(shift as i64), rt::sub(Some(s_role_member_count_role as i64), Some(index as i64)));
+        // guard clause 5: (((index == count) && (moved == address(0))) || ((index != count) && (moved == roleMembers[role][count])))
+        let g5: Option<bool> = rt::or(rt::and(rt::eq(Some(index as i64), Some(count as i64)), Some(moved == Pubkey::default())), rt::and(rt::not(rt::eq(Some(index as i64), Some(count as i64))), Some(moved == s_role_members_role_count)));
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) || g5 == Some(false) {
+            require!(g1 == Some(true), PflowError::RevokeRoleGuard1);
+            require!(g2 == Some(true), PflowError::RevokeRoleGuard2);
+            require!(g3 == Some(true), PflowError::RevokeRoleGuard3);
+            require!(g4 == Some(true), PflowError::RevokeRoleGuard4);
+            require!(g5 == Some(true), PflowError::RevokeRoleGuard5);
+        }
+        require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some() && g5.is_some(), PflowError::GuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = account;
         let ev_sender: Pubkey = caller;
@@ -207,6 +245,18 @@ pub mod pflow_access_control_enumerable {
             e.value = rt::debit(e.value, 1)?;
             rt::store(&ctx.accounts.role_member_count_role, &e, seeds_role_member_count_role, &ctx.accounts.caller, program_id)?;
         }
+        // input arc roleMemberPositions[role][account]
+        {
+            let mut e = rt::load::<RoleMemberPositionsEntry>(&ctx.accounts.role_member_positions_role_account, program_id)?;
+            e.value = rt::debit(e.value, index)?;
+            rt::store(&ctx.accounts.role_member_positions_role_account, &e, seeds_role_member_positions_role_account, &ctx.accounts.caller, program_id)?;
+        }
+        // input arc roleMemberPositions[role][moved]
+        {
+            let mut e = rt::load::<RoleMemberPositionsEntry>(&ctx.accounts.role_member_positions_role_moved, program_id)?;
+            e.value = rt::debit(e.value, shift)?;
+            rt::store(&ctx.accounts.role_member_positions_role_moved, &e, seeds_role_member_positions_role_moved, &ctx.accounts.caller, program_id)?;
+        }
         // output arc roleMembers[role][index]
         {
             let mut e = rt::load::<RoleMembersEntry>(&ctx.accounts.role_members_role_index, program_id)?;
@@ -216,19 +266,22 @@ pub mod pflow_access_control_enumerable {
         rt::close_if_zero(&ctx.accounts.roles_role_account, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.role_members_role_count, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.role_member_count_role, &ctx.accounts.caller, program_id)?;
+        rt::close_if_zero(&ctx.accounts.role_member_positions_role_account, &ctx.accounts.caller, program_id)?;
+        rt::close_if_zero(&ctx.accounts.role_member_positions_role_moved, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.role_members_role_index, &ctx.accounts.caller, program_id)?;
         ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
         emit!(RoleRevoked { role: ev_role, account: ev_account, sender: ev_sender });
         Ok(())
     }
 
-    /// Transition `renounceRole`, guard `callerConfirmation == caller && hasRole(role, callerConfirmation) && roleMembers[role][index] == callerConfirmation && count == roleMemberCount[role] && ((index == count && moved == address(0)) || (index != count && moved == roleMembers[role][count]))`.
-    pub fn renounce_role<'info>(ctx: Context<'info, RenounceRoleAccounts<'info>>, role: [u8; 32], caller_confirmation: Pubkey, count: u64, index: u64, moved: Pubkey) -> Result<()> {
+    /// Transition `renounceRole`, guard `callerConfirmation == caller && hasRole(role, callerConfirmation) && index == roleMemberPositions[role][callerConfirmation] && count == roleMemberCount[role] && shift == roleMemberCount[role] - index && ((index == count && moved == address(0)) || (index != count && moved == roleMembers[role][count]))`.
+    pub fn renounce_role<'info>(ctx: Context<'info, RenounceRoleAccounts<'info>>, role: [u8; 32], caller_confirmation: Pubkey, count: u64, index: u64, moved: Pubkey, shift: u64) -> Result<()> {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
         require!(count <= rt::MAX, PflowError::MalformedBindings);
         require!(index <= rt::MAX, PflowError::MalformedBindings);
+        require!(shift <= rt::MAX, PflowError::MalformedBindings);
         let kb_roles_role_caller_confirmation_0 = role;
         let kb_roles_role_caller_confirmation_1 = caller_confirmation;
         // entry 0: roles[role][callerConfirmation]
@@ -246,28 +299,43 @@ pub mod pflow_access_control_enumerable {
         let bump_role_member_count_role = rt::check_pda(&ctx.accounts.role_member_count_role, &[ROLE_MEMBER_COUNT_SEED, kb_role_member_count_role_0.as_ref()], program_id)?;
         let seeds_role_member_count_role: &[&[u8]] = &[ROLE_MEMBER_COUNT_SEED, kb_role_member_count_role_0.as_ref(), &[bump_role_member_count_role]];
         let s_role_member_count_role: u64 = rt::load::<RoleMemberCountEntry>(&ctx.accounts.role_member_count_role, program_id)?.value;
+        let kb_role_member_positions_role_caller_confirmation_0 = role;
+        let kb_role_member_positions_role_caller_confirmation_1 = caller_confirmation;
+        // entry 3: roleMemberPositions[role][callerConfirmation]
+        let bump_role_member_positions_role_caller_confirmation = rt::check_pda(&ctx.accounts.role_member_positions_role_caller_confirmation, &[ROLE_MEMBER_POSITIONS_SEED, kb_role_member_positions_role_caller_confirmation_0.as_ref(), kb_role_member_positions_role_caller_confirmation_1.as_ref()], program_id)?;
+        let seeds_role_member_positions_role_caller_confirmation: &[&[u8]] = &[ROLE_MEMBER_POSITIONS_SEED, kb_role_member_positions_role_caller_confirmation_0.as_ref(), kb_role_member_positions_role_caller_confirmation_1.as_ref(), &[bump_role_member_positions_role_caller_confirmation]];
+        let s_role_member_positions_role_caller_confirmation: u64 = rt::load::<RoleMemberPositionsEntry>(&ctx.accounts.role_member_positions_role_caller_confirmation, program_id)?.value;
+        let kb_role_member_positions_role_moved_0 = role;
+        let kb_role_member_positions_role_moved_1 = moved;
+        // entry 4: roleMemberPositions[role][moved]
+        let bump_role_member_positions_role_moved = rt::check_pda(&ctx.accounts.role_member_positions_role_moved, &[ROLE_MEMBER_POSITIONS_SEED, kb_role_member_positions_role_moved_0.as_ref(), kb_role_member_positions_role_moved_1.as_ref()], program_id)?;
+        let seeds_role_member_positions_role_moved: &[&[u8]] = &[ROLE_MEMBER_POSITIONS_SEED, kb_role_member_positions_role_moved_0.as_ref(), kb_role_member_positions_role_moved_1.as_ref(), &[bump_role_member_positions_role_moved]];
         let kb_role_members_role_index_0 = role;
         let kb_role_members_role_index_1 = (index).to_le_bytes();
-        // entry 3: roleMembers[role][index]
+        // entry 5: roleMembers[role][index]
         let bump_role_members_role_index = rt::check_pda(&ctx.accounts.role_members_role_index, &[ROLE_MEMBERS_SEED, kb_role_members_role_index_0.as_ref(), kb_role_members_role_index_1.as_ref()], program_id)?;
         let seeds_role_members_role_index: &[&[u8]] = &[ROLE_MEMBERS_SEED, kb_role_members_role_index_0.as_ref(), kb_role_members_role_index_1.as_ref(), &[bump_role_members_role_index]];
-        let s_role_members_role_index: Pubkey = rt::load::<RoleMembersEntry>(&ctx.accounts.role_members_role_index, program_id)?.value;
         // guard clause 1: (callerConfirmation == caller)
         let g1: Option<bool> = Some(caller_confirmation == caller);
         // guard clause 2: roles[role][callerConfirmation]
         let g2: Option<bool> = Some(s_roles_role_caller_confirmation);
-        // guard clause 3: (roleMembers[role][index] == callerConfirmation)
-        let g3: Option<bool> = Some(s_role_members_role_index == caller_confirmation);
+        // guard clause 3: (index == roleMemberPositions[role][callerConfirmation])
+        let g3: Option<bool> = rt::eq(Some(index as i64), Some(s_role_member_positions_role_caller_confirmation as i64));
         // guard clause 4: (count == roleMemberCount[role])
         let g4: Option<bool> = rt::eq(Some(count as i64), Some(s_role_member_count_role as i64));
-        // guard clause 5: (((index == count) && (moved == address(0))) || ((index != count) && (moved == roleMembers[role][count])))
-        let g5: Option<bool> = rt::or(rt::and(rt::eq(Some(index as i64), Some(count as i64)), Some(moved == Pubkey::default())), rt::and(rt::not(rt::eq(Some(index as i64), Some(count as i64))), Some(moved == s_role_members_role_count)));
-        require!(g1 != Some(false), PflowError::AccessControlBadConfirmation);
-        require!(g2 != Some(false), PflowError::RenounceRoleGuard2);
-        require!(g3 != Some(false), PflowError::RenounceRoleGuard3);
-        require!(g4 != Some(false), PflowError::RenounceRoleGuard4);
-        require!(g5 != Some(false), PflowError::RenounceRoleGuard5);
-        require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some() && g5.is_some(), PflowError::GuardError);
+        // guard clause 5: (shift == (roleMemberCount[role] - index))
+        let g5: Option<bool> = rt::eq(Some(shift as i64), rt::sub(Some(s_role_member_count_role as i64), Some(index as i64)));
+        // guard clause 6: (((index == count) && (moved == address(0))) || ((index != count) && (moved == roleMembers[role][count])))
+        let g6: Option<bool> = rt::or(rt::and(rt::eq(Some(index as i64), Some(count as i64)), Some(moved == Pubkey::default())), rt::and(rt::not(rt::eq(Some(index as i64), Some(count as i64))), Some(moved == s_role_members_role_count)));
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) || g5 == Some(false) || g6 == Some(false) {
+            require!(g1 == Some(true), PflowError::AccessControlBadConfirmation);
+            require!(g2 == Some(true), PflowError::RenounceRoleGuard2);
+            require!(g3 == Some(true), PflowError::RenounceRoleGuard3);
+            require!(g4 == Some(true), PflowError::RenounceRoleGuard4);
+            require!(g5 == Some(true), PflowError::RenounceRoleGuard5);
+            require!(g6 == Some(true), PflowError::RenounceRoleGuard6);
+        }
+        require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some() && g5.is_some() && g6.is_some(), PflowError::GuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = caller_confirmation;
         let ev_sender: Pubkey = caller;
@@ -289,6 +357,18 @@ pub mod pflow_access_control_enumerable {
             e.value = rt::debit(e.value, 1)?;
             rt::store(&ctx.accounts.role_member_count_role, &e, seeds_role_member_count_role, &ctx.accounts.caller, program_id)?;
         }
+        // input arc roleMemberPositions[role][callerConfirmation]
+        {
+            let mut e = rt::load::<RoleMemberPositionsEntry>(&ctx.accounts.role_member_positions_role_caller_confirmation, program_id)?;
+            e.value = rt::debit(e.value, index)?;
+            rt::store(&ctx.accounts.role_member_positions_role_caller_confirmation, &e, seeds_role_member_positions_role_caller_confirmation, &ctx.accounts.caller, program_id)?;
+        }
+        // input arc roleMemberPositions[role][moved]
+        {
+            let mut e = rt::load::<RoleMemberPositionsEntry>(&ctx.accounts.role_member_positions_role_moved, program_id)?;
+            e.value = rt::debit(e.value, shift)?;
+            rt::store(&ctx.accounts.role_member_positions_role_moved, &e, seeds_role_member_positions_role_moved, &ctx.accounts.caller, program_id)?;
+        }
         // output arc roleMembers[role][index]
         {
             let mut e = rt::load::<RoleMembersEntry>(&ctx.accounts.role_members_role_index, program_id)?;
@@ -298,10 +378,22 @@ pub mod pflow_access_control_enumerable {
         rt::close_if_zero(&ctx.accounts.roles_role_caller_confirmation, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.role_members_role_count, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.role_member_count_role, &ctx.accounts.caller, program_id)?;
+        rt::close_if_zero(&ctx.accounts.role_member_positions_role_caller_confirmation, &ctx.accounts.caller, program_id)?;
+        rt::close_if_zero(&ctx.accounts.role_member_positions_role_moved, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.role_members_role_index, &ctx.accounts.caller, program_id)?;
         ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
         emit!(RoleRevoked { role: ev_role, account: ev_account, sender: ev_sender });
         Ok(())
+    }
+
+    /// ERC-165 `supportsInterface(bytes4)`: true for IERC165, IAccessControl, IAccessControlEnumerable.
+    pub fn supports_interface(_ctx: Context<SupportsInterface>, interface_id: [u8; 4]) -> Result<bool> {
+        Ok(matches!(
+            interface_id,
+            [0x01, 0xff, 0xc9, 0xa7] | // IERC165
+            [0x79, 0x65, 0xdb, 0x0b] | // IAccessControl
+            [0x5a, 0x05, 0x18, 0x0f] // IAccessControlEnumerable
+        ))
     }
 }
 
@@ -342,6 +434,13 @@ pub struct RoleMemberCountEntry {
     pub value: u64,
 }
 
+/// One entry of `roleMemberPositions`: PDA `[ROLE_MEMBER_POSITIONS_SEED, [u8; 32], Pubkey]`.
+#[account]
+#[derive(InitSpace, Default, PartialEq, Debug)]
+pub struct RoleMemberPositionsEntry {
+    pub value: u64,
+}
+
 #[derive(Accounts)]
 pub struct Initialize<'info> {
     #[account(mut)]
@@ -357,6 +456,9 @@ pub struct Initialize<'info> {
     /// CHECK: initial entry of `roleMemberCount`; its PDA is checked in the handler.
     #[account(mut)]
     pub init_role_member_count_0: UncheckedAccount<'info>,
+    /// CHECK: initial entry of `roleMemberPositions`; its PDA is checked in the handler.
+    #[account(mut)]
+    pub init_role_member_positions_0: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
 }
 
@@ -378,6 +480,10 @@ pub struct GrantRoleAccounts<'info> {
     /// reads and writes it in place so an entry named twice stays exact.
     #[account(mut)]
     pub role_member_count_role: UncheckedAccount<'info>,
+    /// CHECK: entry `roleMemberPositions[role][account]`; its PDA and owner are checked in the handler, which
+    /// reads and writes it in place so an entry named twice stays exact.
+    #[account(mut)]
+    pub role_member_positions_role_account: UncheckedAccount<'info>,
     /// CHECK: entry `roleAdmin[role]`; its PDA and owner are checked in the handler, which
     /// reads and writes it in place so an entry named twice stays exact.
     #[account(mut)]
@@ -407,6 +513,14 @@ pub struct RevokeRoleAccounts<'info> {
     /// reads and writes it in place so an entry named twice stays exact.
     #[account(mut)]
     pub role_member_count_role: UncheckedAccount<'info>,
+    /// CHECK: entry `roleMemberPositions[role][account]`; its PDA and owner are checked in the handler, which
+    /// reads and writes it in place so an entry named twice stays exact.
+    #[account(mut)]
+    pub role_member_positions_role_account: UncheckedAccount<'info>,
+    /// CHECK: entry `roleMemberPositions[role][moved]`; its PDA and owner are checked in the handler, which
+    /// reads and writes it in place so an entry named twice stays exact.
+    #[account(mut)]
+    pub role_member_positions_role_moved: UncheckedAccount<'info>,
     /// CHECK: entry `roleMembers[role][index]`; its PDA and owner are checked in the handler, which
     /// reads and writes it in place so an entry named twice stays exact.
     #[account(mut)]
@@ -440,12 +554,23 @@ pub struct RenounceRoleAccounts<'info> {
     /// reads and writes it in place so an entry named twice stays exact.
     #[account(mut)]
     pub role_member_count_role: UncheckedAccount<'info>,
+    /// CHECK: entry `roleMemberPositions[role][callerConfirmation]`; its PDA and owner are checked in the handler, which
+    /// reads and writes it in place so an entry named twice stays exact.
+    #[account(mut)]
+    pub role_member_positions_role_caller_confirmation: UncheckedAccount<'info>,
+    /// CHECK: entry `roleMemberPositions[role][moved]`; its PDA and owner are checked in the handler, which
+    /// reads and writes it in place so an entry named twice stays exact.
+    #[account(mut)]
+    pub role_member_positions_role_moved: UncheckedAccount<'info>,
     /// CHECK: entry `roleMembers[role][index]`; its PDA and owner are checked in the handler, which
     /// reads and writes it in place so an entry named twice stays exact.
     #[account(mut)]
     pub role_members_role_index: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
 }
+
+#[derive(Accounts)]
+pub struct SupportsInterface {}
 
 /// The standard's `RoleGranted` event.
 #[event]
@@ -479,6 +604,8 @@ pub enum PflowError {
     MalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
     GuardError,
+    #[msg("a genesis string is longer than the Metadata account holds")]
+    StringTooLong,
     #[msg("AccessControlUnauthorizedAccount(address,bytes32)")]
     AccessControlUnauthorizedAccount,
     #[msg("AccessControlBadConfirmation()")]
@@ -489,18 +616,22 @@ pub enum PflowError {
     GrantRoleGuard2,
     #[msg("roles[role][account]")]
     RevokeRoleGuard1,
-    #[msg("(roleMembers[role][index] == account)")]
+    #[msg("(index == roleMemberPositions[role][account])")]
     RevokeRoleGuard2,
     #[msg("(count == roleMemberCount[role])")]
     RevokeRoleGuard3,
-    #[msg("guard of revokeRole failed")]
+    #[msg("(shift == (roleMemberCount[role] - index))")]
     RevokeRoleGuard4,
+    #[msg("guard of revokeRole failed")]
+    RevokeRoleGuard5,
     #[msg("roles[role][callerConfirmation]")]
     RenounceRoleGuard2,
-    #[msg("(roleMembers[role][index] == callerConfirmation)")]
+    #[msg("(index == roleMemberPositions[role][callerConfirmation])")]
     RenounceRoleGuard3,
     #[msg("(count == roleMemberCount[role])")]
     RenounceRoleGuard4,
-    #[msg("guard of renounceRole failed")]
+    #[msg("(shift == (roleMemberCount[role] - index))")]
     RenounceRoleGuard5,
+    #[msg("guard of renounceRole failed")]
+    RenounceRoleGuard6,
 }

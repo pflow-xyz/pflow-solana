@@ -34,6 +34,7 @@
       },
       "fn": "grant_role",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -105,6 +106,7 @@
       },
       "fn": "renounce_role",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -157,6 +159,7 @@
       },
       "fn": "revoke_role",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -233,28 +236,69 @@
     },
     {
       "code": 6007,
+      "kind": "malformed_bindings",
+      "name": "StringTooLong"
+    },
+    {
+      "code": 6008,
       "kind": "unauthorized",
       "name": "AccessControlUnauthorizedAccount"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "kind": "guard_false",
       "name": "AccessControlBadConfirmation"
     },
     {
-      "code": 6009,
+      "code": 6010,
       "kind": "guard_false",
       "name": "GrantRoleGuard1"
     },
     {
-      "code": 6010,
+      "code": 6011,
       "kind": "guard_false",
       "name": "RevokeRoleGuard1"
     },
     {
-      "code": 6011,
+      "code": 6012,
       "kind": "guard_false",
       "name": "RenounceRoleGuard2"
+    }
+  ],
+  "events": [
+    {
+      "fields": [
+        [
+          "role",
+          "bytes32"
+        ],
+        [
+          "account",
+          "address"
+        ],
+        [
+          "sender",
+          "address"
+        ]
+      ],
+      "name": "RoleGranted"
+    },
+    {
+      "fields": [
+        [
+          "role",
+          "bytes32"
+        ],
+        [
+          "account",
+          "address"
+        ],
+        [
+          "sender",
+          "address"
+        ]
+      ],
+      "name": "RoleRevoked"
     }
   ],
   "genesis": [
@@ -263,6 +307,9 @@
       "ty": "address"
     }
   ],
+  "genesis_args": {
+    "defaultAdmin": "0x00000000000000000000000000000000000000a1"
+  },
   "init_entries": [
     {
       "keys": [
@@ -276,8 +323,13 @@
       "state": "roles"
     }
   ],
+  "interfaces": true,
+  "metadata": [],
   "name": "pflow_access_control",
   "net": "pflow/AccessControl",
+  "permit_domain": {
+    "lit": "pflow_access_control"
+  },
   "program": "pflow_access_control",
   "program_id": "BavcpCHweUwNgDJZznuvMCLPCN8gDxHXcesk8Afd7qfr",
   "states": [
@@ -301,5 +353,6 @@
       "ty": "bytes32"
     }
   ],
-  "structs": {}
+  "structs": {},
+  "views": []
 }

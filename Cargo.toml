@@ -19,7 +19,7 @@ exclude = ["anchor"]
 [dependencies]
 # pflow-rs by git rev: the token model, its firing rule (Runtime), the guard
 # parser and the ERC schemas, shared with pflow-solidity.
-pflow-tokenmodel = { git = "https://github.com/pflow-xyz/pflow-rs", rev = "468a7e44c8a6862ef2c2549943b5c6955f9cb6ca" }
+pflow-tokenmodel = { git = "https://github.com/pflow-xyz/pflow-rs", rev = "80a055fdef308c4f6d0911fd26fabc888f2d02de" }
 serde_json = "1"
 sha2 = "0.10"
 ed25519-dalek = "2"

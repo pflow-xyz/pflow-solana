@@ -53,7 +53,9 @@ pub mod pflow_zkpoll {
         require!(access.is_some(), PflowError::GuardError);
         // guard clause 1: (newOwner != address(0))
         let g1: Option<bool> = rt::not(Some(new_owner == Pubkey::default()));
-        require!(g1 != Some(false), PflowError::OwnableInvalidOwner);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::OwnableInvalidOwner);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         let ev_previous_owner: Pubkey = caller;
         let ev_new_owner: Pubkey = new_owner;
@@ -97,7 +99,9 @@ pub mod pflow_zkpoll {
         require!(access.is_some(), PflowError::GuardError);
         // guard clause 1: (pollConfig == 0)
         let g1: Option<bool> = rt::eq(Some(ctx.accounts.marking.poll_config as i64), Some(0i64));
-        require!(g1 != Some(false), PflowError::CreatePollGuard1);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::CreatePollGuard1);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         // output arc pollConfig
         ctx.accounts.marking.poll_config = rt::credit(ctx.accounts.marking.poll_config, 1)?;
@@ -129,9 +133,11 @@ pub mod pflow_zkpoll {
         let g2: Option<bool> = rt::gt(Some(weight as i64), Some(0i64));
         // guard clause 3: (voterRegistry[commitment] == 0)
         let g3: Option<bool> = rt::eq(Some(s_voter_registry_commitment as i64), Some(0i64));
-        require!(g1 != Some(false), PflowError::RegisterVoterGuard1);
-        require!(g2 != Some(false), PflowError::RegisterVoterGuard2);
-        require!(g3 != Some(false), PflowError::RegisterVoterGuard3);
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) {
+            require!(g1 == Some(true), PflowError::RegisterVoterGuard1);
+            require!(g2 == Some(true), PflowError::RegisterVoterGuard2);
+            require!(g3 == Some(true), PflowError::RegisterVoterGuard3);
+        }
         require!(g1.is_some() && g2.is_some() && g3.is_some(), PflowError::GuardError);
         let ev_commitment: u64 = Some(commitment as i64).unwrap_or(0) as u64;
         let ev_weight: u64 = Some(weight as i64).unwrap_or(0) as u64;
@@ -177,10 +183,12 @@ pub mod pflow_zkpoll {
         let g3: Option<bool> = rt::gt(Some(weight as i64), Some(0i64));
         // guard clause 4: proofValid
         let g4: Option<bool> = Some(b_proof_valid);
-        require!(g1 != Some(false), PflowError::CastVoteGuard1);
-        require!(g2 != Some(false), PflowError::CastVoteGuard2);
-        require!(g3 != Some(false), PflowError::CastVoteGuard3);
-        require!(g4 != Some(false), PflowError::CastVoteGuard4);
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) {
+            require!(g1 == Some(true), PflowError::CastVoteGuard1);
+            require!(g2 == Some(true), PflowError::CastVoteGuard2);
+            require!(g3 == Some(true), PflowError::CastVoteGuard3);
+            require!(g4 == Some(true), PflowError::CastVoteGuard4);
+        }
         require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some(), PflowError::GuardError);
         let ev_nullifier: u64 = Some(nullifier as i64).unwrap_or(0) as u64;
         let ev_choice: u64 = Some(choice as i64).unwrap_or(0) as u64;
@@ -216,7 +224,9 @@ pub mod pflow_zkpoll {
         require!(access.is_some(), PflowError::GuardError);
         // guard clause 1: (pollConfig == 1)
         let g1: Option<bool> = rt::eq(Some(ctx.accounts.marking.poll_config as i64), Some(1i64));
-        require!(g1 != Some(false), PflowError::ClosePollGuard1);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::ClosePollGuard1);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         // output arc pollConfig
         ctx.accounts.marking.poll_config = rt::credit(ctx.accounts.marking.poll_config, 1)?;
@@ -384,6 +394,8 @@ pub enum PflowError {
     MalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
     GuardError,
+    #[msg("a genesis string is longer than the Metadata account holds")]
+    StringTooLong,
     #[msg("OwnableUnauthorizedAccount(address)")]
     OwnableUnauthorizedAccount,
     #[msg("OwnableInvalidOwner(address)")]

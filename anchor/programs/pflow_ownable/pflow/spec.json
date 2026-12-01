@@ -19,6 +19,7 @@
       },
       "fn": "renounce_ownership",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -50,6 +51,7 @@
       },
       "fn": "transfer_ownership",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -95,13 +97,33 @@
     },
     {
       "code": 6007,
+      "kind": "malformed_bindings",
+      "name": "StringTooLong"
+    },
+    {
+      "code": 6008,
       "kind": "unauthorized",
       "name": "OwnableUnauthorizedAccount"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "kind": "guard_false",
       "name": "OwnableInvalidOwner"
+    }
+  ],
+  "events": [
+    {
+      "fields": [
+        [
+          "previousOwner",
+          "address"
+        ],
+        [
+          "newOwner",
+          "address"
+        ]
+      ],
+      "name": "OwnershipTransferred"
     }
   ],
   "genesis": [
@@ -110,9 +132,17 @@
       "ty": "address"
     }
   ],
+  "genesis_args": {
+    "initialOwner": "0x00000000000000000000000000000000000000a1"
+  },
   "init_entries": [],
+  "interfaces": false,
+  "metadata": [],
   "name": "pflow_ownable",
   "net": "pflow/Ownable",
+  "permit_domain": {
+    "lit": "pflow_ownable"
+  },
   "program": "pflow_ownable",
   "program_id": "Jrwb3Ns6Qej6c42rS5X65nKvcCeniovYuEUJjkyhwGr",
   "states": [
@@ -122,5 +152,6 @@
       "ty": "address"
     }
   ],
-  "structs": {}
+  "structs": {},
+  "views": []
 }

@@ -38,6 +38,7 @@
       },
       "fn": "approve",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -110,6 +111,7 @@
       },
       "fn": "burn",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -190,6 +192,7 @@
       },
       "fn": "mint",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -260,6 +263,7 @@
       },
       "fn": "set_approval_for_all",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -325,6 +329,7 @@
       },
       "fn": "transfer_from",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -414,34 +419,46 @@
     },
     {
       "code": 6007,
-      "kind": "guard_false",
-      "name": "TransferFromGuard1"
+      "kind": "malformed_bindings",
+      "name": "StringTooLong"
     },
     {
       "code": 6008,
       "kind": "guard_false",
-      "name": "TransferFromGuard2"
+      "name": "TransferFromGuard1"
     },
     {
       "code": 6009,
       "kind": "guard_false",
-      "name": "ApproveGuard1"
+      "name": "TransferFromGuard2"
     },
     {
       "code": 6010,
       "kind": "guard_false",
-      "name": "MintGuard1"
+      "name": "ApproveGuard1"
     },
     {
       "code": 6011,
       "kind": "guard_false",
+      "name": "MintGuard1"
+    },
+    {
+      "code": 6012,
+      "kind": "guard_false",
       "name": "BurnGuard1"
     }
   ],
+  "events": [],
   "genesis": [],
+  "genesis_args": {},
   "init_entries": [],
+  "interfaces": false,
+  "metadata": [],
   "name": "bitwrap_erc721",
   "net": "bitwrap_erc721",
+  "permit_domain": {
+    "lit": "bitwrap_erc721"
+  },
   "program": "bitwrap_erc721",
   "program_id": "5RJuWT5bMXpMucH7JgeGxU6ShTC36CKrF2XebBDiBQZj",
   "states": [
@@ -483,5 +500,6 @@
       "ty": "u64"
     }
   ],
-  "structs": {}
+  "structs": {},
+  "views": []
 }

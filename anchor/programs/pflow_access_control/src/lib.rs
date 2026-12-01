@@ -69,7 +69,9 @@ pub mod pflow_access_control {
         require!(access.is_some(), PflowError::GuardError);
         // guard clause 1: (!roles[role][account])
         let g1: Option<bool> = rt::not(Some(s_roles_role_account));
-        require!(g1 != Some(false), PflowError::GrantRoleGuard1);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::GrantRoleGuard1);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = account;
@@ -113,7 +115,9 @@ pub mod pflow_access_control {
         require!(access.is_some(), PflowError::GuardError);
         // guard clause 1: roles[role][account]
         let g1: Option<bool> = Some(s_roles_role_account);
-        require!(g1 != Some(false), PflowError::RevokeRoleGuard1);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::RevokeRoleGuard1);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = account;
@@ -145,8 +149,10 @@ pub mod pflow_access_control {
         let g1: Option<bool> = Some(caller_confirmation == caller);
         // guard clause 2: roles[role][callerConfirmation]
         let g2: Option<bool> = Some(s_roles_role_caller_confirmation);
-        require!(g1 != Some(false), PflowError::AccessControlBadConfirmation);
-        require!(g2 != Some(false), PflowError::RenounceRoleGuard2);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::AccessControlBadConfirmation);
+            require!(g2 == Some(true), PflowError::RenounceRoleGuard2);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = caller_confirmation;
@@ -161,6 +167,15 @@ pub mod pflow_access_control {
         ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
         emit!(RoleRevoked { role: ev_role, account: ev_account, sender: ev_sender });
         Ok(())
+    }
+
+    /// ERC-165 `supportsInterface(bytes4)`: true for IERC165, IAccessControl.
+    pub fn supports_interface(_ctx: Context<SupportsInterface>, interface_id: [u8; 4]) -> Result<bool> {
+        Ok(matches!(
+            interface_id,
+            [0x01, 0xff, 0xc9, 0xa7] | // IERC165
+            [0x79, 0x65, 0xdb, 0x0b] // IAccessControl
+        ))
     }
 }
 
@@ -254,6 +269,9 @@ pub struct RenounceRoleAccounts<'info> {
     pub system_program: Program<'info, System>,
 }
 
+#[derive(Accounts)]
+pub struct SupportsInterface {}
+
 /// The standard's `RoleGranted` event.
 #[event]
 pub struct RoleGranted {
@@ -286,6 +304,8 @@ pub enum PflowError {
     MalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
     GuardError,
+    #[msg("a genesis string is longer than the Metadata account holds")]
+    StringTooLong,
     #[msg("AccessControlUnauthorizedAccount(address,bytes32)")]
     AccessControlUnauthorizedAccount,
     #[msg("AccessControlBadConfirmation()")]

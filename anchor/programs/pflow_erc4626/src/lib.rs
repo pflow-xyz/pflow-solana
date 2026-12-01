@@ -16,6 +16,10 @@ declare_id!("EQqBi6Vr7qLHEGSVRN8C9q2vfYGdfS7U3rqfLWfVoNuh");
 pub const NAME: &[u8] = b"pflow_erc4626";
 /// Seed of the marking account.
 pub const MARKING_SEED: &[u8] = b"marking";
+/// Seed of the metadata account (the genesis values the views return).
+pub const METADATA_SEED: &[u8] = b"metadata";
+/// The longest genesis string the metadata account holds, in bytes.
+pub const MAX_STRING: usize = 128;
 /// Seed prefix of `assetBalances` entries.
 pub const ASSET_BALANCES_SEED: &[u8] = b"assetBalances";
 /// Seed prefix of `balances` entries.
@@ -28,8 +32,18 @@ pub mod pflow_erc4626 {
     use super::*;
 
     /// Creates the marking: the net's initial values, with its genesis parameters.
-    pub fn initialize(ctx: Context<Initialize>, initial_owner: Pubkey) -> Result<()> {
+    pub fn initialize(ctx: Context<Initialize>, initial_owner: Pubkey, name: String, symbol: String, decimals: u64) -> Result<()> {
         let program_id = ctx.program_id;
+        {
+            let md = &mut ctx.accounts.metadata;
+            md.bump = ctx.bumps.metadata;
+            require!(name.len() <= MAX_STRING, PflowError::StringTooLong);
+            md.name = name.clone();
+            require!(symbol.len() <= MAX_STRING, PflowError::StringTooLong);
+            md.symbol = symbol.clone();
+            require!(decimals <= u8::MAX as u64, PflowError::MalformedBindings);
+            md.decimals = decimals;
+        }
         {
             let m = &mut ctx.accounts.marking;
             m.event_sequence = 0;
@@ -54,7 +68,9 @@ pub mod pflow_erc4626 {
         require!(access.is_some(), PflowError::GuardError);
         // guard clause 1: (newOwner != address(0))
         let g1: Option<bool> = rt::not(Some(new_owner == Pubkey::default()));
-        require!(g1 != Some(false), PflowError::OwnableInvalidOwner);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::OwnableInvalidOwner);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         let ev_previous_owner: Pubkey = caller;
         let ev_new_owner: Pubkey = new_owner;
@@ -105,8 +121,10 @@ pub mod pflow_erc4626 {
         let g1: Option<bool> = rt::not(Some(to == Pubkey::default()));
         // guard clause 2: (balances[caller] >= value)
         let g2: Option<bool> = rt::ge(Some(s_balances_caller as i64), Some(value as i64));
-        require!(g1 != Some(false), PflowError::ERC20InvalidReceiver);
-        require!(g2 != Some(false), PflowError::ERC20InsufficientBalance);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC20InvalidReceiver);
+            require!(g2 == Some(true), PflowError::ERC20InsufficientBalance);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         let ev_from: Pubkey = caller;
         let ev_to: Pubkey = to;
@@ -147,8 +165,10 @@ pub mod pflow_erc4626 {
         let g1: Option<bool> = rt::not(Some(spender == Pubkey::default()));
         // guard clause 2: (current == allowances[caller][spender])
         let g2: Option<bool> = rt::eq(Some(current as i64), Some(s_allowances_caller_spender as i64));
-        require!(g1 != Some(false), PflowError::ERC20InvalidSpender);
-        require!(g2 != Some(false), PflowError::ApproveGuard2);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC20InvalidSpender);
+            require!(g2 == Some(true), PflowError::ApproveGuard2);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         let ev_owner: Pubkey = caller;
         let ev_spender: Pubkey = spender;
@@ -171,7 +191,7 @@ pub mod pflow_erc4626 {
         Ok(())
     }
 
-    /// Transition `transferFrom`, guard `from != address(0) && to != address(0) && allowances[from][caller] >= value && balances[from] >= value`.
+    /// Transition `transferFrom`, guard `allowances[from][caller] >= value && from != address(0) && to != address(0) && balances[from] >= value`.
     pub fn transfer_from<'info>(ctx: Context<'info, TransferFromAccounts<'info>>, from: Pubkey, to: Pubkey, value: u64) -> Result<()> {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
@@ -192,18 +212,20 @@ pub mod pflow_erc4626 {
         // entry 2: balances[to]
         let bump_balances_to = rt::check_pda(&ctx.accounts.balances_to, &[BALANCES_SEED, kb_balances_to_0.as_ref()], program_id)?;
         let seeds_balances_to: &[&[u8]] = &[BALANCES_SEED, kb_balances_to_0.as_ref(), &[bump_balances_to]];
-        // guard clause 1: (from != address(0))
-        let g1: Option<bool> = rt::not(Some(from == Pubkey::default()));
-        // guard clause 2: (to != address(0))
-        let g2: Option<bool> = rt::not(Some(to == Pubkey::default()));
-        // guard clause 3: (allowances[from][caller] >= value)
-        let g3: Option<bool> = rt::ge(Some(s_allowances_from_caller as i64), Some(value as i64));
+        // guard clause 1: (allowances[from][caller] >= value)
+        let g1: Option<bool> = rt::ge(Some(s_allowances_from_caller as i64), Some(value as i64));
+        // guard clause 2: (from != address(0))
+        let g2: Option<bool> = rt::not(Some(from == Pubkey::default()));
+        // guard clause 3: (to != address(0))
+        let g3: Option<bool> = rt::not(Some(to == Pubkey::default()));
         // guard clause 4: (balances[from] >= value)
         let g4: Option<bool> = rt::ge(Some(s_balances_from as i64), Some(value as i64));
-        require!(g1 != Some(false), PflowError::TransferFromGuard1);
-        require!(g2 != Some(false), PflowError::TransferFromGuard2);
-        require!(g3 != Some(false), PflowError::ERC20InsufficientAllowance);
-        require!(g4 != Some(false), PflowError::TransferFromGuard4);
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC20InsufficientAllowance);
+            require!(g2 == Some(true), PflowError::ERC20InvalidApprover);
+            require!(g3 == Some(true), PflowError::ERC20InvalidReceiver);
+            require!(g4 == Some(true), PflowError::ERC20InsufficientBalance);
+        }
         require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some(), PflowError::GuardError);
         let ev_from: Pubkey = from;
         let ev_to: Pubkey = to;
@@ -253,8 +275,10 @@ pub mod pflow_erc4626 {
         let g1: Option<bool> = rt::not(Some(receiver == Pubkey::default()));
         // guard clause 2: (shares == ((assets * (totalSupply + 1)) / (totalAssets + 1)))
         let g2: Option<bool> = rt::eq(Some(shares as i64), rt::div(rt::mul(Some(assets as i64), rt::add(Some(ctx.accounts.marking.total_supply as i64), Some(1i64))), rt::add(Some(ctx.accounts.marking.total_assets as i64), Some(1i64))));
-        require!(g1 != Some(false), PflowError::DepositGuard1);
-        require!(g2 != Some(false), PflowError::DepositGuard2);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC20InvalidReceiver);
+            require!(g2 == Some(true), PflowError::DepositGuard2);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         let ev_sender: Pubkey = caller;
         let ev_owner: Pubkey = receiver;
@@ -302,8 +326,10 @@ pub mod pflow_erc4626 {
         let g1: Option<bool> = rt::not(Some(receiver == Pubkey::default()));
         // guard clause 2: (assets == (((shares * (totalAssets + 1)) + totalSupply) / (totalSupply + 1)))
         let g2: Option<bool> = rt::eq(Some(assets as i64), rt::div(rt::add(rt::mul(Some(shares as i64), rt::add(Some(ctx.accounts.marking.total_assets as i64), Some(1i64))), Some(ctx.accounts.marking.total_supply as i64)), rt::add(Some(ctx.accounts.marking.total_supply as i64), Some(1i64))));
-        require!(g1 != Some(false), PflowError::MintGuard1);
-        require!(g2 != Some(false), PflowError::MintGuard2);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC20InvalidReceiver);
+            require!(g2 == Some(true), PflowError::MintGuard2);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         let ev_sender: Pubkey = caller;
         let ev_owner: Pubkey = receiver;
@@ -332,7 +358,7 @@ pub mod pflow_erc4626 {
         Ok(())
     }
 
-    /// Transition `withdraw`, guard `receiver != address(0) && assets <= maxWithdraw && shares == (assets * (totalSupply + 1) + totalAssets) / (totalAssets + 1) && ((caller == shareOwner && allowanceSpent == 0) || (caller != shareOwner && allowanceSpent == shares))`.
+    /// Transition `withdraw`, guard `assets <= maxWithdraw && shares == (assets * (totalSupply + 1) + totalAssets) / (totalAssets + 1) && (caller == shareOwner || allowances[shareOwner][caller] >= shares) && ((caller == shareOwner && allowanceSpent == 0) || (caller != shareOwner && allowanceSpent == shares)) && receiver != address(0)`.
     pub fn withdraw<'info>(ctx: Context<'info, WithdrawAccounts<'info>>, share_owner: Pubkey, receiver: Pubkey, assets: u64, shares: u64, allowance_spent: u64) -> Result<()> {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
@@ -345,6 +371,7 @@ pub mod pflow_erc4626 {
         // entry 0: allowances[shareOwner][caller]
         let bump_allowances_share_owner_caller = rt::check_pda(&ctx.accounts.allowances_share_owner_caller, &[ALLOWANCES_SEED, kb_allowances_share_owner_caller_0.as_ref(), kb_allowances_share_owner_caller_1.as_ref()], program_id)?;
         let seeds_allowances_share_owner_caller: &[&[u8]] = &[ALLOWANCES_SEED, kb_allowances_share_owner_caller_0.as_ref(), kb_allowances_share_owner_caller_1.as_ref(), &[bump_allowances_share_owner_caller]];
+        let s_allowances_share_owner_caller: u64 = rt::load::<AllowancesEntry>(&ctx.accounts.allowances_share_owner_caller, program_id)?.value;
         let kb_balances_share_owner_0 = share_owner;
         // entry 1: balances[shareOwner]
         let bump_balances_share_owner = rt::check_pda(&ctx.accounts.balances_share_owner, &[BALANCES_SEED, kb_balances_share_owner_0.as_ref()], program_id)?;
@@ -356,19 +383,24 @@ pub mod pflow_erc4626 {
         let seeds_asset_balances_receiver: &[&[u8]] = &[ASSET_BALANCES_SEED, kb_asset_balances_receiver_0.as_ref(), &[bump_asset_balances_receiver]];
         // binding maxWithdraw: maxWithdraw(shareOwner)
         let b_max_withdraw: i64 = rt::max_withdraw(s_balances_share_owner, ctx.accounts.marking.total_assets, ctx.accounts.marking.total_supply);
-        // guard clause 1: (receiver != address(0))
-        let g1: Option<bool> = rt::not(Some(receiver == Pubkey::default()));
-        // guard clause 2: (assets <= maxWithdraw)
-        let g2: Option<bool> = rt::le(Some(assets as i64), Some(b_max_withdraw));
-        // guard clause 3: (shares == (((assets * (totalSupply + 1)) + totalAssets) / (totalAssets + 1)))
-        let g3: Option<bool> = rt::eq(Some(shares as i64), rt::div(rt::add(rt::mul(Some(assets as i64), rt::add(Some(ctx.accounts.marking.total_supply as i64), Some(1i64))), Some(ctx.accounts.marking.total_assets as i64)), rt::add(Some(ctx.accounts.marking.total_assets as i64), Some(1i64))));
+        // guard clause 1: (assets <= maxWithdraw)
+        let g1: Option<bool> = rt::le(Some(assets as i64), Some(b_max_withdraw));
+        // guard clause 2: (shares == (((assets * (totalSupply + 1)) + totalAssets) / (totalAssets + 1)))
+        let g2: Option<bool> = rt::eq(Some(shares as i64), rt::div(rt::add(rt::mul(Some(assets as i64), rt::add(Some(ctx.accounts.marking.total_supply as i64), Some(1i64))), Some(ctx.accounts.marking.total_assets as i64)), rt::add(Some(ctx.accounts.marking.total_assets as i64), Some(1i64))));
+        // guard clause 3: ((caller == shareOwner) || (allowances[shareOwner][caller] >= shares))
+        let g3: Option<bool> = rt::or(Some(caller == share_owner), rt::ge(Some(s_allowances_share_owner_caller as i64), Some(shares as i64)));
         // guard clause 4: (((caller == shareOwner) && (allowanceSpent == 0)) || ((caller != shareOwner) && (allowanceSpent == shares)))
         let g4: Option<bool> = rt::or(rt::and(Some(caller == share_owner), rt::eq(Some(allowance_spent as i64), Some(0i64))), rt::and(rt::not(Some(caller == share_owner)), rt::eq(Some(allowance_spent as i64), Some(shares as i64))));
-        require!(g1 != Some(false), PflowError::WithdrawGuard1);
-        require!(g2 != Some(false), PflowError::ERC4626ExceededMaxWithdraw);
-        require!(g3 != Some(false), PflowError::WithdrawGuard3);
-        require!(g4 != Some(false), PflowError::WithdrawGuard4);
-        require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some(), PflowError::GuardError);
+        // guard clause 5: (receiver != address(0))
+        let g5: Option<bool> = rt::not(Some(receiver == Pubkey::default()));
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) || g5 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC4626ExceededMaxWithdraw);
+            require!(g2 == Some(true), PflowError::WithdrawGuard2);
+            require!(g3 == Some(true), PflowError::ERC20InsufficientAllowance);
+            require!(g4 == Some(true), PflowError::WithdrawGuard4);
+            require!(g5 == Some(true), PflowError::ERC20InvalidReceiver);
+        }
+        require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some() && g5.is_some(), PflowError::GuardError);
         let ev_sender: Pubkey = caller;
         let ev_receiver: Pubkey = receiver;
         let ev_owner: Pubkey = share_owner;
@@ -404,7 +436,7 @@ pub mod pflow_erc4626 {
         Ok(())
     }
 
-    /// Transition `redeem`, guard `receiver != address(0) && shares <= maxRedeem && assets == shares * (totalAssets + 1) / (totalSupply + 1) && ((caller == shareOwner && allowanceSpent == 0) || (caller != shareOwner && allowanceSpent == shares))`.
+    /// Transition `redeem`, guard `shares <= maxRedeem && assets == shares * (totalAssets + 1) / (totalSupply + 1) && (caller == shareOwner || allowances[shareOwner][caller] >= shares) && ((caller == shareOwner && allowanceSpent == 0) || (caller != shareOwner && allowanceSpent == shares)) && receiver != address(0)`.
     pub fn redeem<'info>(ctx: Context<'info, RedeemAccounts<'info>>, share_owner: Pubkey, receiver: Pubkey, assets: u64, shares: u64, allowance_spent: u64) -> Result<()> {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
@@ -417,6 +449,7 @@ pub mod pflow_erc4626 {
         // entry 0: allowances[shareOwner][caller]
         let bump_allowances_share_owner_caller = rt::check_pda(&ctx.accounts.allowances_share_owner_caller, &[ALLOWANCES_SEED, kb_allowances_share_owner_caller_0.as_ref(), kb_allowances_share_owner_caller_1.as_ref()], program_id)?;
         let seeds_allowances_share_owner_caller: &[&[u8]] = &[ALLOWANCES_SEED, kb_allowances_share_owner_caller_0.as_ref(), kb_allowances_share_owner_caller_1.as_ref(), &[bump_allowances_share_owner_caller]];
+        let s_allowances_share_owner_caller: u64 = rt::load::<AllowancesEntry>(&ctx.accounts.allowances_share_owner_caller, program_id)?.value;
         let kb_balances_share_owner_0 = share_owner;
         // entry 1: balances[shareOwner]
         let bump_balances_share_owner = rt::check_pda(&ctx.accounts.balances_share_owner, &[BALANCES_SEED, kb_balances_share_owner_0.as_ref()], program_id)?;
@@ -428,19 +461,24 @@ pub mod pflow_erc4626 {
         let seeds_asset_balances_receiver: &[&[u8]] = &[ASSET_BALANCES_SEED, kb_asset_balances_receiver_0.as_ref(), &[bump_asset_balances_receiver]];
         // binding maxRedeem: maxRedeem(shareOwner)
         let b_max_redeem: i64 = s_balances_share_owner as i64;
-        // guard clause 1: (receiver != address(0))
-        let g1: Option<bool> = rt::not(Some(receiver == Pubkey::default()));
-        // guard clause 2: (shares <= maxRedeem)
-        let g2: Option<bool> = rt::le(Some(shares as i64), Some(b_max_redeem));
-        // guard clause 3: (assets == ((shares * (totalAssets + 1)) / (totalSupply + 1)))
-        let g3: Option<bool> = rt::eq(Some(assets as i64), rt::div(rt::mul(Some(shares as i64), rt::add(Some(ctx.accounts.marking.total_assets as i64), Some(1i64))), rt::add(Some(ctx.accounts.marking.total_supply as i64), Some(1i64))));
+        // guard clause 1: (shares <= maxRedeem)
+        let g1: Option<bool> = rt::le(Some(shares as i64), Some(b_max_redeem));
+        // guard clause 2: (assets == ((shares * (totalAssets + 1)) / (totalSupply + 1)))
+        let g2: Option<bool> = rt::eq(Some(assets as i64), rt::div(rt::mul(Some(shares as i64), rt::add(Some(ctx.accounts.marking.total_assets as i64), Some(1i64))), rt::add(Some(ctx.accounts.marking.total_supply as i64), Some(1i64))));
+        // guard clause 3: ((caller == shareOwner) || (allowances[shareOwner][caller] >= shares))
+        let g3: Option<bool> = rt::or(Some(caller == share_owner), rt::ge(Some(s_allowances_share_owner_caller as i64), Some(shares as i64)));
         // guard clause 4: (((caller == shareOwner) && (allowanceSpent == 0)) || ((caller != shareOwner) && (allowanceSpent == shares)))
         let g4: Option<bool> = rt::or(rt::and(Some(caller == share_owner), rt::eq(Some(allowance_spent as i64), Some(0i64))), rt::and(rt::not(Some(caller == share_owner)), rt::eq(Some(allowance_spent as i64), Some(shares as i64))));
-        require!(g1 != Some(false), PflowError::RedeemGuard1);
-        require!(g2 != Some(false), PflowError::ERC4626ExceededMaxRedeem);
-        require!(g3 != Some(false), PflowError::RedeemGuard3);
-        require!(g4 != Some(false), PflowError::RedeemGuard4);
-        require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some(), PflowError::GuardError);
+        // guard clause 5: (receiver != address(0))
+        let g5: Option<bool> = rt::not(Some(receiver == Pubkey::default()));
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) || g5 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC4626ExceededMaxRedeem);
+            require!(g2 == Some(true), PflowError::RedeemGuard2);
+            require!(g3 == Some(true), PflowError::ERC20InsufficientAllowance);
+            require!(g4 == Some(true), PflowError::RedeemGuard4);
+            require!(g5 == Some(true), PflowError::ERC20InvalidReceiver);
+        }
+        require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some() && g5.is_some(), PflowError::GuardError);
         let ev_sender: Pubkey = caller;
         let ev_receiver: Pubkey = receiver;
         let ev_owner: Pubkey = share_owner;
@@ -512,7 +550,9 @@ pub mod pflow_erc4626 {
         require!(access.is_some(), PflowError::GuardError);
         // guard clause 1: (to != address(0))
         let g1: Option<bool> = rt::not(Some(to == Pubkey::default()));
-        require!(g1 != Some(false), PflowError::FundAssetsGuard1);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::FundAssetsGuard1);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         // output arc assetBalances[to]
         {
@@ -525,6 +565,27 @@ pub mod pflow_erc4626 {
         rt::close_if_zero(&ctx.accounts.asset_balances_to, &ctx.accounts.caller, program_id)?;
         ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
         Ok(())
+    }
+
+    /// View `name` (string): returns `$name` as return data.
+    pub fn name<'info>(ctx: Context<'info, NameView<'info>>) -> Result<String> {
+        let program_id = ctx.program_id;
+        let _ = program_id;
+        Ok(ctx.accounts.metadata.name.clone())
+    }
+
+    /// View `symbol` (string): returns `$symbol` as return data.
+    pub fn symbol<'info>(ctx: Context<'info, SymbolView<'info>>) -> Result<String> {
+        let program_id = ctx.program_id;
+        let _ = program_id;
+        Ok(ctx.accounts.metadata.symbol.clone())
+    }
+
+    /// View `decimals` (uint8): returns `$decimals` as return data.
+    pub fn decimals<'info>(ctx: Context<'info, DecimalsView<'info>>) -> Result<u8> {
+        let program_id = ctx.program_id;
+        let _ = program_id;
+        Ok(ctx.accounts.metadata.decimals as u8)
     }
 }
 
@@ -543,6 +604,21 @@ pub struct Marking {
     pub total_supply: u64,
     /// Data state `totalAssets`.
     pub total_assets: u64,
+}
+
+/// The genesis values the declared views return (ERC-20 `name`, ERC-721 `baseURI`), written once by `initialize`.
+#[account]
+#[derive(InitSpace)]
+pub struct Metadata {
+    pub bump: u8,
+    /// Genesis parameter `name`.
+    #[max_len(128)]
+    pub name: String,
+    /// Genesis parameter `symbol`.
+    #[max_len(128)]
+    pub symbol: String,
+    /// Genesis parameter `decimals`.
+    pub decimals: u64,
 }
 
 /// One entry of `assetBalances`: PDA `[ASSET_BALANCES_SEED, Pubkey]`.
@@ -572,6 +648,8 @@ pub struct Initialize<'info> {
     pub caller: Signer<'info>,
     #[account(init, payer = caller, space = 8 + Marking::INIT_SPACE, seeds = [MARKING_SEED], bump)]
     pub marking: Box<Account<'info, Marking>>,
+    #[account(init, payer = caller, space = 8 + Metadata::INIT_SPACE, seeds = [METADATA_SEED], bump)]
+    pub metadata: Box<Account<'info, Metadata>>,
     pub system_program: Program<'info, System>,
 }
 
@@ -742,6 +820,24 @@ pub struct FundAssetsAccounts<'info> {
     pub system_program: Program<'info, System>,
 }
 
+#[derive(Accounts)]
+pub struct NameView<'info> {
+    #[account(seeds = [METADATA_SEED], bump = metadata.bump)]
+    pub metadata: Box<Account<'info, Metadata>>,
+}
+
+#[derive(Accounts)]
+pub struct SymbolView<'info> {
+    #[account(seeds = [METADATA_SEED], bump = metadata.bump)]
+    pub metadata: Box<Account<'info, Metadata>>,
+}
+
+#[derive(Accounts)]
+pub struct DecimalsView<'info> {
+    #[account(seeds = [METADATA_SEED], bump = metadata.bump)]
+    pub metadata: Box<Account<'info, Metadata>>,
+}
+
 /// The standard's `OwnershipTransferred` event.
 #[event]
 pub struct OwnershipTransferred {
@@ -800,6 +896,8 @@ pub enum PflowError {
     MalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
     GuardError,
+    #[msg("a genesis string is longer than the Metadata account holds")]
+    StringTooLong,
     #[msg("OwnableUnauthorizedAccount(address)")]
     OwnableUnauthorizedAccount,
     #[msg("OwnableInvalidOwner(address)")]
@@ -812,6 +910,8 @@ pub enum PflowError {
     ERC20InvalidSender,
     #[msg("ERC20InvalidSpender(address)")]
     ERC20InvalidSpender,
+    #[msg("ERC20InvalidApprover(address)")]
+    ERC20InvalidApprover,
     #[msg("ERC20InsufficientAllowance(address,uint256,uint256)")]
     ERC20InsufficientAllowance,
     #[msg("ERC4626ExceededMaxWithdraw(address,uint256,uint256)")]
@@ -820,30 +920,16 @@ pub enum PflowError {
     ERC4626ExceededMaxRedeem,
     #[msg("(current == allowances[caller][spender])")]
     ApproveGuard2,
-    #[msg("(from != address(0))")]
-    TransferFromGuard1,
-    #[msg("(to != address(0))")]
-    TransferFromGuard2,
-    #[msg("(balances[from] >= value)")]
-    TransferFromGuard4,
-    #[msg("(receiver != address(0))")]
-    DepositGuard1,
     #[msg("(shares == ((assets * (totalSupply + 1)) / (totalAssets + 1)))")]
     DepositGuard2,
-    #[msg("(receiver != address(0))")]
-    MintGuard1,
     #[msg("(assets == (((shares * (totalAssets + 1)) + totalSupply) / (totalSupply + 1)))")]
     MintGuard2,
-    #[msg("(receiver != address(0))")]
-    WithdrawGuard1,
     #[msg("(shares == (((assets * (totalSupply + 1)) + totalAssets) / (totalAssets + 1)))")]
-    WithdrawGuard3,
+    WithdrawGuard2,
     #[msg("guard of withdraw failed")]
     WithdrawGuard4,
-    #[msg("(receiver != address(0))")]
-    RedeemGuard1,
     #[msg("(assets == ((shares * (totalAssets + 1)) / (totalSupply + 1)))")]
-    RedeemGuard3,
+    RedeemGuard2,
     #[msg("guard of redeem failed")]
     RedeemGuard4,
     #[msg("(to != address(0))")]

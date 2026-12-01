@@ -22,6 +22,7 @@
       "name": "erc721-mint",
       "net": "bitwrap/ERC721",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "caller": "0x000000000000000000000000000000000000c0de",
@@ -74,6 +75,7 @@
       "name": "erc721-mint-taken",
       "net": "bitwrap/ERC721",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "MintGuard1"
@@ -108,6 +110,7 @@
       "name": "erc721-transfer-by-owner",
       "net": "bitwrap/ERC721",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "caller": "0x00000000000000000000000000000000000000a1",
@@ -162,6 +165,7 @@
       "name": "erc721-transfer-by-approved",
       "net": "bitwrap/ERC721",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "caller": "0x00000000000000000000000000000000000000c3",
@@ -218,6 +222,7 @@
       "name": "erc721-transfer-keeps-approval",
       "net": "bitwrap/ERC721",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "caller": "0x00000000000000000000000000000000000000c3",
@@ -274,6 +279,7 @@
       "name": "erc721-transfer-by-operator",
       "net": "bitwrap/ERC721",
       "predicted": {
+        "emitted": [],
         "event": {
           "fields": {
             "caller": "0x00000000000000000000000000000000000000c3",
@@ -332,6 +338,7 @@
       "name": "erc721-transfer-by-stranger",
       "net": "bitwrap/ERC721",
       "predicted": {
+        "emitted": [],
         "event": null,
         "marking": null,
         "result": "TransferFromGuard2"
@@ -354,6 +361,6 @@
       "why": "malformed_marking at owners: in: key \"07\" is not a canonical integer"
     }
   ],
-  "suite": "pflow-cel/conformance.json@2",
-  "vectors_sha256": "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b"
+  "suite": "pflow-cel/conformance.json@3",
+  "vectors_sha256": "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418"
 }

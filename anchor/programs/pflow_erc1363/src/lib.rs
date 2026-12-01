@@ -16,6 +16,10 @@ declare_id!("8LXDoYyDTA1Qk61UyDU6Zx8p75qZ5Qsuj8XUumihEoXA");
 pub const NAME: &[u8] = b"pflow_erc1363";
 /// Seed of the marking account.
 pub const MARKING_SEED: &[u8] = b"marking";
+/// Seed of the metadata account (the genesis values the views return).
+pub const METADATA_SEED: &[u8] = b"metadata";
+/// The longest genesis string the metadata account holds, in bytes.
+pub const MAX_STRING: usize = 128;
 /// Seed prefix of `roles` entries.
 pub const ROLES_SEED: &[u8] = b"roles";
 /// Seed prefix of `roleAdmin` entries.
@@ -30,8 +34,18 @@ pub mod pflow_erc1363 {
     use super::*;
 
     /// Creates the marking: the net's initial values, with its genesis parameters.
-    pub fn initialize(ctx: Context<Initialize>, default_admin: Pubkey, minter: Pubkey) -> Result<()> {
+    pub fn initialize(ctx: Context<Initialize>, default_admin: Pubkey, minter: Pubkey, name: String, symbol: String, decimals: u64) -> Result<()> {
         let program_id = ctx.program_id;
+        {
+            let md = &mut ctx.accounts.metadata;
+            md.bump = ctx.bumps.metadata;
+            require!(name.len() <= MAX_STRING, PflowError::StringTooLong);
+            md.name = name.clone();
+            require!(symbol.len() <= MAX_STRING, PflowError::StringTooLong);
+            md.symbol = symbol.clone();
+            require!(decimals <= u8::MAX as u64, PflowError::MalformedBindings);
+            md.decimals = decimals;
+        }
         {
             let m = &mut ctx.accounts.marking;
             m.event_sequence = 0;
@@ -50,6 +64,7 @@ pub mod pflow_erc1363 {
             let bump = rt::check_pda(&ctx.accounts.init_roles_1, &[ROLES_SEED, k0.as_ref(), k1.as_ref()], program_id)?;
             rt::store(&ctx.accounts.init_roles_1, &RolesEntry { value: true }, &[ROLES_SEED, k0.as_ref(), k1.as_ref(), &[bump]], &ctx.accounts.caller, program_id)?;
         }
+        emit!(RoleAdminChanged { role: [159u8, 45u8, 240u8, 254u8, 210u8, 199u8, 118u8, 72u8, 222u8, 88u8, 96u8, 164u8, 204u8, 80u8, 140u8, 208u8, 129u8, 140u8, 133u8, 184u8, 184u8, 161u8, 171u8, 76u8, 238u8, 239u8, 141u8, 152u8, 28u8, 137u8, 86u8, 166u8], previous_admin_role: [0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], new_admin_role: [0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8] });
         Ok(())
     }
 
@@ -80,7 +95,9 @@ pub mod pflow_erc1363 {
         require!(access.is_some(), PflowError::GuardError);
         // guard clause 1: (!roles[role][account])
         let g1: Option<bool> = rt::not(Some(s_roles_role_account));
-        require!(g1 != Some(false), PflowError::GrantRoleGuard1);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::GrantRoleGuard1);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = account;
@@ -124,7 +141,9 @@ pub mod pflow_erc1363 {
         require!(access.is_some(), PflowError::GuardError);
         // guard clause 1: roles[role][account]
         let g1: Option<bool> = Some(s_roles_role_account);
-        require!(g1 != Some(false), PflowError::RevokeRoleGuard1);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::RevokeRoleGuard1);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = account;
@@ -156,8 +175,10 @@ pub mod pflow_erc1363 {
         let g1: Option<bool> = Some(caller_confirmation == caller);
         // guard clause 2: roles[role][callerConfirmation]
         let g2: Option<bool> = Some(s_roles_role_caller_confirmation);
-        require!(g1 != Some(false), PflowError::AccessControlBadConfirmation);
-        require!(g2 != Some(false), PflowError::RenounceRoleGuard2);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::AccessControlBadConfirmation);
+            require!(g2 == Some(true), PflowError::RenounceRoleGuard2);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = caller_confirmation;
@@ -193,8 +214,10 @@ pub mod pflow_erc1363 {
         let g1: Option<bool> = rt::not(Some(to == Pubkey::default()));
         // guard clause 2: (balances[caller] >= value)
         let g2: Option<bool> = rt::ge(Some(s_balances_caller as i64), Some(value as i64));
-        require!(g1 != Some(false), PflowError::ERC20InvalidReceiver);
-        require!(g2 != Some(false), PflowError::ERC20InsufficientBalance);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC20InvalidReceiver);
+            require!(g2 == Some(true), PflowError::ERC20InsufficientBalance);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         let ev_from: Pubkey = caller;
         let ev_to: Pubkey = to;
@@ -235,8 +258,10 @@ pub mod pflow_erc1363 {
         let g1: Option<bool> = rt::not(Some(spender == Pubkey::default()));
         // guard clause 2: (current == allowances[caller][spender])
         let g2: Option<bool> = rt::eq(Some(current as i64), Some(s_allowances_caller_spender as i64));
-        require!(g1 != Some(false), PflowError::ERC20InvalidSpender);
-        require!(g2 != Some(false), PflowError::ApproveGuard2);
+        if g1 == Some(false) || g2 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC20InvalidSpender);
+            require!(g2 == Some(true), PflowError::ApproveGuard2);
+        }
         require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         let ev_owner: Pubkey = caller;
         let ev_spender: Pubkey = spender;
@@ -259,7 +284,7 @@ pub mod pflow_erc1363 {
         Ok(())
     }
 
-    /// Transition `transferFrom`, guard `from != address(0) && to != address(0) && allowances[from][caller] >= value && balances[from] >= value`.
+    /// Transition `transferFrom`, guard `allowances[from][caller] >= value && from != address(0) && to != address(0) && balances[from] >= value`.
     pub fn transfer_from<'info>(ctx: Context<'info, TransferFromAccounts<'info>>, from: Pubkey, to: Pubkey, value: u64) -> Result<()> {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
@@ -280,18 +305,20 @@ pub mod pflow_erc1363 {
         // entry 2: balances[to]
         let bump_balances_to = rt::check_pda(&ctx.accounts.balances_to, &[BALANCES_SEED, kb_balances_to_0.as_ref()], program_id)?;
         let seeds_balances_to: &[&[u8]] = &[BALANCES_SEED, kb_balances_to_0.as_ref(), &[bump_balances_to]];
-        // guard clause 1: (from != address(0))
-        let g1: Option<bool> = rt::not(Some(from == Pubkey::default()));
-        // guard clause 2: (to != address(0))
-        let g2: Option<bool> = rt::not(Some(to == Pubkey::default()));
-        // guard clause 3: (allowances[from][caller] >= value)
-        let g3: Option<bool> = rt::ge(Some(s_allowances_from_caller as i64), Some(value as i64));
+        // guard clause 1: (allowances[from][caller] >= value)
+        let g1: Option<bool> = rt::ge(Some(s_allowances_from_caller as i64), Some(value as i64));
+        // guard clause 2: (from != address(0))
+        let g2: Option<bool> = rt::not(Some(from == Pubkey::default()));
+        // guard clause 3: (to != address(0))
+        let g3: Option<bool> = rt::not(Some(to == Pubkey::default()));
         // guard clause 4: (balances[from] >= value)
         let g4: Option<bool> = rt::ge(Some(s_balances_from as i64), Some(value as i64));
-        require!(g1 != Some(false), PflowError::TransferFromGuard1);
-        require!(g2 != Some(false), PflowError::TransferFromGuard2);
-        require!(g3 != Some(false), PflowError::ERC20InsufficientAllowance);
-        require!(g4 != Some(false), PflowError::TransferFromGuard4);
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC20InsufficientAllowance);
+            require!(g2 == Some(true), PflowError::ERC20InvalidApprover);
+            require!(g3 == Some(true), PflowError::ERC20InvalidReceiver);
+            require!(g4 == Some(true), PflowError::ERC20InsufficientBalance);
+        }
         require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some(), PflowError::GuardError);
         let ev_from: Pubkey = from;
         let ev_to: Pubkey = to;
@@ -344,7 +371,9 @@ pub mod pflow_erc1363 {
         require!(access.is_some(), PflowError::GuardError);
         // guard clause 1: (to != address(0))
         let g1: Option<bool> = rt::not(Some(to == Pubkey::default()));
-        require!(g1 != Some(false), PflowError::ERC20InvalidReceiver);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC20InvalidReceiver);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         let ev_from: Pubkey = Pubkey::default();
         let ev_to: Pubkey = to;
@@ -376,7 +405,9 @@ pub mod pflow_erc1363 {
         let s_balances_caller: u64 = rt::load::<BalancesEntry>(&ctx.accounts.balances_caller, program_id)?.value;
         // guard clause 1: (balances[caller] >= value)
         let g1: Option<bool> = rt::ge(Some(s_balances_caller as i64), Some(value as i64));
-        require!(g1 != Some(false), PflowError::ERC20InsufficientBalance);
+        if g1 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC20InsufficientBalance);
+        }
         require!(g1.is_some(), PflowError::GuardError);
         let ev_from: Pubkey = caller;
         let ev_to: Pubkey = Pubkey::default();
@@ -425,9 +456,11 @@ pub mod pflow_erc1363 {
         let g2: Option<bool> = rt::ge(Some(s_balances_caller as i64), Some(value as i64));
         // guard clause 3: receiverAccepted
         let g3: Option<bool> = Some(b_receiver_accepted);
-        require!(g1 != Some(false), PflowError::ERC20InvalidReceiver);
-        require!(g2 != Some(false), PflowError::ERC20InsufficientBalance);
-        require!(g3 != Some(false), PflowError::TransferAndCallGuard3);
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC20InvalidReceiver);
+            require!(g2 == Some(true), PflowError::ERC20InsufficientBalance);
+            require!(g3 == Some(true), PflowError::ERC1363InvalidReceiver);
+        }
         require!(g1.is_some() && g2.is_some() && g3.is_some(), PflowError::GuardError);
         let ev_from: Pubkey = caller;
         let ev_to: Pubkey = to;
@@ -451,7 +484,7 @@ pub mod pflow_erc1363 {
         Ok(())
     }
 
-    /// Transition `transferFromAndCall`, guard `from != address(0) && to != address(0) && allowances[from][caller] >= value && balances[from] >= value && receiverAccepted`.
+    /// Transition `transferFromAndCall`, guard `allowances[from][caller] >= value && from != address(0) && to != address(0) && balances[from] >= value && receiverAccepted`.
     pub fn transfer_from_and_call<'info>(ctx: Context<'info, TransferFromAndCallAccounts<'info>>, from: Pubkey, to: Pubkey, value: u64, data: Vec<u8>) -> Result<()> {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
@@ -481,21 +514,23 @@ pub mod pflow_erc1363 {
             rt::push(&mut payload, &data);
             rt::receiver_accepts(&ctx.accounts.receiver_to, &to, false, [136u8, 167u8, 202u8, 92u8], payload)?
         };
-        // guard clause 1: (from != address(0))
-        let g1: Option<bool> = rt::not(Some(from == Pubkey::default()));
-        // guard clause 2: (to != address(0))
-        let g2: Option<bool> = rt::not(Some(to == Pubkey::default()));
-        // guard clause 3: (allowances[from][caller] >= value)
-        let g3: Option<bool> = rt::ge(Some(s_allowances_from_caller as i64), Some(value as i64));
+        // guard clause 1: (allowances[from][caller] >= value)
+        let g1: Option<bool> = rt::ge(Some(s_allowances_from_caller as i64), Some(value as i64));
+        // guard clause 2: (from != address(0))
+        let g2: Option<bool> = rt::not(Some(from == Pubkey::default()));
+        // guard clause 3: (to != address(0))
+        let g3: Option<bool> = rt::not(Some(to == Pubkey::default()));
         // guard clause 4: (balances[from] >= value)
         let g4: Option<bool> = rt::ge(Some(s_balances_from as i64), Some(value as i64));
         // guard clause 5: receiverAccepted
         let g5: Option<bool> = Some(b_receiver_accepted);
-        require!(g1 != Some(false), PflowError::TransferFromAndCallGuard1);
-        require!(g2 != Some(false), PflowError::TransferFromAndCallGuard2);
-        require!(g3 != Some(false), PflowError::ERC20InsufficientAllowance);
-        require!(g4 != Some(false), PflowError::TransferFromAndCallGuard4);
-        require!(g5 != Some(false), PflowError::TransferFromAndCallGuard5);
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) || g5 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC20InsufficientAllowance);
+            require!(g2 == Some(true), PflowError::ERC20InvalidApprover);
+            require!(g3 == Some(true), PflowError::ERC20InvalidReceiver);
+            require!(g4 == Some(true), PflowError::ERC20InsufficientBalance);
+            require!(g5 == Some(true), PflowError::ERC1363InvalidReceiver);
+        }
         require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some() && g5.is_some(), PflowError::GuardError);
         let ev_from: Pubkey = from;
         let ev_to: Pubkey = to;
@@ -553,9 +588,11 @@ pub mod pflow_erc1363 {
         let g2: Option<bool> = rt::eq(Some(current as i64), Some(s_allowances_caller_spender as i64));
         // guard clause 3: spenderAccepted
         let g3: Option<bool> = Some(b_spender_accepted);
-        require!(g1 != Some(false), PflowError::ERC20InvalidSpender);
-        require!(g2 != Some(false), PflowError::ApproveAndCallGuard2);
-        require!(g3 != Some(false), PflowError::ApproveAndCallGuard3);
+        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) {
+            require!(g1 == Some(true), PflowError::ERC20InvalidSpender);
+            require!(g2 == Some(true), PflowError::ApproveAndCallGuard2);
+            require!(g3 == Some(true), PflowError::ERC1363InvalidSpender);
+        }
         require!(g1.is_some() && g2.is_some() && g3.is_some(), PflowError::GuardError);
         let ev_owner: Pubkey = caller;
         let ev_spender: Pubkey = spender;
@@ -577,6 +614,37 @@ pub mod pflow_erc1363 {
         emit!(Approval { owner: ev_owner, spender: ev_spender, value: ev_value });
         Ok(())
     }
+
+    /// View `name` (string): returns `$name` as return data.
+    pub fn name<'info>(ctx: Context<'info, NameView<'info>>) -> Result<String> {
+        let program_id = ctx.program_id;
+        let _ = program_id;
+        Ok(ctx.accounts.metadata.name.clone())
+    }
+
+    /// View `symbol` (string): returns `$symbol` as return data.
+    pub fn symbol<'info>(ctx: Context<'info, SymbolView<'info>>) -> Result<String> {
+        let program_id = ctx.program_id;
+        let _ = program_id;
+        Ok(ctx.accounts.metadata.symbol.clone())
+    }
+
+    /// View `decimals` (uint8): returns `$decimals` as return data.
+    pub fn decimals<'info>(ctx: Context<'info, DecimalsView<'info>>) -> Result<u8> {
+        let program_id = ctx.program_id;
+        let _ = program_id;
+        Ok(ctx.accounts.metadata.decimals as u8)
+    }
+
+    /// ERC-165 `supportsInterface(bytes4)`: true for IERC165, IAccessControl, IERC1363.
+    pub fn supports_interface(_ctx: Context<SupportsInterface>, interface_id: [u8; 4]) -> Result<bool> {
+        Ok(matches!(
+            interface_id,
+            [0x01, 0xff, 0xc9, 0xa7] | // IERC165
+            [0x79, 0x65, 0xdb, 0x0b] | // IAccessControl
+            [0xb0, 0x20, 0x2a, 0x11] // IERC1363
+        ))
+    }
 }
 
 /// The marking: token states, scalar data states and bookkeeping.
@@ -588,6 +656,21 @@ pub struct Marking {
     pub bump: u8,
     /// Data state `totalSupply`.
     pub total_supply: u64,
+}
+
+/// The genesis values the declared views return (ERC-20 `name`, ERC-721 `baseURI`), written once by `initialize`.
+#[account]
+#[derive(InitSpace)]
+pub struct Metadata {
+    pub bump: u8,
+    /// Genesis parameter `name`.
+    #[max_len(128)]
+    pub name: String,
+    /// Genesis parameter `symbol`.
+    #[max_len(128)]
+    pub symbol: String,
+    /// Genesis parameter `decimals`.
+    pub decimals: u64,
 }
 
 /// One entry of `roles`: PDA `[ROLES_SEED, [u8; 32], Pubkey]`.
@@ -624,6 +707,8 @@ pub struct Initialize<'info> {
     pub caller: Signer<'info>,
     #[account(init, payer = caller, space = 8 + Marking::INIT_SPACE, seeds = [MARKING_SEED], bump)]
     pub marking: Box<Account<'info, Marking>>,
+    #[account(init, payer = caller, space = 8 + Metadata::INIT_SPACE, seeds = [METADATA_SEED], bump)]
+    pub metadata: Box<Account<'info, Metadata>>,
     /// CHECK: initial entry of `roles`; its PDA is checked in the handler.
     #[account(mut)]
     pub init_roles_0: UncheckedAccount<'info>,
@@ -826,6 +911,27 @@ pub struct ApproveAndCallAccounts<'info> {
     pub system_program: Program<'info, System>,
 }
 
+#[derive(Accounts)]
+pub struct NameView<'info> {
+    #[account(seeds = [METADATA_SEED], bump = metadata.bump)]
+    pub metadata: Box<Account<'info, Metadata>>,
+}
+
+#[derive(Accounts)]
+pub struct SymbolView<'info> {
+    #[account(seeds = [METADATA_SEED], bump = metadata.bump)]
+    pub metadata: Box<Account<'info, Metadata>>,
+}
+
+#[derive(Accounts)]
+pub struct DecimalsView<'info> {
+    #[account(seeds = [METADATA_SEED], bump = metadata.bump)]
+    pub metadata: Box<Account<'info, Metadata>>,
+}
+
+#[derive(Accounts)]
+pub struct SupportsInterface {}
+
 /// The standard's `RoleGranted` event.
 #[event]
 pub struct RoleGranted {
@@ -858,6 +964,14 @@ pub struct Approval {
     pub value: u64,
 }
 
+/// The standard's `RoleAdminChanged` event.
+#[event]
+pub struct RoleAdminChanged {
+    pub role: [u8; 32],
+    pub previous_admin_role: [u8; 32],
+    pub new_admin_role: [u8; 32],
+}
+
 #[error_code]
 pub enum PflowError {
     #[msg("transition not enabled by the marking")]
@@ -874,6 +988,8 @@ pub enum PflowError {
     MalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
     GuardError,
+    #[msg("a genesis string is longer than the Metadata account holds")]
+    StringTooLong,
     #[msg("AccessControlUnauthorizedAccount(address,bytes32)")]
     AccessControlUnauthorizedAccount,
     #[msg("AccessControlBadConfirmation()")]
@@ -886,12 +1002,18 @@ pub enum PflowError {
     ERC20InvalidSender,
     #[msg("ERC20InvalidSpender(address)")]
     ERC20InvalidSpender,
+    #[msg("ERC20InvalidApprover(address)")]
+    ERC20InvalidApprover,
     #[msg("ERC20InsufficientAllowance(address,uint256,uint256)")]
     ERC20InsufficientAllowance,
     #[msg("ERC1363TransferFailed(address,uint256)")]
     ERC1363TransferFailed,
     #[msg("ERC1363ApproveFailed(address,uint256)")]
     ERC1363ApproveFailed,
+    #[msg("ERC1363InvalidReceiver(address)")]
+    ERC1363InvalidReceiver,
+    #[msg("ERC1363InvalidSpender(address)")]
+    ERC1363InvalidSpender,
     #[msg("(!roles[role][account])")]
     GrantRoleGuard1,
     #[msg("roles[role][account]")]
@@ -900,24 +1022,6 @@ pub enum PflowError {
     RenounceRoleGuard2,
     #[msg("(current == allowances[caller][spender])")]
     ApproveGuard2,
-    #[msg("(from != address(0))")]
-    TransferFromGuard1,
-    #[msg("(to != address(0))")]
-    TransferFromGuard2,
-    #[msg("(balances[from] >= value)")]
-    TransferFromGuard4,
-    #[msg("receiverAccepted")]
-    TransferAndCallGuard3,
-    #[msg("(from != address(0))")]
-    TransferFromAndCallGuard1,
-    #[msg("(to != address(0))")]
-    TransferFromAndCallGuard2,
-    #[msg("(balances[from] >= value)")]
-    TransferFromAndCallGuard4,
-    #[msg("receiverAccepted")]
-    TransferFromAndCallGuard5,
     #[msg("(current == allowances[caller][spender])")]
     ApproveAndCallGuard2,
-    #[msg("spenderAccepted")]
-    ApproveAndCallGuard3,
 }

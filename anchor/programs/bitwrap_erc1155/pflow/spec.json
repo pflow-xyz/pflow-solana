@@ -47,6 +47,7 @@
       },
       "fn": "burn",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -123,6 +124,7 @@
       },
       "fn": "burn_batch",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -199,6 +201,7 @@
       },
       "fn": "mint",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -264,6 +267,7 @@
       },
       "fn": "mint_batch",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -338,6 +342,7 @@
       },
       "fn": "safe_batch_transfer_from",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -434,6 +439,7 @@
       },
       "fn": "safe_transfer_from",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -521,6 +527,7 @@
       },
       "fn": "set_approval_for_all",
       "instructions": false,
+      "metadata": false,
       "permit": null,
       "proof": null,
       "receivers": [],
@@ -578,39 +585,51 @@
     },
     {
       "code": 6007,
-      "kind": "guard_false",
-      "name": "SafeTransferFromGuard1"
+      "kind": "malformed_bindings",
+      "name": "StringTooLong"
     },
     {
       "code": 6008,
       "kind": "guard_false",
-      "name": "SafeTransferFromGuard2"
+      "name": "SafeTransferFromGuard1"
     },
     {
       "code": 6009,
       "kind": "guard_false",
-      "name": "SafeBatchTransferFromGuard1"
+      "name": "SafeTransferFromGuard2"
     },
     {
       "code": 6010,
       "kind": "guard_false",
-      "name": "BurnGuard1"
+      "name": "SafeBatchTransferFromGuard1"
     },
     {
       "code": 6011,
       "kind": "guard_false",
-      "name": "BurnGuard2"
+      "name": "BurnGuard1"
     },
     {
       "code": 6012,
       "kind": "guard_false",
+      "name": "BurnGuard2"
+    },
+    {
+      "code": 6013,
+      "kind": "guard_false",
       "name": "BurnBatchGuard1"
     }
   ],
+  "events": [],
   "genesis": [],
+  "genesis_args": {},
   "init_entries": [],
+  "interfaces": false,
+  "metadata": [],
   "name": "bitwrap_erc1155",
   "net": "bitwrap_erc1155",
+  "permit_domain": {
+    "lit": "bitwrap_erc1155"
+  },
   "program": "bitwrap_erc1155",
   "program_id": "B5AjfPEgYnaJMMXbTRuhGn9yY79TYhwUmGbXLpR2UGGE",
   "states": [
@@ -635,5 +654,6 @@
       "ty": "bool"
     }
   ],
-  "structs": {}
+  "structs": {},
+  "views": []
 }
