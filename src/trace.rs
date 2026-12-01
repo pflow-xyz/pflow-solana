@@ -581,6 +581,50 @@ pub struct Coverage {
     /// action -> the address arguments an output arc writes that some
     /// accepted step bound to an address other than the caller's.
     pub distinct: BTreeMap<String, BTreeSet<String>>,
+    /// action -> the guard clauses (1-based) some refused step failed at
+    /// first.
+    pub clauses: BTreeMap<String, BTreeSet<usize>>,
+    /// action -> proposals left for seeking its addresses and clauses; at
+    /// zero, what it has not found is taken as unreachable.
+    pub budget: BTreeMap<String, usize>,
+    /// action -> the bindings of its last accepted step.
+    pub last_ok: BTreeMap<String, Bindings>,
+}
+
+/// Proposals a transition may spend seeking written addresses and clauses.
+const SEEK_BUDGET: usize = 1200;
+
+fn seeking(ap: &ActionPlan, cov: &Coverage) -> bool {
+    cov.budget.get(&ap.id).copied().unwrap_or(SEEK_BUDGET) > 0
+}
+
+/// The guard clause (1-based) a refused firing fails at: the first that
+/// does not hold, as `firing::failing_clause` names it.
+pub fn first_failing_clause(
+    schema: &Schema,
+    ap: &ActionPlan,
+    m: &Marking,
+    b: &Bindings,
+) -> Option<usize> {
+    let action = schema.action_by_id(&ap.id)?;
+    let g = acl::action_guard(schema, action).ok()??;
+    let mc = firing::canonical(schema, m);
+    g.conjuncts()
+        .iter()
+        .position(|c| eval::eval_guard(c, schema, &mc, b) != Ok(true))
+        .map(|i| i + 1)
+}
+
+/// The clauses of `ap` no refused step has yet failed at first: a dropped
+/// clause goes unnoticed unless some step is refused by it.
+fn clause_needs(ap: &ActionPlan, cov: &Coverage) -> Vec<usize> {
+    if !seeking(ap, cov) {
+        return Vec::new();
+    }
+    let seen = cov.clauses.get(&ap.id);
+    (1..=ap.clauses.len())
+        .filter(|n| seen.is_none_or(|s| !s.contains(n)))
+        .collect()
 }
 
 /// The address arguments an output arc writes (`to` into `owners`): a step
@@ -608,11 +652,60 @@ pub fn written_addresses(ap: &ActionPlan) -> Vec<String> {
 /// The written address arguments of `ap` no accepted step has yet bound
 /// apart from the caller.
 fn distinct_needs(ap: &ActionPlan, cov: &Coverage) -> Vec<String> {
+    if !seeking(ap, cov) {
+        return Vec::new();
+    }
     let seen = cov.distinct.get(&ap.id);
     written_addresses(ap)
         .into_iter()
         .filter(|n| seen.is_none_or(|s| !s.contains(n)))
         .collect()
+}
+
+/// Changes one binding of `b`: the caller or an address argument to an
+/// address of `pool`, or an integer argument.
+fn perturb(
+    ap: &ActionPlan,
+    b: &mut Bindings,
+    pool: &[String],
+    reads: &[String],
+    rng: &mut walk::Rng,
+) {
+    let mut names: Vec<(String, Ty)> = vec![("caller".to_string(), Ty::Pubkey)];
+    for p in &ap.params {
+        if p.kind == ParamKind::Net && matches!(p.ty, Ty::Pubkey | Ty::U64) {
+            names.push((p.name.clone(), p.ty));
+        }
+    }
+    // Only the names the clause reads, when it reads any.
+    let narrowed: Vec<(String, Ty)> = names
+        .iter()
+        .filter(|(n, _)| reads.contains(n))
+        .cloned()
+        .collect();
+    if !narrowed.is_empty() {
+        names = narrowed;
+    }
+    let (n, t) = rng.pick(&names).clone();
+    let v = match t {
+        Ty::Pubkey => {
+            if n != "caller" && rng.chance(20) {
+                json!(ZERO)
+            } else {
+                json!(rng.pick(pool))
+            }
+        }
+        _ => {
+            let cur = b.get(&n).and_then(Value::as_i64).unwrap_or(0);
+            match rng.below(4) {
+                0 => json!(cur.saturating_add(1)),
+                1 => json!((cur - 1).max(0)),
+                2 => json!(0),
+                _ => json!(cur.saturating_mul(2).saturating_add(1000)),
+            }
+        }
+    };
+    b.insert(n, v);
 }
 
 /// The written address arguments `b` binds apart from its caller.
@@ -787,14 +880,18 @@ fn trace_seed(
             && plan
                 .actions
                 .iter()
-                .all(|a| distinct_needs(a, cov).is_empty())
+                .all(|a| distinct_needs(a, cov).is_empty() && clause_needs(a, cov).is_empty())
     };
 
     let mut steps = Vec::new();
     let mut clock: i64 = 1;
     let mut seq: u64 = 0;
     let mut i = 0;
-    while i < 4 * min_steps && (i < min_steps || !done(&cov)) {
+    // The walk runs its minimum, then on (up to four times as long) until
+    // every transition is accepted and refused, and on (up to twice as
+    // long) for the written addresses and the clauses.
+    while i < min_steps || (i < 4 * min_steps && !basic(&cov)) || (i < 2 * min_steps && !done(&cov))
+    {
         let mut t = rng.pick(&actions).clone();
         if t.starts_with("renounce") && !rng.chance(10) {
             t = rng.pick(&actions).clone();
@@ -806,7 +903,7 @@ fn trace_seed(
                 .filter(|a| {
                     cov.ok.get(*a).copied().unwrap_or(0) == 0 || {
                         let ap = plan.actions.iter().find(|x| &x.id == *a).unwrap();
-                        !distinct_needs(ap, &cov).is_empty()
+                        !distinct_needs(ap, &cov).is_empty() || !clause_needs(ap, &cov).is_empty()
                     }
                 })
                 .cloned()
@@ -820,15 +917,29 @@ fn trace_seed(
         // A transition never accepted yet gets a few proposals, as a client
         // retries; the first the net accepts is the step.
         // So does one whose written addresses were only ever the caller's.
+        // And one with a guard clause no step has yet been refused by first:
+        // the proposal refused there is the step.
         let needs = distinct_needs(ap, &cov);
-        let tries = if cov.ok.get(&t).copied().unwrap_or(0) == 0 || !needs.is_empty() {
+        let cneeds = clause_needs(ap, &cov);
+        let never_ok = cov.ok.get(&t).copied().unwrap_or(0) == 0;
+        let tries = if never_ok || !needs.is_empty() || !cneeds.is_empty() {
             40
         } else {
             1
         };
+        if !needs.is_empty() || !cneeds.is_empty() {
+            let left = cov.budget.entry(t.clone()).or_insert(SEEK_BUDGET);
+            *left = left.saturating_sub(tries);
+        }
+        let mut chosen = None;
         let mut attempt = None;
         let mut accepted = None;
-        for _ in 0..tries {
+        let pool: Vec<String> = addrs
+            .iter()
+            .filter(|a| a.as_str() != ZERO)
+            .cloned()
+            .collect();
+        for k in 0..tries {
             // The zero address cannot sign a transaction: a proposal with it
             // as the caller is proposed again (the walk's pool includes it).
             let mut proposed = walk::propose_bindings(&mut rng, &rt, &t);
@@ -843,17 +954,49 @@ fn trace_seed(
                     "step {i} ({t}): the walk proposes only the zero address as the caller"
                 ));
             }
-            let b = complete(plan, ap, &proposed);
+            let mut b = complete(plan, ap, &proposed);
+            // A client proposes what it expects to fire (a transfer from the
+            // caller). To find the refusals a clause gives, half the retries
+            // change one binding: the caller or an address to another known
+            // address, an integer to a nearby or an extreme value.
+            // Most of them start from the last accepted call, so the change
+            // isolates the clause it breaks.
+            if !cneeds.is_empty() && k % 2 == 1 && !pool.is_empty() {
+                if let Some(base) = cov.last_ok.get(&t) {
+                    if rng.chance(75) {
+                        b = complete(plan, ap, base);
+                    }
+                }
+                // Change a binding the needed clause reads.
+                let c = *rng.pick(&cneeds);
+                let src = &ap.clauses[c - 1].src;
+                let reads: Vec<String> = std::iter::once("caller".to_string())
+                    .chain(ap.params.iter().map(|p| p.name.clone()))
+                    .filter(|n| {
+                        src.split(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '_'))
+                            .any(|w| w == n)
+                    })
+                    .collect();
+                perturb(ap, &mut b, &pool, &reads, &mut rng);
+            }
             let r = realize(plan, ap, &before, &b, clock);
             let out = firing::propose(&inst, &capacity, &before, &t, &r.bindings, &Native);
             let ok = out.is_ok();
-            let covers = needs.is_empty()
-                || distinct_in(ap, &r.bindings)
-                    .iter()
-                    .any(|n| needs.contains(n));
-            if ok && covers {
-                attempt = Some((r, out));
-                accepted = None;
+            let covers = match &out {
+                Ok(_) => {
+                    (never_ok && needs.is_empty())
+                        || distinct_in(ap, &r.bindings)
+                            .iter()
+                            .any(|n| needs.contains(n))
+                }
+                Err(v) => {
+                    v.kind == Kind::GuardFalse
+                        && first_failing_clause(&inst, ap, &before, &r.bindings)
+                            .is_some_and(|c| cneeds.contains(&c))
+                }
+            };
+            if covers {
+                chosen = Some((r, out));
                 break;
             }
             if ok && accepted.is_none() {
@@ -862,7 +1005,7 @@ fn trace_seed(
                 attempt = Some((r, out));
             }
         }
-        let (r, out) = accepted.or(attempt).unwrap();
+        let (r, out) = chosen.or(accepted).or(attempt).unwrap();
         clock = r.clock;
         let bindings = r.bindings;
         let mut emitted = json!([]);
@@ -876,12 +1019,18 @@ fn trace_seed(
                 for n in distinct_in(ap, &bindings) {
                     cov.distinct.entry(t.clone()).or_default().insert(n);
                 }
+                cov.last_ok.insert(t.clone(), bindings.clone());
                 check(&next, Some(i), &mut cov);
                 ("ok".to_string(), ev, next)
             }
             Err(v) => {
                 let e = expected_error(plan, &inst, ap, &before, &bindings, &v)
                     .map_err(|e| format!("step {i} ({t}): {e}"))?;
+                if v.kind == Kind::GuardFalse {
+                    if let Some(c) = first_failing_clause(&inst, ap, &before, &bindings) {
+                        cov.clauses.entry(t.clone()).or_default().insert(c);
+                    }
+                }
                 *cov.refused
                     .entry(t.clone())
                     .or_default()
