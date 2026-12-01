@@ -50,8 +50,22 @@ const ZERO32: &str = "0x00000000000000000000000000000000000000000000000000000000
 const DEPLOYER: &str = "0x00000000000000000000000000000000000de910";
 const LAMPORTS: u64 = 1_000_000_000_000;
 
+/// The Anchor workspace (`programs/<name>/pflow/`): this crate's parent, or
+/// `PFLOW_ANCHOR_DIR` when the harness runs outside it (Bazel's
+/// per-program tests, docs/bazel.md).
 fn root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
+    match std::env::var_os("PFLOW_ANCHOR_DIR") {
+        Some(d) => PathBuf::from(d),
+        None => PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".."),
+    }
+}
+
+/// Where the compiled programs are: `target/deploy`, or `PFLOW_DEPLOY_DIR`.
+fn deploy_dir() -> PathBuf {
+    match std::env::var_os("PFLOW_DEPLOY_DIR") {
+        Some(d) => PathBuf::from(d),
+        None => root().join("target/deploy"),
+    }
 }
 
 fn disc(namespace: &str, name: &str) -> [u8; 8] {
@@ -161,7 +175,7 @@ impl Env {
         let spec: Value =
             serde_json::from_str(&std::fs::read_to_string(dir.join("spec.json")).unwrap()).unwrap();
         let program = pk(spec["program_id"].as_str().unwrap());
-        let deploy = root().join("target/deploy");
+        let deploy = deploy_dir();
         let so = std::fs::read(deploy.join(format!("{name}.so")))
             .unwrap_or_else(|e| panic!("{name}.so: {e} (run anchor build)"));
         let receiver = std::fs::read(deploy.join("pflow_receiver.so"))
@@ -1213,12 +1227,30 @@ fn run_cases(env: &mut Env, name: &str) -> Option<(usize, usize, usize, usize)> 
     Some((run, agree, listed, not_call))
 }
 
-/// The whole test of one program.
+/// The whole test of one program: [`trace`], then [`conformance`].
 pub fn run(name: &str) {
     let mut env = Env::new(name);
-    let steps = run_trace(&mut env, name);
+    trace_in(&mut env, name);
+    conformance_in(&mut env, name);
+}
+
+/// The parity half: the net's trace, step by step.
+pub fn trace(name: &str) {
+    trace_in(&mut Env::new(name), name);
+}
+
+/// The conformance half: each vector from its own `marking_in`.
+pub fn conformance(name: &str) {
+    conformance_in(&mut Env::new(name), name);
+}
+
+fn trace_in(env: &mut Env, name: &str) {
+    let steps = run_trace(env, name);
     println!("{name}: {steps} steps match the net");
-    match run_cases(&mut env, name) {
+}
+
+fn conformance_in(env: &mut Env, name: &str) {
+    match run_cases(env, name) {
         Some((run, agree, listed, not_call)) => println!(
             "{name}: conformance: {run} vectors run, each as predicted: {agree} agree with the vector, {listed} listed disagreements; {not_call} not a call"
         ),

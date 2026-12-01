@@ -938,6 +938,8 @@
       "why": "not a call: missing_binding"
     }
   ],
-  "suite": "pflow-cel/conformance.json@4",
-  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
+  "slices_sha256": {
+    "go-pflow/ERC20Token": "f85d6383d4abc0613576c61fc1fac9934f51709f284b1c9d62421a55ceaa7eb7"
+  },
+  "suite": "pflow-cel/conformance.json@5"
 }

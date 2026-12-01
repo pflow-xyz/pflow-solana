@@ -2394,8 +2394,454 @@
         }
       },
       "transition": "approveAndCall"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "receiverAccepted": false,
+        "to": "0x0000000000000000000000000000000000000000",
+        "value": 5
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferAndCall",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/transferAndCall/receiver-refuses-clause-1",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "transferAndCall"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "receiverAccepted": false,
+        "to": "0x00000000000000000000000000000000000000a1",
+        "value": 5
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferAndCall",
+        "error": "ERC20InsufficientBalance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/transferAndCall/receiver-refuses-clause-2",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              5
+            ]
+          ],
+          "error": "ERC20InsufficientBalance"
+        },
+        "marking": null,
+        "result": "ERC20InsufficientBalance"
+      },
+      "recomputed": {},
+      "transition": "transferAndCall"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x00000000000000000000000000000000000000a2",
+        "receiverAccepted": false,
+        "to": "0x00000000000000000000000000000000000000b0",
+        "value": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFromAndCall",
+        "error": "ERC20InsufficientAllowance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/transferFromAndCall/receiver-refuses-clause-1",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "ERC20InsufficientAllowance"
+        },
+        "marking": null,
+        "result": "ERC20InsufficientAllowance"
+      },
+      "recomputed": {},
+      "transition": "transferFromAndCall"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x0000000000000000000000000000000000000000",
+        "receiverAccepted": false,
+        "to": "0x00000000000000000000000000000000000000b0",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFromAndCall",
+        "error": "ERC20InvalidApprover",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/transferFromAndCall/receiver-refuses-clause-2",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidApprover"
+        },
+        "marking": null,
+        "result": "ERC20InvalidApprover"
+      },
+      "recomputed": {},
+      "transition": "transferFromAndCall"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x00000000000000000000000000000000000000a2",
+        "receiverAccepted": false,
+        "to": "0x0000000000000000000000000000000000000000",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFromAndCall",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/transferFromAndCall/receiver-refuses-clause-3",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "transferFromAndCall"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x00000000000000000000000000000000000000a2",
+        "receiverAccepted": false,
+        "to": "0x00000000000000000000000000000000000000c3",
+        "value": 2
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFromAndCall",
+        "error": "ERC20InsufficientBalance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": 10
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000c3": 5
+          }
+        },
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/transferFromAndCall/receiver-refuses-clause-4",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              2
+            ]
+          ],
+          "error": "ERC20InsufficientBalance"
+        },
+        "marking": null,
+        "result": "ERC20InsufficientBalance"
+      },
+      "recomputed": {},
+      "transition": "transferFromAndCall"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "current": 0,
+        "spender": "0x0000000000000000000000000000000000000000",
+        "spenderAccepted": false,
+        "value": 5
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "approveAndCall",
+        "error": "ERC20InvalidSpender",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/approveAndCall/receiver-refuses-clause-1",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidSpender"
+        },
+        "marking": null,
+        "result": "ERC20InvalidSpender"
+      },
+      "recomputed": {},
+      "transition": "approveAndCall"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "current": 1,
+        "spender": "0x00000000000000000000000000000000000000b0",
+        "spenderAccepted": false,
+        "value": 5
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "approveAndCall",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/approveAndCall/receiver-refuses-clause-2",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              2
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
+        "marking": null,
+        "result": "PflowGuardFalse"
+      },
+      "recomputed": {},
+      "transition": "approveAndCall"
     }
   ],
-  "suite": "pflow-cel/conformance.json@4",
-  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
+  "slices_sha256": {
+    "pflow/ERC1363": "a7e5eef8c1f7f7db7606bede6fb5adaf3c10eac40baf99e7578922a72bc9cded"
+  },
+  "suite": "pflow-cel/conformance.json@5"
 }

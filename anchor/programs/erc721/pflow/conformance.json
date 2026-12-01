@@ -51,6 +51,8 @@
       "transition": "mint"
     }
   ],
-  "suite": "pflow-cel/conformance.json@4",
-  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
+  "slices_sha256": {
+    "go-pflow/ERC721Token": "e56bfe1e91b2e5b9adb1f417f6a3bfad43decf9edc4ad528b7467b420f7f4833"
+  },
+  "suite": "pflow-cel/conformance.json@5"
 }

@@ -2031,6 +2031,8 @@
       "transition": "deposit"
     }
   ],
-  "suite": "pflow-cel/conformance.json@4",
-  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
+  "slices_sha256": {
+    "pflow/ERC4626": "7d265a64625c96dd8f02d6ad8e06a0b099a4d54abe1c54ae3289f8ca2378c25d"
+  },
+  "suite": "pflow-cel/conformance.json@5"
 }

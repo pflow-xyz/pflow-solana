@@ -1,0 +1,137 @@
+load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
+load("@rules_rust//rust:defs.bzl", "rust_library")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load("//bazel:programs.bzl", "check_programs")
+load("//bazel:rust.bzl", "generator_binary", "generator_crate", "integration_test")
+
+package(default_visibility = ["//visibility:public"])
+
+# anchor/ holds no BUILD files (the generator writes it whole, and
+# `pflow-solana check` diffs it): its files are exported from here.
+exports_files(
+    glob(
+        [
+            "Cargo.toml",
+            "Cargo.lock",
+            "MODULE.bazel",
+            "README.md",
+            "toolchain.env",
+            "manifests/*.json",
+            "templates/*",
+            "testdata/*.json",
+            "anchor/**",
+        ],
+        exclude = [
+            "anchor/target/**",
+            "anchor/.anchor/**",
+            "anchor/test-ledger/**",
+        ],
+    ),
+)
+
+# Fails the load (every build) when the standards' programs and anchor/programs/ differ.
+check_programs()
+
+# ---- the generator (cargo: the root crate) ----
+
+generator_crate(name = "pflow_solana")
+
+generator_binary(
+    name = "pflow-solana",
+    crate = ":pflow_solana",
+)
+
+# tests/generator.rs: generation of every net, and the committed manifest
+# and README table against the generator (it reads them from the working
+# directory, the runfiles root, as cargo runs it from the repo root).
+integration_test(
+    name = "generator",
+    size = "large",
+    crate = ":pflow_solana",
+    data = [
+        "README.md",
+        "manifests/anchor.json",
+    ],
+)
+
+# ---- the Anchor workspace's LiteSVM harness (anchor/harness, generated) ----
+
+# The library every program's parity and conformance test drives. Built with
+# rules_rust from anchor/Cargo.lock (@anchor_crates); //backends/anchor:harness
+# is the one binary the per-standard tests run.
+rust_library(
+    name = "pflow_harness",
+    srcs = ["anchor/harness/src/lib.rs"],
+    crate_root = "anchor/harness/src/lib.rs",
+    edition = "2021",
+    version = "0.1.0",
+    deps = [
+        "@anchor_crates//:base64",
+        "@anchor_crates//:litesvm",
+        "@anchor_crates//:serde_json",
+        "@anchor_crates//:sha2",
+        "@anchor_crates//:solana-account",
+        "@anchor_crates//:solana-clock",
+        "@anchor_crates//:solana-instruction",
+        "@anchor_crates//:solana-keccak-hasher",
+        "@anchor_crates//:solana-keypair",
+        "@anchor_crates//:solana-message",
+        # Two solana-pubkey versions are in the workspace (the receiver's 3,
+        # the harness's 4), so the hub names this one by version.
+        "@anchor_crates//:solana-pubkey-4.2.0",
+        "@anchor_crates//:solana-signer",
+        "@anchor_crates//:solana-transaction",
+    ],
+)
+
+# ---- pins ----
+
+# One pflow-rs rev: Cargo.toml's git rev, Cargo.lock's source and
+# MODULE.bazel's git_override commit for the pflow_rs module (whose
+# standards.bzl //backends/anchor loads), and bazel/pflow_rs_version.env is
+# that module's version.
+sh_test(
+    name = "pins_test",
+    size = "small",
+    srcs = ["//bazel:pins_test.sh"],
+    args = [
+        "$(rootpath MODULE.bazel)",
+        "$(rootpath //bazel:pflow_rs_version.env)",
+        "$(rootpath Cargo.toml)",
+        "$(rootpath Cargo.lock)",
+    ],
+    data = [
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel",
+        "//bazel:pflow_rs_version.env",
+    ],
+)
+
+# The vendored vectors are pflow-rs's at the pinned rev, byte for byte (what
+# conformance::VECTORS_SHA256 pins by hand; this replaces `cmp ../pflow-rs/...`,
+# which only ran when a sibling checkout existed). A hand edit of
+# testdata/conformance.json fails here until pflow-rs has it.
+diff_test(
+    name = "vectors_upstream_test",
+    size = "small",
+    failure_message = "testdata/conformance.json is not pflow-rs's crates/pflow-cel/testdata/conformance.json at MODULE.bazel's git_override commit: copy it, or bump the pin (Cargo.toml and MODULE.bazel together)",
+    file1 = "testdata/conformance.json",
+    file2 = "@pflow_rs//crates/pflow-cel:testdata/conformance.json",
+)
+
+# bazel/rust.bzl's VERSION is Cargo.toml's package version (CARGO_PKG_VERSION,
+# which the generator writes into every generated file's header).
+sh_test(
+    name = "version_test",
+    size = "small",
+    srcs = ["//bazel:version_test.sh"],
+    args = [
+        "$(rootpath Cargo.toml)",
+        "$(rootpath //bazel:rust.bzl)",
+    ],
+    data = [
+        "Cargo.toml",
+        "//bazel:rust.bzl",
+    ],
+)

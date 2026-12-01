@@ -59,7 +59,7 @@ system-wide) with `make toolchain`:
 | Rust, generator | 1.99.1 (`rust-toolchain.toml`) |
 | Rust, programs and tests | 1.89.0 (`anchor/rust-toolchain.toml`) |
 | LiteSVM | 0.15 (locked in `anchor/Cargo.lock`) |
-| pflow-rs | `fc8e816` (standards v2.2, conformance v4) |
+| pflow-rs | `ed15370` (standards v2.2, conformance v5) |
 
 `make verify` passes on Linux x86_64. A cold `anchor build` of the 22
 programs takes about 15 minutes.
@@ -181,9 +181,9 @@ as OZ's do not, and have no such instruction.
 ## Conformance with pflow-cel
 
 [pflow-cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel)'s
-vectors (`crates/pflow-cel/testdata/conformance.json`, version 4) are
+vectors (`crates/pflow-cel/testdata/conformance.json`, version 5) are
 vendored in [`testdata/conformance.json`](testdata/conformance.json) and
-pinned by sha256 (`aa494f68…`). Each vector of a program's net becomes a
+pinned by sha256 (`cc41a9b3…`). Each vector of a program's net becomes a
 case in its `pflow/conformance.json`: its bindings *realized* as the chain
 sees them (a view the program computes, a signature the test can make, a
 receiver the test can deploy), the outcome `pflow_tokenmodel::firing`
@@ -283,15 +283,15 @@ Stackdump.com LLC), as ported into `pflow_tokenmodel::erc`.
 | 2 | `pflow/AccessControl` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 3/3 transitions, 11/11 vectors agree | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
 | 3 | `pflow/AccessControlEnumerable` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 3/3 transitions, 11/11 vectors agree | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
 | 4 | `pflow/ERC20` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 8/8 transitions, 30/30 vectors agree | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 5 | `pflow/ERC721` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 9/9 transitions, 38/38 vectors agree, 2 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 6 | `pflow/ERC1155` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 10/10 transitions, 41/41 vectors agree, 5 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 5 | `pflow/ERC721` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 9/9 transitions, 44/44 vectors agree, 2 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 6 | `pflow/ERC1155` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 10/10 transitions, 56/56 vectors agree, 5 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
 | 7 | `pflow/ERC2612` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 9/9 transitions, 33/33 vectors agree, 2 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 8 | `pflow/ERC1363` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 11/11 transitions, 42/42 vectors agree, 3 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 8 | `pflow/ERC1363` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 11/11 transitions, 50/50 vectors agree, 3 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
 | 9 | `pflow/ERC4626` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 11/11 transitions, 41/41 vectors agree, 2 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 10 | `pflow/ERC4907` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 10/10 transitions, 37/37 vectors agree, 2 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 11 | `pflow/ERC5192` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 9/9 transitions, 37/37 vectors agree, 2 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 12 | `pflow/ERC5725` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 11/11 transitions, 35/35 vectors agree, 4 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 10 | `pflow/ERC4907` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 10/10 transitions, 44/44 vectors agree, 2 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 11 | `pflow/ERC5192` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 9/9 transitions, 44/44 vectors agree, 2 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 12 | `pflow/ERC5725` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 11/11 transitions, 39/39 vectors agree, 4 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
 | 13 | `pflow/ZKPoll` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 6/6 transitions, 23/23 vectors agree, 1 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 14 | `pflow/Combined` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 31/31 transitions, 103/103 vectors agree, 11 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 14 | `pflow/Combined` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 31/31 transitions, 122/122 vectors agree, 11 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
 
 <!-- parity:end -->

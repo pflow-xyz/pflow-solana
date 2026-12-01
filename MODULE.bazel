@@ -1,0 +1,166 @@
+"""pflow-solana under Bazel (Bzlmod), alongside cargo.
+
+Cargo stays primary: Cargo.toml / Cargo.lock / rust-toolchain.toml (the
+generator) and anchor/Cargo.toml / anchor/Cargo.lock (the generated Anchor
+workspace) are the source of truth, and `make verify` still runs the cargo
+checks first. Bazel adds per-target builds and tests, one row per canonical
+standard (docs/bazel.md): the generator's code for it, its program built
+with cargo-build-sbf (the one non-hermetic action), the LiteSVM parity trace
+and its slice of the conformance vectors.
+"""
+
+module(
+    name = "pflow_solana",
+    version = "0.1.0",
+)
+
+bazel_dep(name = "rules_rust", version = "0.75.0")
+bazel_dep(name = "bazel_skylib", version = "1.8.2")
+bazel_dep(name = "platforms", version = "1.1.0")
+bazel_dep(name = "rules_shell", version = "0.6.1")
+
+# pflow-rs's Bazel module, at the rev Cargo.toml pins (bazel/pins_test.sh
+# holds the two equal): the canonical standards (standards/standards.bzl),
+# and pflow-cel's conformance.json at that rev, which the vendored
+# testdata/conformance.json must equal (//:vectors_upstream_test).
+bazel_dep(name = "pflow_rs", version = "0.3.0")
+git_override(
+    module_name = "pflow_rs",
+    commit = "ed15370caf3819f3aa0f082d7d686fb03b310945",
+    remote = "https://github.com/pflow-xyz/pflow-rs.git",
+)
+
+# rust-toolchain.toml's 1.99.1. Same rules_rust and Rust as pflow-rs and
+# pflow-cosmwasm, so actions share remote-cache keys. The Anchor workspace's
+# own pin (anchor/rust-toolchain.toml, 1.89.0) is LiteSVM's floor, not a
+# ceiling: the harness builds with 1.99.1 here.
+rust = use_extension("@rules_rust//rust:extensions.bzl", "rust")
+rust.toolchain(
+    edition = "2021",
+    versions = ["1.99.1"],
+)
+use_repo(rust, "rust_toolchains")
+
+register_toolchains("@rust_toolchains//:all")
+
+# Third-party crates from the two Cargo.locks. pflow-rs's own hub is
+# `pflow_rs_crates`, from the cargo-bazel-lock.json it ships (since ed15370),
+# so its Rust targets build here too (//:vectors_upstream_test reads one of
+# its files). MODULE.bazel.lock records the resolution; CI runs with
+# --lockfile_mode=error.
+crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate")
+
+# The generator. pflow-rs's crates come in as Cargo.lock's git source at the
+# rev Cargo.toml pins (ed15370), so Bazel builds exactly the
+# pflow-tokenmodel and pflow-contract-manifest that cargo does.
+crate.from_cargo(
+    name = "crates",
+    cargo_lockfile = "//:Cargo.lock",
+    manifests = ["//:Cargo.toml"],
+    supported_platform_triples = [
+        "x86_64-unknown-linux-gnu",
+        "aarch64-unknown-linux-gnu",
+        "aarch64-apple-darwin",
+        "x86_64-apple-darwin",
+    ],
+)
+
+# pflow-solidity (a dependency of pflow-contract-manifest) include_str!s
+# pflow-cel's testdata/conformance.json by a path outside its own crate
+# (../../../pflow-cel/...). crate_universe vendors each crate on its own, so
+# hand the file in: pflow-cel's spoke exports it, and a one-line patch reads
+# its path from the environment (as in pflow-cosmwasm).
+# rules_rust reads CARGO_PKG_VERSION from each crate's own Cargo.toml and
+# cannot resolve pflow-rs's `version.workspace = true` in a git dependency:
+# it would be 0.0.0, which pflow-contract-manifest writes into the
+# manifests. bazel/pflow_rs_version.env, read after the crate's own env
+# file, sets pflow-rs's [workspace.package] version at the pinned rev; bump
+# it with the rev (//:pins_test checks).
+crate.annotation(
+    additive_build_file_content = 'exports_files(["testdata/conformance.json"])',
+    crate = "pflow-cel",
+    repositories = ["crates"],
+    rustc_env_files = ["@@//bazel:pflow_rs_version.env"],
+)
+
+crate.annotation(
+    crate = "pflow-contract-manifest",
+    repositories = ["crates"],
+    rustc_env_files = ["@@//bazel:pflow_rs_version.env"],
+)
+
+crate.annotation(
+    crate = "pflow-tokenmodel",
+    repositories = ["crates"],
+    rustc_env_files = ["@@//bazel:pflow_rs_version.env"],
+)
+
+crate.annotation(
+    crate = "pflow-metamodel",
+    repositories = ["crates"],
+    rustc_env_files = ["@@//bazel:pflow_rs_version.env"],
+)
+
+crate.annotation(
+    crate = "pflow-core",
+    repositories = ["crates"],
+    rustc_env_files = ["@@//bazel:pflow_rs_version.env"],
+)
+
+crate.annotation(
+    compile_data = ["@crates__pflow-cel-0.3.0//:testdata/conformance.json"],
+    crate = "pflow-solidity",
+    patch_args = ["-p1"],
+    patches = ["//bazel/patches:pflow-solidity-vectors.patch"],
+    repositories = ["crates"],
+    rustc_env = {
+        "PFLOW_CEL_CONFORMANCE_JSON": "$(execpath @crates__pflow-cel-0.3.0//:testdata/conformance.json)",
+    },
+    rustc_env_files = ["@@//bazel:pflow_rs_version.env"],
+)
+
+# The Anchor workspace (anchor/, generated): LiteSVM and the Solana client
+# crates the harness links, from anchor/Cargo.lock. Only the harness is
+# built by rules_rust; the programs are built by cargo-build-sbf
+# (//backends/anchor:<Name>_build).
+crate.from_cargo(
+    name = "anchor_crates",
+    cargo_lockfile = "//:anchor/Cargo.lock",
+    manifests = ["//:anchor/Cargo.toml"],
+    supported_platform_triples = [
+        "x86_64-unknown-linux-gnu",
+        "aarch64-unknown-linux-gnu",
+        "aarch64-apple-darwin",
+        "x86_64-apple-darwin",
+    ],
+)
+
+# LiteSVM's precompiles (solana-secp256r1-program, agave-precompiles) link
+# OpenSSL through openssl-sys's `vendored` feature: openssl-src builds
+# OpenSSL 3.6.3 from the source tree in its .crate (perl, make and cc from
+# the host). rules_rust runs openssl-sys's build script in another sandbox
+# than the one openssl-src was compiled in, so the tree is handed to the
+# build script as data and a patch reads its path from the environment.
+crate.annotation(
+    additive_build_file_content = "\n".join([
+        'filegroup(name = "openssl_tree", srcs = glob(["openssl/**"]), visibility = ["//visibility:public"])',
+        'exports_files(["openssl/Configure"])',
+    ]),
+    crate = "openssl-src",
+    patch_args = ["-p1"],
+    patches = ["//bazel/patches:openssl-src-source-dir.patch"],
+    repositories = ["anchor_crates"],
+)
+
+crate.annotation(
+    build_script_data = [
+        "@anchor_crates__openssl-src-300.6.1-3.6.3//:openssl_tree",
+        "@anchor_crates__openssl-src-300.6.1-3.6.3//:openssl/Configure",
+    ],
+    build_script_env = {
+        "PFLOW_OPENSSL_CONFIGURE": "$(execpath @anchor_crates__openssl-src-300.6.1-3.6.3//:openssl/Configure)",
+    },
+    crate = "openssl-sys",
+    repositories = ["anchor_crates"],
+)
+use_repo(crate, "anchor_crates", "crates")

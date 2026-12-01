@@ -1,0 +1,14 @@
+--- a/src/standard/vectors.rs
++++ b/src/standard/vectors.rs
+@@ -49,7 +49,10 @@
+ use super::{addr_lit, bytes32_lit, Contract};
+ 
+ /// pflow-cel's conformance vectors (v5).
+-pub const CONFORMANCE_JSON: &str = include_str!("../../../pflow-cel/testdata/conformance.json");
++// Patched for Bazel (pflow-solana's bazel/patches): crate_universe vendors
++// each crate on its own, so pflow-cel's file is not at ../../../pflow-cel;
++// MODULE.bazel's annotation hands its path in.
++pub const CONFORMANCE_JSON: &str = include_str!(env!("PFLOW_CEL_CONFORMANCE_JSON"));
+ 
+ /// The suite the vectors come from, as a manifest names it, before its
+ /// version ([`suite`]).

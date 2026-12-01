@@ -1,6 +1,6 @@
 {
   "about": "Vectors from testdata/conformance.json that are not held to a program as agreeing, each with its reason. net_refused / guard_untranslatable: the generator refuses the vector's net; `refusal` is text its error must contain, and `make verify` fails once the net generates. disagreement: the program runs the vector and reaches a different verdict from the vector's; generation fails once they agree. Every other vector must be run by a program.",
-  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4",
+  "vectors_sha256": "cc41a9b3041963527ee4cea6f77bf178ecd91ac5069608906b3ecd7db15ee379",
   "skips": [
     {
       "vector": "poll-register",

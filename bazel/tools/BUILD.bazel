@@ -1,0 +1,19 @@
+load("@crates//:defs.bzl", "aliases")
+load("@rules_rust//rust:defs.bzl", "rust_binary")
+load("//bazel:rust.bzl", "VERSION")
+
+package(default_visibility = ["//visibility:public"])
+
+# Cuts testdata/conformance.json into one slice per net
+# (//backends/anchor:split), with the generator's own pflow_solana::conformance::slice,
+# so a program's pflow/conformance.json names exactly the bytes of its slice.
+rust_binary(
+    name = "conformance_split",
+    srcs = ["conformance_split.rs"],
+    aliases = aliases(),
+    version = VERSION,
+    deps = [
+        "//:pflow_solana",
+        "@crates//:serde_json",
+    ],
+)

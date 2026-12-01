@@ -116,6 +116,8 @@
       "transition": "safeTransferFrom"
     }
   ],
-  "suite": "pflow-cel/conformance.json@4",
-  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
+  "slices_sha256": {
+    "go-pflow/ERC1155Token": "5d24bf11340f14b6872e496e5878e180d23db7e76f2512840506af201a59a379"
+  },
+  "suite": "pflow-cel/conformance.json@5"
 }

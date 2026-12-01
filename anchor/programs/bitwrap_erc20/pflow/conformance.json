@@ -1,5 +1,7 @@
 {
   "cases": [],
-  "suite": "pflow-cel/conformance.json@4",
-  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
+  "slices_sha256": {
+    "bitwrap/ERC20": "2f0d697a1afe5dbec48f5e8d4ec9f9d1b37aa86fb0a6ae871ef0b106f1b5b74e"
+  },
+  "suite": "pflow-cel/conformance.json@5"
 }

@@ -1171,12 +1171,7 @@
         "marking": null,
         "result": "PflowGuardFalse"
       },
-      "recomputed": {
-        "vestedAmount": {
-          "chain": 115,
-          "vector": 47
-        }
-      },
+      "recomputed": {},
       "transition": "revoke"
     },
     {
@@ -2336,8 +2331,284 @@
       },
       "recomputed": {},
       "transition": "safeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x0000000000000000000000000000000000000000",
+        "receiverAccepted": true,
+        "to": "0x0000000000000000000000000000000000000000",
+        "tokenId": 2
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeTransferFrom",
+        "error": "ERC721InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "owners": {},
+        "payoutBalances": {},
+        "payoutSupply": 0,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/safeTransferFrom/receiver-refuses-clause-1",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC721InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC721InvalidReceiver"
+      },
+      "recomputed": {
+        "receiverAccepted": {
+          "chain": true,
+          "vector": false
+        }
+      },
+      "transition": "safeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x0000000000000000000000000000000000000000",
+        "receiverAccepted": false,
+        "to": "0x00000000000000000000000000000000000000a1",
+        "tokenId": 2
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeTransferFrom",
+        "error": "ERC721NonexistentToken",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "claimed": {},
+        "creators": {},
+        "nextTokenId": 1,
+        "operatorApprovals": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "owners": {},
+        "payoutBalances": {},
+        "payoutSupply": 0,
+        "schedules": {},
+        "tokenApprovals": {},
+        "totalLocked": 0
+      },
+      "name": "ERC5725/safeTransferFrom/receiver-refuses-clause-2",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              2
+            ]
+          ],
+          "error": "ERC721NonexistentToken"
+        },
+        "marking": null,
+        "result": "ERC721NonexistentToken"
+      },
+      "recomputed": {},
+      "transition": "safeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x0000000000000000000000000000000000000000",
+        "receiverAccepted": false,
+        "to": "0x00000000000000000000000000000000000000a1",
+        "tokenId": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeTransferFrom",
+        "error": "ERC721InsufficientApproval",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 1
+        },
+        "claimed": {},
+        "creators": {
+          "1": "0x00000000000000000000000000000000000000a2"
+        },
+        "nextTokenId": 2,
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": true,
+            "0x00000000000000000000000000000000000000b0": true
+          },
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "owner": "0x00000000000000000000000000000000000000c3",
+        "owners": {
+          "1": "0x00000000000000000000000000000000000000a1"
+        },
+        "payoutBalances": {
+          "0x00000000000000000000000000000000000000a2": 95
+        },
+        "payoutSupply": 100,
+        "schedules": {
+          "1": {
+            "end": 100,
+            "start": 5,
+            "total": 5
+          }
+        },
+        "tokenApprovals": {},
+        "totalLocked": 5
+      },
+      "name": "ERC5725/safeTransferFrom/receiver-refuses-clause-3",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ],
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "ERC721InsufficientApproval"
+        },
+        "marking": null,
+        "result": "ERC721InsufficientApproval"
+      },
+      "recomputed": {},
+      "transition": "safeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "receiverAccepted": false,
+        "to": "0x00000000000000000000000000000000000000a2",
+        "tokenId": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeTransferFrom",
+        "error": "ERC721IncorrectOwner",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000b0": 1
+        },
+        "claimed": {
+          "1": 4
+        },
+        "creators": {
+          "1": "0x00000000000000000000000000000000000000a2"
+        },
+        "nextTokenId": 2,
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": true,
+            "0x00000000000000000000000000000000000000a2": true,
+            "0x00000000000000000000000000000000000000b0": true
+          },
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "owner": "0x00000000000000000000000000000000000000b0",
+        "owners": {
+          "1": "0x00000000000000000000000000000000000000b0"
+        },
+        "payoutBalances": {
+          "0x00000000000000000000000000000000000000a1": 5,
+          "0x00000000000000000000000000000000000000a2": 95,
+          "0x00000000000000000000000000000000000000b0": 4
+        },
+        "payoutSupply": 105,
+        "schedules": {
+          "1": {
+            "end": 100,
+            "start": 5,
+            "total": 5
+          }
+        },
+        "tokenApprovals": {},
+        "totalLocked": 1
+      },
+      "name": "ERC5725/safeTransferFrom/receiver-refuses-clause-4",
+      "net": "pflow/ERC5725",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "u64",
+              1
+            ],
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ]
+          ],
+          "error": "ERC721IncorrectOwner"
+        },
+        "marking": null,
+        "result": "ERC721IncorrectOwner"
+      },
+      "recomputed": {},
+      "transition": "safeTransferFrom"
     }
   ],
-  "suite": "pflow-cel/conformance.json@4",
-  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
+  "slices_sha256": {
+    "pflow/ERC5725": "4180a2f875c5e7e969c47ccac7dea7c96a493a63ff3fb101378194cb390287e2"
+  },
+  "suite": "pflow-cel/conformance.json@5"
 }
