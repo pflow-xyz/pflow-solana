@@ -49,6 +49,7 @@
           },
           "name": "RoleGranted"
         },
+        "log": null,
         "marking": {
           "roleAdmin": {},
           "roleMemberCount": {
@@ -129,6 +130,7 @@
           },
           "name": "RoleGranted"
         },
+        "log": null,
         "marking": {
           "roleAdmin": {},
           "roleMemberCount": {
@@ -205,6 +207,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -254,6 +269,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -310,6 +338,7 @@
           },
           "name": "RoleRevoked"
         },
+        "log": null,
         "marking": {
           "roleAdmin": {},
           "roleMemberCount": {},
@@ -368,6 +397,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -420,6 +462,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -476,6 +531,7 @@
           },
           "name": "RoleRevoked"
         },
+        "log": null,
         "marking": {
           "roleAdmin": {},
           "roleMemberCount": {},
@@ -519,8 +575,17 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              2
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
         "marking": null,
-        "result": "RenounceRoleGuard2"
+        "result": "PflowGuardFalse"
       },
       "recomputed": {},
       "transition": "renounceRole"
@@ -554,6 +619,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -592,6 +670,10 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [],
+          "error": "AccessControlBadConfirmation"
+        },
         "marking": null,
         "result": "AccessControlBadConfirmation"
       },

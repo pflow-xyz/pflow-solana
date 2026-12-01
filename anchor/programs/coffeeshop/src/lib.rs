@@ -46,12 +46,12 @@ pub mod coffeeshop {
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
         // input from beans (weight 2)
-        require!(ctx.accounts.marking.beans >= 2, PflowError::NotEnabled);
+        require!(ctx.accounts.marking.beans >= 2, PflowError::PflowInsufficientTokens);
         // read arc from open (weight 1)
-        require!(ctx.accounts.marking.open >= 1, PflowError::NotEnabled);
+        require!(ctx.accounts.marking.open >= 1, PflowError::PflowInsufficientTokens);
         ctx.accounts.marking.beans = rt::debit(ctx.accounts.marking.beans, 2)?;
         ctx.accounts.marking.cups = rt::credit(ctx.accounts.marking.cups, 1)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(BrewEvent { seq: ctx.accounts.marking.event_sequence, caller });
         Ok(())
     }
@@ -61,24 +61,24 @@ pub mod coffeeshop {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(price <= rt::MAX, PflowError::MalformedBindings);
+        require!(price <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_served_to_0 = to;
         // entry 0: served[to]
         let bump_served_to = rt::check_pda(&ctx.accounts.served_to, &[SERVED_SEED, kb_served_to_0.as_ref()], program_id)?;
         let seeds_served_to: &[&[u8]] = &[SERVED_SEED, kb_served_to_0.as_ref(), &[bump_served_to]];
         // input from cups (weight 1)
-        require!(ctx.accounts.marking.cups >= 1, PflowError::NotEnabled);
+        require!(ctx.accounts.marking.cups >= 1, PflowError::PflowInsufficientTokens);
         // read arc from open (weight 1)
-        require!(ctx.accounts.marking.open >= 1, PflowError::NotEnabled);
+        require!(ctx.accounts.marking.open >= 1, PflowError::PflowInsufficientTokens);
         // guard clause 1: (to != address(0))
         let g1: Option<bool> = rt::not(Some(to == Pubkey::default()));
         // guard clause 2: (price >= 3)
         let g2: Option<bool> = rt::ge(Some(price as i64), Some(3i64));
         if g1 == Some(false) || g2 == Some(false) {
-            require!(g1 == Some(true), PflowError::ServeGuard1);
-            require!(g2 == Some(true), PflowError::ServeGuard2);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
+            if g2 != Some(true) { msg!("PflowGuardFalse({})", 2); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
+        require!(g1.is_some() && g2.is_some(), PflowError::PflowGuardError);
         ctx.accounts.marking.cups = rt::debit(ctx.accounts.marking.cups, 1)?;
         // output arc served[to]
         {
@@ -89,7 +89,7 @@ pub mod coffeeshop {
         // output arc revenue
         ctx.accounts.marking.revenue = rt::credit(ctx.accounts.marking.revenue, price)?;
         rt::close_if_zero(&ctx.accounts.served_to, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(ServeEvent { seq: ctx.accounts.marking.event_sequence, caller, to, price });
         Ok(())
     }
@@ -99,7 +99,7 @@ pub mod coffeeshop {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(price <= rt::MAX, PflowError::MalformedBindings);
+        require!(price <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_served_to_0 = to;
         // entry 0: served[to]
         let bump_served_to = rt::check_pda(&ctx.accounts.served_to, &[SERVED_SEED, kb_served_to_0.as_ref()], program_id)?;
@@ -110,10 +110,10 @@ pub mod coffeeshop {
         // guard clause 2: (served[to] >= 1)
         let g2: Option<bool> = rt::ge(Some(s_served_to as i64), Some(1i64));
         if g1 == Some(false) || g2 == Some(false) {
-            require!(g1 == Some(true), PflowError::RefundGuard1);
-            require!(g2 == Some(true), PflowError::RefundGuard2);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
+            if g2 != Some(true) { msg!("PflowGuardFalse({})", 2); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
+        require!(g1.is_some() && g2.is_some(), PflowError::PflowGuardError);
         // input arc served[to]
         {
             let mut e = rt::load::<ServedEntry>(&ctx.accounts.served_to, program_id)?;
@@ -123,7 +123,7 @@ pub mod coffeeshop {
         // input arc revenue
         ctx.accounts.marking.revenue = rt::debit(ctx.accounts.marking.revenue, price)?;
         rt::close_if_zero(&ctx.accounts.served_to, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(RefundEvent { seq: ctx.accounts.marking.event_sequence, caller, to, price });
         Ok(())
     }
@@ -134,12 +134,12 @@ pub mod coffeeshop {
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
         // input from open (weight 1)
-        require!(ctx.accounts.marking.open >= 1, PflowError::NotEnabled);
+        require!(ctx.accounts.marking.open >= 1, PflowError::PflowInsufficientTokens);
         // inhibitor arc from cups (weight 1)
-        require!(ctx.accounts.marking.cups < 1, PflowError::NotEnabled);
+        require!(ctx.accounts.marking.cups < 1, PflowError::PflowInhibited);
         ctx.accounts.marking.open = rt::debit(ctx.accounts.marking.open, 1)?;
         ctx.accounts.marking.closed = rt::credit(ctx.accounts.marking.closed, 1)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(CloseEvent { seq: ctx.accounts.marking.event_sequence, caller });
         Ok(())
     }
@@ -150,10 +150,10 @@ pub mod coffeeshop {
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
         // input from closed (weight 1)
-        require!(ctx.accounts.marking.closed >= 1, PflowError::NotEnabled);
+        require!(ctx.accounts.marking.closed >= 1, PflowError::PflowInsufficientTokens);
         ctx.accounts.marking.open = rt::credit(ctx.accounts.marking.open, 1)?;
         ctx.accounts.marking.closed = rt::debit(ctx.accounts.marking.closed, 1)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(ReopenEvent { seq: ctx.accounts.marking.event_sequence, caller });
         Ok(())
     }
@@ -164,9 +164,9 @@ pub mod coffeeshop {
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
         // read arc from closed (weight 1)
-        require!(ctx.accounts.marking.closed >= 1, PflowError::NotEnabled);
+        require!(ctx.accounts.marking.closed >= 1, PflowError::PflowInsufficientTokens);
         ctx.accounts.marking.beans = rt::credit(ctx.accounts.marking.beans, 5)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(RestockEvent { seq: ctx.accounts.marking.event_sequence, caller });
         Ok(())
     }
@@ -317,28 +317,24 @@ pub struct RestockEvent {
 
 #[error_code]
 pub enum PflowError {
-    #[msg("transition not enabled by the marking")]
-    NotEnabled,
+    #[msg("an input or read arc's place holds fewer tokens than its weight")]
+    PflowInsufficientTokens,
+    #[msg("an inhibitor arc's place holds its weight or more")]
+    PflowInhibited,
     #[msg("a token place would exceed its capacity")]
-    CapacityExceeded,
+    PflowCapacityExceeded,
     #[msg("a place would go below zero")]
-    Underflow,
+    PflowUnderflow,
     #[msg("a place would exceed int64")]
-    Overflow,
+    PflowOverflow,
     #[msg("account does not match its PDA seeds, owner or argument")]
     WrongAccount,
     #[msg("an argument is outside int64, or batch arrays differ in length")]
-    MalformedBindings,
+    PflowMalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
-    GuardError,
+    PflowGuardError,
+    #[msg("a guard clause the standard names no error for is false (the program logs PflowGuardFalse(<clause>))")]
+    PflowGuardFalse,
     #[msg("a genesis string is longer than the Metadata account holds")]
     StringTooLong,
-    #[msg("(to != address(0))")]
-    ServeGuard1,
-    #[msg("(price >= 3)")]
-    ServeGuard2,
-    #[msg("(caller == to)")]
-    RefundGuard1,
-    #[msg("(served[to] >= 1)")]
-    RefundGuard2,
 }

@@ -42,6 +42,7 @@
           },
           "name": "RoleGranted"
         },
+        "log": null,
         "marking": {
           "balances": {},
           "operatorApprovals": {
@@ -105,6 +106,7 @@
           },
           "name": "RoleGranted"
         },
+        "log": null,
         "marking": {
           "balances": {},
           "operatorApprovals": {
@@ -164,6 +166,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -206,6 +221,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -251,6 +279,7 @@
           },
           "name": "RoleRevoked"
         },
+        "log": null,
         "marking": {
           "balances": {},
           "operatorApprovals": {},
@@ -302,6 +331,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -343,6 +385,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -385,6 +440,7 @@
           },
           "name": "RoleRevoked"
         },
+        "log": null,
         "marking": {
           "balances": {},
           "operatorApprovals": {},
@@ -438,6 +494,7 @@
           },
           "name": "TransferSingle"
         },
+        "log": null,
         "marking": {
           "balances": {},
           "operatorApprovals": {},
@@ -465,8 +522,9 @@
       },
       "name": "ERC1155/safeTransferFrom/without-receiverAccepted",
       "net": "pflow/ERC1155",
+      "not_a_call": "missing_binding",
       "transition": "safeTransferFrom",
-      "why": "declared binding receiverAccepted is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -503,6 +561,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ]
+          ],
+          "error": "ERC1155InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC1155InvalidReceiver"
       },
@@ -558,6 +625,7 @@
           },
           "name": "TransferBatch"
         },
+        "log": null,
         "marking": {
           "balances": {},
           "operatorApprovals": {},
@@ -585,8 +653,9 @@
       },
       "name": "ERC1155/safeBatchTransferFrom/without-receiverAccepted",
       "net": "pflow/ERC1155",
+      "not_a_call": "missing_binding",
       "transition": "safeBatchTransferFrom",
-      "why": "declared binding receiverAccepted is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -627,6 +696,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ]
+          ],
+          "error": "ERC1155InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC1155InvalidReceiver"
       },
@@ -665,6 +743,7 @@
           },
           "name": "ApprovalForAll"
         },
+        "log": null,
         "marking": {
           "balances": {},
           "operatorApprovals": {
@@ -725,6 +804,7 @@
           },
           "name": "TransferSingle"
         },
+        "log": null,
         "marking": {
           "balances": {
             "3": {
@@ -789,6 +869,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -833,6 +926,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -850,8 +956,9 @@
       },
       "name": "ERC1155/mint/without-receiverAccepted",
       "net": "pflow/ERC1155",
+      "not_a_call": "missing_binding",
       "transition": "mint",
-      "why": "declared binding receiverAccepted is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -891,6 +998,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ]
+          ],
+          "error": "ERC1155InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC1155InvalidReceiver"
       },
@@ -941,6 +1057,7 @@
           },
           "name": "TransferBatch"
         },
+        "log": null,
         "marking": {
           "balances": {},
           "operatorApprovals": {
@@ -999,6 +1116,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -1043,6 +1173,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -1060,8 +1203,9 @@
       },
       "name": "ERC1155/mintBatch/without-receiverAccepted",
       "net": "pflow/ERC1155",
+      "not_a_call": "missing_binding",
       "transition": "mintBatch",
-      "why": "declared binding receiverAccepted is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -1101,6 +1245,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ]
+          ],
+          "error": "ERC1155InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC1155InvalidReceiver"
       },
@@ -1146,6 +1299,7 @@
           },
           "name": "TransferSingle"
         },
+        "log": null,
         "marking": {
           "balances": {},
           "operatorApprovals": {},
@@ -1201,6 +1355,7 @@
           },
           "name": "TransferBatch"
         },
+        "log": null,
         "marking": {
           "balances": {},
           "operatorApprovals": {},
@@ -1248,8 +1403,17 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              2
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
         "marking": null,
-        "result": "RenounceRoleGuard2"
+        "result": "PflowGuardFalse"
       },
       "recomputed": {},
       "transition": "renounceRole"
@@ -1287,6 +1451,27 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              3
+            ],
+            [
+              "u64",
+              100
+            ]
+          ],
+          "error": "ERC1155InsufficientBalance"
+        },
         "marking": null,
         "result": "ERC1155InsufficientBalance"
       },
@@ -1329,6 +1514,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              2
+            ]
+          ],
+          "error": "ERC1155InvalidArrayLength"
+        },
         "marking": null,
         "result": "ERC1155InvalidArrayLength"
       },
@@ -1367,6 +1565,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC1155InvalidOperator"
+        },
         "marking": null,
         "result": "ERC1155InvalidOperator"
       },
@@ -1407,6 +1614,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC1155InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC1155InvalidReceiver"
       },
@@ -1425,8 +1641,9 @@
       },
       "name": "ERC1155/burn/guard_false-ERC1155InvalidSender",
       "net": "pflow/ERC1155",
+      "not_a_call": "zero_caller",
       "transition": "burn",
-      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+      "why": "not a call: zero_caller"
     },
     {
       "agrees": true,
@@ -1462,6 +1679,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -1504,8 +1734,9 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": null,
         "marking": null,
-        "result": "Underflow"
+        "result": "PflowUnderflow"
       },
       "recomputed": {},
       "transition": "burnBatch"
@@ -1542,6 +1773,10 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [],
+          "error": "AccessControlBadConfirmation"
+        },
         "marking": null,
         "result": "AccessControlBadConfirmation"
       },
@@ -1586,6 +1821,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ]
+          ],
+          "error": "ERC1155MissingApprovalForAll"
+        },
         "marking": null,
         "result": "ERC1155MissingApprovalForAll"
       },
@@ -1627,6 +1875,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC1155InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC1155InvalidReceiver"
       },
@@ -1668,6 +1925,27 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              1
+            ],
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "ERC1155InsufficientBalance"
+        },
         "marking": null,
         "result": "ERC1155InsufficientBalance"
       },
@@ -1718,6 +1996,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ]
+          ],
+          "error": "ERC1155MissingApprovalForAll"
+        },
         "marking": null,
         "result": "ERC1155MissingApprovalForAll"
       },
@@ -1765,6 +2056,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC1155InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC1155InvalidReceiver"
       },
@@ -1808,6 +2108,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "ERC1155InvalidArrayLength"
+        },
         "marking": null,
         "result": "ERC1155InvalidArrayLength"
       },
@@ -1850,6 +2163,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC1155InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC1155InvalidReceiver"
       },
@@ -1897,6 +2219,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "ERC1155InvalidArrayLength"
+        },
         "marking": null,
         "result": "ERC1155InvalidArrayLength"
       },
@@ -1939,6 +2274,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ]
+          ],
+          "error": "ERC1155MissingApprovalForAll"
+        },
         "marking": null,
         "result": "ERC1155MissingApprovalForAll"
       },
@@ -1985,6 +2333,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ]
+          ],
+          "error": "ERC1155MissingApprovalForAll"
+        },
         "marking": null,
         "result": "ERC1155MissingApprovalForAll"
       },

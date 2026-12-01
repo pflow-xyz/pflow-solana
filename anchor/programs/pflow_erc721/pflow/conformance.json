@@ -39,6 +39,7 @@
           },
           "name": "RoleGranted"
         },
+        "log": null,
         "marking": {
           "balances": {},
           "operatorApprovals": {},
@@ -94,6 +95,7 @@
           },
           "name": "RoleGranted"
         },
+        "log": null,
         "marking": {
           "balances": {},
           "operatorApprovals": {},
@@ -145,6 +147,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -184,6 +199,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -229,6 +257,7 @@
           },
           "name": "RoleRevoked"
         },
+        "log": null,
         "marking": {
           "balances": {},
           "operatorApprovals": {},
@@ -282,6 +311,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -327,6 +369,7 @@
           },
           "name": "RoleRevoked"
         },
+        "log": null,
         "marking": {
           "balances": {},
           "operatorApprovals": {},
@@ -380,6 +423,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -427,6 +483,7 @@
           },
           "name": "RoleRevoked"
         },
+        "log": null,
         "marking": {
           "balances": {},
           "operatorApprovals": {
@@ -490,6 +547,7 @@
           },
           "name": "Transfer"
         },
+        "log": null,
         "marking": {
           "balances": {
             "0x00000000000000000000000000000000000000b0": 1
@@ -558,6 +616,7 @@
           },
           "name": "Transfer"
         },
+        "log": null,
         "marking": {
           "balances": {
             "0x00000000000000000000000000000000000000c3": 1
@@ -590,8 +649,9 @@
       },
       "name": "ERC721/safeTransferFrom/without-receiverAccepted",
       "net": "pflow/ERC721",
+      "not_a_call": "missing_binding",
       "transition": "safeTransferFrom",
-      "why": "declared binding receiverAccepted is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -632,6 +692,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ]
+          ],
+          "error": "ERC721InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC721InvalidReceiver"
       },
@@ -679,6 +748,7 @@
           },
           "name": "Approval"
         },
+        "log": null,
         "marking": {
           "balances": {
             "0x00000000000000000000000000000000000000c3": 1
@@ -739,6 +809,7 @@
           },
           "name": "ApprovalForAll"
         },
+        "log": null,
         "marking": {
           "balances": {},
           "operatorApprovals": {
@@ -797,6 +868,7 @@
           },
           "name": "Transfer"
         },
+        "log": null,
         "marking": {
           "balances": {
             "0x00000000000000000000000000000000000000b0": 1
@@ -852,6 +924,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -892,6 +977,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -909,8 +1007,9 @@
       },
       "name": "ERC721/safeMint/without-receiverAccepted",
       "net": "pflow/ERC721",
+      "not_a_call": "missing_binding",
       "transition": "safeMint",
-      "why": "declared binding receiverAccepted is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -946,6 +1045,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ]
+          ],
+          "error": "ERC721InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC721InvalidReceiver"
       },
@@ -993,6 +1101,7 @@
           },
           "name": "Transfer"
         },
+        "log": null,
         "marking": {
           "balances": {},
           "operatorApprovals": {},
@@ -1042,8 +1151,17 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
         "marking": null,
-        "result": "RevokeRoleGuard1"
+        "result": "PflowGuardFalse"
       },
       "recomputed": {},
       "transition": "revokeRole"
@@ -1085,6 +1203,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ],
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "ERC721InsufficientApproval"
+        },
         "marking": null,
         "result": "ERC721InsufficientApproval"
       },
@@ -1128,6 +1259,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ]
+          ],
+          "error": "ERC721InvalidApprover"
+        },
         "marking": null,
         "result": "ERC721InvalidApprover"
       },
@@ -1167,6 +1307,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC721InvalidOperator"
+        },
         "marking": null,
         "result": "ERC721InvalidOperator"
       },
@@ -1207,6 +1356,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ]
+          ],
+          "error": "ERC721InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC721InvalidReceiver"
       },
@@ -1255,6 +1413,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC721InvalidSender"
+        },
         "marking": null,
         "result": "ERC721InvalidSender"
       },
@@ -1294,6 +1461,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              2
+            ]
+          ],
+          "error": "ERC721NonexistentToken"
+        },
         "marking": null,
         "result": "ERC721NonexistentToken"
       },
@@ -1334,6 +1510,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -1377,6 +1566,10 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [],
+          "error": "AccessControlBadConfirmation"
+        },
         "marking": null,
         "result": "AccessControlBadConfirmation"
       },
@@ -1417,6 +1610,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC721InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC721InvalidReceiver"
       },
@@ -1457,6 +1659,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              2
+            ]
+          ],
+          "error": "ERC721NonexistentToken"
+        },
         "marking": null,
         "result": "ERC721NonexistentToken"
       },
@@ -1501,6 +1712,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "ERC721InsufficientApproval"
+        },
         "marking": null,
         "result": "ERC721InsufficientApproval"
       },
@@ -1554,6 +1778,23 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ]
+          ],
+          "error": "ERC721IncorrectOwner"
+        },
         "marking": null,
         "result": "ERC721IncorrectOwner"
       },
@@ -1595,6 +1836,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC721InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC721InvalidReceiver"
       },
@@ -1636,6 +1886,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              5
+            ]
+          ],
+          "error": "ERC721NonexistentToken"
+        },
         "marking": null,
         "result": "ERC721NonexistentToken"
       },
@@ -1681,6 +1940,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "u64",
+              0
+            ]
+          ],
+          "error": "ERC721InsufficientApproval"
+        },
         "marking": null,
         "result": "ERC721InsufficientApproval"
       },
@@ -1732,6 +2004,23 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ]
+          ],
+          "error": "ERC721IncorrectOwner"
+        },
         "marking": null,
         "result": "ERC721IncorrectOwner"
       },
@@ -1776,6 +2065,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC721InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC721InvalidReceiver"
       },
@@ -1815,6 +2113,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              5
+            ]
+          ],
+          "error": "ERC721NonexistentToken"
+        },
         "marking": null,
         "result": "ERC721NonexistentToken"
       },

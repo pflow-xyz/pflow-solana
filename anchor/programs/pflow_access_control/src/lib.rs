@@ -66,14 +66,14 @@ pub mod pflow_access_control {
         let s_roles_role_admin_role_caller: bool = rt::load::<RolesEntry>(&ctx.accounts.roles_role_admin_role_caller, program_id)?.value;
         // access: onlyRole (roles[roleAdmin[role]][caller])
         let access: Option<bool> = Some(s_roles_role_admin_role_caller);
-        require!(access != Some(false), PflowError::AccessControlUnauthorizedAccount);
-        require!(access.is_some(), PflowError::GuardError);
+        if access == Some(false) { msg!("AccessControlUnauthorizedAccount({}, {})", caller, rt::hex(&s_role_admin_role)); return err!(PflowError::AccessControlUnauthorizedAccount); }
+        require!(access.is_some(), PflowError::PflowGuardError);
         // guard clause 1: (!roles[role][account])
         let g1: Option<bool> = rt::not(Some(s_roles_role_account));
         if g1 == Some(false) {
-            require!(g1 == Some(true), PflowError::GrantRoleGuard1);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some(), PflowError::GuardError);
+        require!(g1.is_some(), PflowError::PflowGuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = account;
         let ev_sender: Pubkey = caller;
@@ -84,7 +84,7 @@ pub mod pflow_access_control {
             rt::store(&ctx.accounts.roles_role_account, &e, seeds_roles_role_account, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.roles_role_account, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(RoleGranted { role: ev_role, account: ev_account, sender: ev_sender });
         Ok(())
     }
@@ -112,14 +112,14 @@ pub mod pflow_access_control {
         let s_roles_role_admin_role_caller: bool = rt::load::<RolesEntry>(&ctx.accounts.roles_role_admin_role_caller, program_id)?.value;
         // access: onlyRole (roles[roleAdmin[role]][caller])
         let access: Option<bool> = Some(s_roles_role_admin_role_caller);
-        require!(access != Some(false), PflowError::AccessControlUnauthorizedAccount);
-        require!(access.is_some(), PflowError::GuardError);
+        if access == Some(false) { msg!("AccessControlUnauthorizedAccount({}, {})", caller, rt::hex(&s_role_admin_role)); return err!(PflowError::AccessControlUnauthorizedAccount); }
+        require!(access.is_some(), PflowError::PflowGuardError);
         // guard clause 1: roles[role][account]
         let g1: Option<bool> = Some(s_roles_role_account);
         if g1 == Some(false) {
-            require!(g1 == Some(true), PflowError::RevokeRoleGuard1);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some(), PflowError::GuardError);
+        require!(g1.is_some(), PflowError::PflowGuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = account;
         let ev_sender: Pubkey = caller;
@@ -130,7 +130,7 @@ pub mod pflow_access_control {
             rt::store(&ctx.accounts.roles_role_account, &e, seeds_roles_role_account, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.roles_role_account, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(RoleRevoked { role: ev_role, account: ev_account, sender: ev_sender });
         Ok(())
     }
@@ -151,10 +151,10 @@ pub mod pflow_access_control {
         // guard clause 2: roles[role][callerConfirmation]
         let g2: Option<bool> = Some(s_roles_role_caller_confirmation);
         if g1 == Some(false) || g2 == Some(false) {
-            require!(g1 == Some(true), PflowError::AccessControlBadConfirmation);
-            require!(g2 == Some(true), PflowError::RenounceRoleGuard2);
+            if g1 != Some(true) { msg!("AccessControlBadConfirmation()"); return err!(PflowError::AccessControlBadConfirmation); }
+            if g2 != Some(true) { msg!("PflowGuardFalse({})", 2); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
+        require!(g1.is_some() && g2.is_some(), PflowError::PflowGuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = caller_confirmation;
         let ev_sender: Pubkey = caller;
@@ -165,7 +165,7 @@ pub mod pflow_access_control {
             rt::store(&ctx.accounts.roles_role_caller_confirmation, &e, seeds_roles_role_caller_confirmation, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.roles_role_caller_confirmation, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(RoleRevoked { role: ev_role, account: ev_account, sender: ev_sender });
         Ok(())
     }
@@ -299,30 +299,28 @@ pub struct RoleAdminChanged {
 
 #[error_code]
 pub enum PflowError {
-    #[msg("transition not enabled by the marking")]
-    NotEnabled,
+    #[msg("an input or read arc's place holds fewer tokens than its weight")]
+    PflowInsufficientTokens,
+    #[msg("an inhibitor arc's place holds its weight or more")]
+    PflowInhibited,
     #[msg("a token place would exceed its capacity")]
-    CapacityExceeded,
+    PflowCapacityExceeded,
     #[msg("a place would go below zero")]
-    Underflow,
+    PflowUnderflow,
     #[msg("a place would exceed int64")]
-    Overflow,
+    PflowOverflow,
     #[msg("account does not match its PDA seeds, owner or argument")]
     WrongAccount,
     #[msg("an argument is outside int64, or batch arrays differ in length")]
-    MalformedBindings,
+    PflowMalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
-    GuardError,
+    PflowGuardError,
+    #[msg("a guard clause the standard names no error for is false (the program logs PflowGuardFalse(<clause>))")]
+    PflowGuardFalse,
     #[msg("a genesis string is longer than the Metadata account holds")]
     StringTooLong,
     #[msg("AccessControlUnauthorizedAccount(address,bytes32)")]
     AccessControlUnauthorizedAccount,
     #[msg("AccessControlBadConfirmation()")]
     AccessControlBadConfirmation,
-    #[msg("(!roles[role][account])")]
-    GrantRoleGuard1,
-    #[msg("roles[role][account]")]
-    RevokeRoleGuard1,
-    #[msg("roles[role][callerConfirmation]")]
-    RenounceRoleGuard2,
 }

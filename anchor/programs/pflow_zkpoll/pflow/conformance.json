@@ -33,6 +33,7 @@
           },
           "name": "OwnershipTransferred"
         },
+        "log": null,
         "marking": {
           "nullifiers": {},
           "owner": "0x00000000000000000000000000000000000000a2",
@@ -77,6 +78,7 @@
           },
           "name": "OwnershipTransferred"
         },
+        "log": null,
         "marking": {
           "nullifiers": {},
           "owner": "0x00000000000000000000000000000000000000a2",
@@ -118,6 +120,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -152,6 +163,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -186,6 +206,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -222,6 +251,7 @@
           },
           "name": "OwnershipTransferred"
         },
+        "log": null,
         "marking": {
           "nullifiers": {},
           "owner": "0x0000000000000000000000000000000000000000",
@@ -262,6 +292,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -295,6 +334,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -328,6 +376,7 @@
           "fields": {},
           "name": "PollCreated"
         },
+        "log": null,
         "marking": {
           "nullifiers": {},
           "owner": "0x00000000000000000000000000000000000000a1",
@@ -368,6 +417,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -401,6 +459,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -439,6 +506,7 @@
           },
           "name": "VoterRegistered"
         },
+        "log": null,
         "marking": {
           "nullifiers": {},
           "owner": "0x00000000000000000000000000000000000000a1",
@@ -483,6 +551,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -518,6 +595,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -560,6 +646,7 @@
           },
           "name": "VoteCast"
         },
+        "log": null,
         "marking": {
           "nullifiers": {
             "0": true
@@ -590,8 +677,9 @@
       },
       "name": "ZKPoll/castVote/without-proofValid",
       "net": "pflow/ZKPoll",
+      "not_a_call": "missing_binding",
       "transition": "castVote",
-      "why": "declared binding proofValid is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -625,8 +713,17 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              4
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
         "marking": null,
-        "result": "CastVoteGuard4"
+        "result": "PflowGuardFalse"
       },
       "recomputed": {},
       "transition": "castVote"
@@ -658,6 +755,7 @@
           "fields": {},
           "name": "PollClosed"
         },
+        "log": null,
         "marking": {
           "nullifiers": {},
           "owner": "0x00000000000000000000000000000000000000a1",
@@ -698,6 +796,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -731,6 +838,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -763,8 +879,17 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
         "marking": null,
-        "result": "CreatePollGuard1"
+        "result": "PflowGuardFalse"
       },
       "recomputed": {},
       "transition": "createPoll"
@@ -797,6 +922,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "OwnableInvalidOwner"
+        },
         "marking": null,
         "result": "OwnableInvalidOwner"
       },
@@ -833,8 +967,9 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": null,
         "marking": null,
-        "result": "NotEnabled"
+        "result": "PflowInsufficientTokens"
       },
       "recomputed": {},
       "transition": "castVote"
@@ -866,6 +1001,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },

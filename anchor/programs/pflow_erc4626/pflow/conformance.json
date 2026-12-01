@@ -34,6 +34,7 @@
           },
           "name": "OwnershipTransferred"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "assetBalances": {},
@@ -80,6 +81,7 @@
           },
           "name": "OwnershipTransferred"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "assetBalances": {},
@@ -123,6 +125,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -158,6 +169,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -195,6 +215,7 @@
           },
           "name": "OwnershipTransferred"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "assetBalances": {},
@@ -237,6 +258,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -271,6 +301,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -311,6 +350,7 @@
           },
           "name": "Transfer"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "assetBalances": {},
@@ -360,6 +400,7 @@
           },
           "name": "Approval"
         },
+        "log": null,
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000a2": {
@@ -413,6 +454,7 @@
           },
           "name": "Transfer"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "assetBalances": {},
@@ -463,6 +505,7 @@
           },
           "name": "Deposit"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "assetBalances": {},
@@ -513,6 +556,7 @@
           },
           "name": "Deposit"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "assetBalances": {},
@@ -567,6 +611,7 @@
           },
           "name": "Withdraw"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "assetBalances": {},
@@ -592,8 +637,9 @@
       },
       "name": "ERC4626/withdraw/without-maxWithdraw",
       "net": "pflow/ERC4626",
+      "not_a_call": "missing_binding",
       "transition": "withdraw",
-      "why": "declared binding maxWithdraw is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -635,6 +681,7 @@
           },
           "name": "Withdraw"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "assetBalances": {},
@@ -660,8 +707,9 @@
       },
       "name": "ERC4626/redeem/without-maxRedeem",
       "net": "pflow/ERC4626",
+      "not_a_call": "missing_binding",
       "transition": "redeem",
-      "why": "declared binding maxRedeem is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -689,6 +737,7 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": null,
         "marking": {
           "allowances": {},
           "assetBalances": {},
@@ -732,6 +781,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -767,6 +825,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -800,6 +867,7 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": null,
         "marking": {
           "allowances": {},
           "assetBalances": {
@@ -846,6 +914,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -882,6 +959,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -917,8 +1003,17 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
         "marking": null,
-        "result": "FundAssetsGuard1"
+        "result": "PflowGuardFalse"
       },
       "recomputed": {},
       "transition": "fundAssets"
@@ -954,6 +1049,23 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              5
+            ]
+          ],
+          "error": "ERC20InsufficientAllowance"
+        },
         "marking": null,
         "result": "ERC20InsufficientAllowance"
       },
@@ -990,6 +1102,23 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "ERC20InsufficientBalance"
+        },
         "marking": null,
         "result": "ERC20InsufficientBalance"
       },
@@ -1027,6 +1156,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidApprover"
+        },
         "marking": null,
         "result": "ERC20InvalidApprover"
       },
@@ -1063,6 +1201,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC20InvalidReceiver"
       },
@@ -1100,6 +1247,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidSpender"
+        },
         "marking": null,
         "result": "ERC20InvalidSpender"
       },
@@ -1140,6 +1296,23 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ],
+            [
+              "u64",
+              2
+            ],
+            [
+              "u64",
+              0
+            ]
+          ],
+          "error": "ERC4626ExceededMaxRedeem"
+        },
         "marking": null,
         "result": "ERC4626ExceededMaxRedeem"
       },
@@ -1180,6 +1353,23 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "u64",
+              5
+            ],
+            [
+              "u64",
+              0
+            ]
+          ],
+          "error": "ERC4626ExceededMaxWithdraw"
+        },
         "marking": null,
         "result": "ERC4626ExceededMaxWithdraw"
       },
@@ -1215,6 +1405,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "OwnableInvalidOwner"
+        },
         "marking": null,
         "result": "OwnableInvalidOwner"
       },
@@ -1249,6 +1448,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -1285,8 +1493,9 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": null,
         "marking": null,
-        "result": "Underflow"
+        "result": "PflowUnderflow"
       },
       "recomputed": {},
       "transition": "deposit"
@@ -1322,6 +1531,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC20InvalidReceiver"
       },
@@ -1364,6 +1582,23 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              5
+            ]
+          ],
+          "error": "ERC20InsufficientBalance"
+        },
         "marking": null,
         "result": "ERC20InsufficientBalance"
       },
@@ -1401,6 +1636,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC20InvalidReceiver"
       },
@@ -1438,6 +1682,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC20InvalidReceiver"
       },
@@ -1488,6 +1741,23 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              10
+            ]
+          ],
+          "error": "ERC20InsufficientAllowance"
+        },
         "marking": null,
         "result": "ERC20InsufficientAllowance"
       },
@@ -1528,6 +1798,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC20InvalidReceiver"
       },
@@ -1578,6 +1857,23 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              5
+            ]
+          ],
+          "error": "ERC20InsufficientAllowance"
+        },
         "marking": null,
         "result": "ERC20InsufficientAllowance"
       },
@@ -1618,6 +1914,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC20InvalidReceiver"
       },
@@ -1658,8 +1963,9 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": null,
         "marking": null,
-        "result": "GuardError"
+        "result": "PflowGuardError"
       },
       "recomputed": {},
       "transition": "deposit"
@@ -1704,6 +2010,7 @@
           },
           "name": "Deposit"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "assetBalances": {

@@ -89,14 +89,14 @@ pub mod pflow_erc1155 {
         let s_roles_role_admin_role_caller: bool = rt::load::<RolesEntry>(&ctx.accounts.roles_role_admin_role_caller, program_id)?.value;
         // access: onlyRole (roles[roleAdmin[role]][caller])
         let access: Option<bool> = Some(s_roles_role_admin_role_caller);
-        require!(access != Some(false), PflowError::AccessControlUnauthorizedAccount);
-        require!(access.is_some(), PflowError::GuardError);
+        if access == Some(false) { msg!("AccessControlUnauthorizedAccount({}, {})", caller, rt::hex(&s_role_admin_role)); return err!(PflowError::AccessControlUnauthorizedAccount); }
+        require!(access.is_some(), PflowError::PflowGuardError);
         // guard clause 1: (!roles[role][account])
         let g1: Option<bool> = rt::not(Some(s_roles_role_account));
         if g1 == Some(false) {
-            require!(g1 == Some(true), PflowError::GrantRoleGuard1);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some(), PflowError::GuardError);
+        require!(g1.is_some(), PflowError::PflowGuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = account;
         let ev_sender: Pubkey = caller;
@@ -107,7 +107,7 @@ pub mod pflow_erc1155 {
             rt::store(&ctx.accounts.roles_role_account, &e, seeds_roles_role_account, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.roles_role_account, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(RoleGranted { role: ev_role, account: ev_account, sender: ev_sender });
         Ok(())
     }
@@ -135,14 +135,14 @@ pub mod pflow_erc1155 {
         let s_roles_role_admin_role_caller: bool = rt::load::<RolesEntry>(&ctx.accounts.roles_role_admin_role_caller, program_id)?.value;
         // access: onlyRole (roles[roleAdmin[role]][caller])
         let access: Option<bool> = Some(s_roles_role_admin_role_caller);
-        require!(access != Some(false), PflowError::AccessControlUnauthorizedAccount);
-        require!(access.is_some(), PflowError::GuardError);
+        if access == Some(false) { msg!("AccessControlUnauthorizedAccount({}, {})", caller, rt::hex(&s_role_admin_role)); return err!(PflowError::AccessControlUnauthorizedAccount); }
+        require!(access.is_some(), PflowError::PflowGuardError);
         // guard clause 1: roles[role][account]
         let g1: Option<bool> = Some(s_roles_role_account);
         if g1 == Some(false) {
-            require!(g1 == Some(true), PflowError::RevokeRoleGuard1);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some(), PflowError::GuardError);
+        require!(g1.is_some(), PflowError::PflowGuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = account;
         let ev_sender: Pubkey = caller;
@@ -153,7 +153,7 @@ pub mod pflow_erc1155 {
             rt::store(&ctx.accounts.roles_role_account, &e, seeds_roles_role_account, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.roles_role_account, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(RoleRevoked { role: ev_role, account: ev_account, sender: ev_sender });
         Ok(())
     }
@@ -174,10 +174,10 @@ pub mod pflow_erc1155 {
         // guard clause 2: roles[role][callerConfirmation]
         let g2: Option<bool> = Some(s_roles_role_caller_confirmation);
         if g1 == Some(false) || g2 == Some(false) {
-            require!(g1 == Some(true), PflowError::AccessControlBadConfirmation);
-            require!(g2 == Some(true), PflowError::RenounceRoleGuard2);
+            if g1 != Some(true) { msg!("AccessControlBadConfirmation()"); return err!(PflowError::AccessControlBadConfirmation); }
+            if g2 != Some(true) { msg!("PflowGuardFalse({})", 2); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
+        require!(g1.is_some() && g2.is_some(), PflowError::PflowGuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = caller_confirmation;
         let ev_sender: Pubkey = caller;
@@ -188,7 +188,7 @@ pub mod pflow_erc1155 {
             rt::store(&ctx.accounts.roles_role_caller_confirmation, &e, seeds_roles_role_caller_confirmation, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.roles_role_caller_confirmation, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(RoleRevoked { role: ev_role, account: ev_account, sender: ev_sender });
         Ok(())
     }
@@ -198,8 +198,8 @@ pub mod pflow_erc1155 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(id <= rt::MAX, PflowError::MalformedBindings);
-        require!(value <= rt::MAX, PflowError::MalformedBindings);
+        require!(id <= rt::MAX, PflowError::PflowMalformedBindings);
+        require!(value <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_balances_id_from_0 = (id).to_le_bytes();
         let kb_balances_id_from_1 = from;
         // entry 0: balances[id][from]
@@ -216,16 +216,6 @@ pub mod pflow_erc1155 {
         // entry 2: operatorApprovals[from][caller]
         rt::check_pda(&ctx.accounts.operator_approvals_from_caller, &[OPERATOR_APPROVALS_SEED, kb_operator_approvals_from_caller_0.as_ref(), kb_operator_approvals_from_caller_1.as_ref()], program_id)?;
         let s_operator_approvals_from_caller: bool = rt::load::<OperatorApprovalsEntry>(&ctx.accounts.operator_approvals_from_caller, program_id)?.value;
-        // binding receiverAccepted: to.code.length == 0 || IERC1155Receiver(to).onERC1155Received(caller, from, id, value, data) == IERC1155Receiver.onERC1155Received.selector
-        let b_receiver_accepted: bool = {
-            let mut payload: Vec<u8> = Vec::new();
-            rt::push(&mut payload, &caller);
-            rt::push(&mut payload, &from);
-            rt::push(&mut payload, &id);
-            rt::push(&mut payload, &value);
-            rt::push(&mut payload, &data);
-            rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [242u8, 58u8, 110u8, 97u8], payload)?
-        };
         // guard clause 1: ((caller == from) || operatorApprovals[from][caller])
         let g1: Option<bool> = rt::or(Some(caller == from), Some(s_operator_approvals_from_caller));
         // guard clause 2: (to != address(0))
@@ -234,21 +224,41 @@ pub mod pflow_erc1155 {
         let g3: Option<bool> = rt::not(Some(from == Pubkey::default()));
         // guard clause 4: (balances[id][from] >= value)
         let g4: Option<bool> = rt::ge(Some(s_balances_id_from as i64), Some(value as i64));
-        // guard clause 5: receiverAccepted
-        let g5: Option<bool> = Some(b_receiver_accepted);
-        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) || g5 == Some(false) {
-            require!(g1 == Some(true), PflowError::ERC1155MissingApprovalForAll);
-            require!(g2 == Some(true), PflowError::ERC1155InvalidReceiver);
-            require!(g3 == Some(true), PflowError::ERC1155InvalidSender);
-            require!(g4 == Some(true), PflowError::ERC1155InsufficientBalance);
-            require!(g5 == Some(true), PflowError::ERC1155InvalidReceiver);
+        if !(g1 == Some(true) && g2 == Some(true) && g3 == Some(true) && g4 == Some(true)) {
+            if (g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false)) && (g1 != Some(true) || g2 != Some(true) || g3 != Some(true) || g4 != Some(true)) {
+                if g1 != Some(true) { msg!("ERC1155MissingApprovalForAll({}, {})", caller, from); return err!(PflowError::ERC1155MissingApprovalForAll); }
+                if g2 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+                if g3 != Some(true) { msg!("ERC1155InvalidSender({})", from); return err!(PflowError::ERC1155InvalidSender); }
+                if g4 != Some(true) { msg!("ERC1155InsufficientBalance({}, {}, {}, {})", from, s_balances_id_from, value, id); return err!(PflowError::ERC1155InsufficientBalance); }
+            }
+            // binding receiverAccepted: to.code.length == 0 || IERC1155Receiver(to).onERC1155Received(caller, from, id, value, data) == IERC1155Receiver.onERC1155Received.selector
+            let b_receiver_accepted: bool = {
+                let mut payload: Vec<u8> = Vec::new();
+                rt::push(&mut payload, &caller);
+                rt::push(&mut payload, &from);
+                rt::push(&mut payload, &id);
+                rt::push(&mut payload, &value);
+                rt::push(&mut payload, &data);
+                rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [242u8, 58u8, 110u8, 97u8], payload)?
+            };
+            // guard clause 5 (the hook's answer): receiverAccepted
+            let g5: Option<bool> = Some(b_receiver_accepted);
+            if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) || g5 == Some(false) {
+                if g1 != Some(true) { msg!("ERC1155MissingApprovalForAll({}, {})", caller, from); return err!(PflowError::ERC1155MissingApprovalForAll); }
+                if g2 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+                if g3 != Some(true) { msg!("ERC1155InvalidSender({})", from); return err!(PflowError::ERC1155InvalidSender); }
+                if g4 != Some(true) { msg!("ERC1155InsufficientBalance({}, {}, {}, {})", from, s_balances_id_from, value, id); return err!(PflowError::ERC1155InsufficientBalance); }
+                if g5 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+            }
+            return err!(PflowError::PflowGuardError);
         }
-        require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some() && g5.is_some(), PflowError::GuardError);
         let ev_operator: Pubkey = caller;
         let ev_from: Pubkey = from;
         let ev_to: Pubkey = to;
         let ev_id: u64 = Some(id as i64).unwrap_or(0) as u64;
         let ev_value: u64 = Some(value as i64).unwrap_or(0) as u64;
+        // the effect; its failure is named after the hook's answer (below)
+        let effect: Result<()> = (|| -> Result<()> {
         // input arc balances[id][from]
         {
             let mut e = rt::load::<BalancesEntry>(&ctx.accounts.balances_id_from, program_id)?;
@@ -263,8 +273,45 @@ pub mod pflow_erc1155 {
         }
         rt::close_if_zero(&ctx.accounts.balances_id_from, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.balances_id_to, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        Ok(())
+        })();
+        if let Err(err) = effect {
+            // The net refuses a guard the hook fails before any effect: ask the hook (the transaction reverts either way).
+            // binding receiverAccepted: to.code.length == 0 || IERC1155Receiver(to).onERC1155Received(caller, from, id, value, data) == IERC1155Receiver.onERC1155Received.selector
+            let b_receiver_accepted: bool = {
+                let mut payload: Vec<u8> = Vec::new();
+                rt::push(&mut payload, &caller);
+                rt::push(&mut payload, &from);
+                rt::push(&mut payload, &id);
+                rt::push(&mut payload, &value);
+                rt::push(&mut payload, &data);
+                rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [242u8, 58u8, 110u8, 97u8], payload)?
+            };
+            // guard clause 5 (the hook's answer): receiverAccepted
+            let g5: Option<bool> = Some(b_receiver_accepted);
+            if g5 == Some(false) {
+                if g5 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+            }
+            return Err(err);
+        }
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(TransferSingle { operator: ev_operator, from: ev_from, to: ev_to, id: ev_id, value: ev_value });
+        // binding receiverAccepted: to.code.length == 0 || IERC1155Receiver(to).onERC1155Received(caller, from, id, value, data) == IERC1155Receiver.onERC1155Received.selector
+        let b_receiver_accepted: bool = {
+            let mut payload: Vec<u8> = Vec::new();
+            rt::push(&mut payload, &caller);
+            rt::push(&mut payload, &from);
+            rt::push(&mut payload, &id);
+            rt::push(&mut payload, &value);
+            rt::push(&mut payload, &data);
+            rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [242u8, 58u8, 110u8, 97u8], payload)?
+        };
+        // guard clause 5 (the hook's answer): receiverAccepted
+        let g5: Option<bool> = Some(b_receiver_accepted);
+        if g5 == Some(false) {
+            if g5 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+        }
+        require!(g5.is_some(), PflowError::PflowGuardError);
         Ok(())
     }
 
@@ -273,23 +320,13 @@ pub mod pflow_erc1155 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(ids.iter().all(|x| *x <= rt::MAX), PflowError::MalformedBindings);
-        require!(values.iter().all(|x| *x <= rt::MAX), PflowError::MalformedBindings);
+        require!(ids.iter().all(|x| *x <= rt::MAX), PflowError::PflowMalformedBindings);
+        require!(values.iter().all(|x| *x <= rt::MAX), PflowError::PflowMalformedBindings);
         let kb_operator_approvals_from_caller_0 = from;
         let kb_operator_approvals_from_caller_1 = caller;
         // entry 0: operatorApprovals[from][caller]
         rt::check_pda(&ctx.accounts.operator_approvals_from_caller, &[OPERATOR_APPROVALS_SEED, kb_operator_approvals_from_caller_0.as_ref(), kb_operator_approvals_from_caller_1.as_ref()], program_id)?;
         let s_operator_approvals_from_caller: bool = rt::load::<OperatorApprovalsEntry>(&ctx.accounts.operator_approvals_from_caller, program_id)?.value;
-        // binding receiverAccepted: to.code.length == 0 || IERC1155Receiver(to).onERC1155BatchReceived(caller, from, ids, values, data) == IERC1155Receiver.onERC1155BatchReceived.selector
-        let b_receiver_accepted: bool = {
-            let mut payload: Vec<u8> = Vec::new();
-            rt::push(&mut payload, &caller);
-            rt::push(&mut payload, &from);
-            rt::push(&mut payload, &ids);
-            rt::push(&mut payload, &values);
-            rt::push(&mut payload, &data);
-            rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [188u8, 25u8, 124u8, 129u8], payload)?
-        };
         // guard clause 1: ((caller == from) || operatorApprovals[from][caller])
         let g1: Option<bool> = rt::or(Some(caller == from), Some(s_operator_approvals_from_caller));
         // guard clause 2: (to != address(0))
@@ -298,27 +335,47 @@ pub mod pflow_erc1155 {
         let g3: Option<bool> = rt::not(Some(from == Pubkey::default()));
         // guard clause 4: (len(ids) == len(values))
         let g4: Option<bool> = rt::eq(Some(ids.len() as i64), Some(values.len() as i64));
-        // guard clause 5: receiverAccepted
-        let g5: Option<bool> = Some(b_receiver_accepted);
-        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) || g5 == Some(false) {
-            require!(g1 == Some(true), PflowError::ERC1155MissingApprovalForAll);
-            require!(g2 == Some(true), PflowError::ERC1155InvalidReceiver);
-            require!(g3 == Some(true), PflowError::ERC1155InvalidSender);
-            require!(g4 == Some(true), PflowError::ERC1155InvalidArrayLength);
-            require!(g5 == Some(true), PflowError::ERC1155InvalidReceiver);
+        if !(g1 == Some(true) && g2 == Some(true) && g3 == Some(true) && g4 == Some(true)) {
+            if (g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false)) && (g1 != Some(true) || g2 != Some(true) || g3 != Some(true) || g4 != Some(true)) {
+                if g1 != Some(true) { msg!("ERC1155MissingApprovalForAll({}, {})", caller, from); return err!(PflowError::ERC1155MissingApprovalForAll); }
+                if g2 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+                if g3 != Some(true) { msg!("ERC1155InvalidSender({})", from); return err!(PflowError::ERC1155InvalidSender); }
+                if g4 != Some(true) { msg!("ERC1155InvalidArrayLength({}, {})", ids.len(), values.len()); return err!(PflowError::ERC1155InvalidArrayLength); }
+            }
+            // binding receiverAccepted: to.code.length == 0 || IERC1155Receiver(to).onERC1155BatchReceived(caller, from, ids, values, data) == IERC1155Receiver.onERC1155BatchReceived.selector
+            let b_receiver_accepted: bool = {
+                let mut payload: Vec<u8> = Vec::new();
+                rt::push(&mut payload, &caller);
+                rt::push(&mut payload, &from);
+                rt::push(&mut payload, &ids);
+                rt::push(&mut payload, &values);
+                rt::push(&mut payload, &data);
+                rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [188u8, 25u8, 124u8, 129u8], payload)?
+            };
+            // guard clause 5 (the hook's answer): receiverAccepted
+            let g5: Option<bool> = Some(b_receiver_accepted);
+            if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) || g5 == Some(false) {
+                if g1 != Some(true) { msg!("ERC1155MissingApprovalForAll({}, {})", caller, from); return err!(PflowError::ERC1155MissingApprovalForAll); }
+                if g2 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+                if g3 != Some(true) { msg!("ERC1155InvalidSender({})", from); return err!(PflowError::ERC1155InvalidSender); }
+                if g4 != Some(true) { msg!("ERC1155InvalidArrayLength({}, {})", ids.len(), values.len()); return err!(PflowError::ERC1155InvalidArrayLength); }
+                if g5 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+            }
+            return err!(PflowError::PflowGuardError);
         }
-        require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some() && g5.is_some(), PflowError::GuardError);
         let ev_operator: Pubkey = caller;
         let ev_from: Pubkey = from;
         let ev_to: Pubkey = to;
         let ev_ids: Vec<u64> = ids.clone();
         let ev_values: Vec<u64> = values.clone();
+        // the effect; its failure is named after the hook's answer (below)
+        let effect: Result<()> = (|| -> Result<()> {
         let mut cursor: usize = 0;
         let mut touched: Vec<&AccountInfo<'info>> = Vec::new();
         // batch input arc on balances
         {
             let n = ids.len();
-            require!(values.len() == n, PflowError::MalformedBindings);
+            require!(values.len() == n, PflowError::PflowMalformedBindings);
             for i in 0..n {
                 let info = rt::next_account(ctx.remaining_accounts, &mut cursor)?;
                 let k0 = (ids[i]).to_le_bytes();
@@ -333,7 +390,7 @@ pub mod pflow_erc1155 {
         // batch output arc on balances
         {
             let n = ids.len();
-            require!(values.len() == n, PflowError::MalformedBindings);
+            require!(values.len() == n, PflowError::PflowMalformedBindings);
             for i in 0..n {
                 let info = rt::next_account(ctx.remaining_accounts, &mut cursor)?;
                 let k0 = (ids[i]).to_le_bytes();
@@ -349,8 +406,45 @@ pub mod pflow_erc1155 {
         for info in touched {
             rt::close_if_zero(info, &ctx.accounts.caller, program_id)?;
         }
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        Ok(())
+        })();
+        if let Err(err) = effect {
+            // The net refuses a guard the hook fails before any effect: ask the hook (the transaction reverts either way).
+            // binding receiverAccepted: to.code.length == 0 || IERC1155Receiver(to).onERC1155BatchReceived(caller, from, ids, values, data) == IERC1155Receiver.onERC1155BatchReceived.selector
+            let b_receiver_accepted: bool = {
+                let mut payload: Vec<u8> = Vec::new();
+                rt::push(&mut payload, &caller);
+                rt::push(&mut payload, &from);
+                rt::push(&mut payload, &ids);
+                rt::push(&mut payload, &values);
+                rt::push(&mut payload, &data);
+                rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [188u8, 25u8, 124u8, 129u8], payload)?
+            };
+            // guard clause 5 (the hook's answer): receiverAccepted
+            let g5: Option<bool> = Some(b_receiver_accepted);
+            if g5 == Some(false) {
+                if g5 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+            }
+            return Err(err);
+        }
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(TransferBatch { operator: ev_operator, from: ev_from, to: ev_to, ids: ev_ids, values: ev_values });
+        // binding receiverAccepted: to.code.length == 0 || IERC1155Receiver(to).onERC1155BatchReceived(caller, from, ids, values, data) == IERC1155Receiver.onERC1155BatchReceived.selector
+        let b_receiver_accepted: bool = {
+            let mut payload: Vec<u8> = Vec::new();
+            rt::push(&mut payload, &caller);
+            rt::push(&mut payload, &from);
+            rt::push(&mut payload, &ids);
+            rt::push(&mut payload, &values);
+            rt::push(&mut payload, &data);
+            rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [188u8, 25u8, 124u8, 129u8], payload)?
+        };
+        // guard clause 5 (the hook's answer): receiverAccepted
+        let g5: Option<bool> = Some(b_receiver_accepted);
+        if g5 == Some(false) {
+            if g5 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+        }
+        require!(g5.is_some(), PflowError::PflowGuardError);
         Ok(())
     }
 
@@ -367,9 +461,9 @@ pub mod pflow_erc1155 {
         // guard clause 1: (operator != address(0))
         let g1: Option<bool> = rt::not(Some(operator == Pubkey::default()));
         if g1 == Some(false) {
-            require!(g1 == Some(true), PflowError::ERC1155InvalidOperator);
+            if g1 != Some(true) { msg!("ERC1155InvalidOperator({})", operator); return err!(PflowError::ERC1155InvalidOperator); }
         }
-        require!(g1.is_some(), PflowError::GuardError);
+        require!(g1.is_some(), PflowError::PflowGuardError);
         let ev_account: Pubkey = caller;
         let ev_operator: Pubkey = operator;
         let ev_approved: bool = Some(approved).unwrap_or(false);
@@ -386,7 +480,7 @@ pub mod pflow_erc1155 {
             rt::store(&ctx.accounts.operator_approvals_caller_operator, &e, seeds_operator_approvals_caller_operator, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.operator_approvals_caller_operator, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(ApprovalForAll { account: ev_account, operator: ev_operator, approved: ev_approved });
         Ok(())
     }
@@ -397,8 +491,8 @@ pub mod pflow_erc1155 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(id <= rt::MAX, PflowError::MalformedBindings);
-        require!(value <= rt::MAX, PflowError::MalformedBindings);
+        require!(id <= rt::MAX, PflowError::PflowMalformedBindings);
+        require!(value <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_balances_id_to_0 = (id).to_le_bytes();
         let kb_balances_id_to_1 = to;
         // entry 0: balances[id][to]
@@ -415,32 +509,39 @@ pub mod pflow_erc1155 {
         let s_roles_r9f2df0fe_caller: bool = rt::load::<RolesEntry>(&ctx.accounts.roles_r9f2df0fe_caller, program_id)?.value;
         // access: onlyRole (roles["0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"][caller])
         let access: Option<bool> = Some(s_roles_r9f2df0fe_caller);
-        require!(access != Some(false), PflowError::AccessControlUnauthorizedAccount);
-        require!(access.is_some(), PflowError::GuardError);
-        // binding receiverAccepted: to.code.length == 0 || IERC1155Receiver(to).onERC1155Received(caller, from, id, value, data) == IERC1155Receiver.onERC1155Received.selector
-        let b_receiver_accepted: bool = {
-            let mut payload: Vec<u8> = Vec::new();
-            rt::push(&mut payload, &caller);
-            rt::push(&mut payload, &Pubkey::default());
-            rt::push(&mut payload, &id);
-            rt::push(&mut payload, &value);
-            rt::push(&mut payload, &data);
-            rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [242u8, 58u8, 110u8, 97u8], payload)?
-        };
+        if access == Some(false) { msg!("AccessControlUnauthorizedAccount({}, {})", caller, rt::hex(&[159u8, 45u8, 240u8, 254u8, 210u8, 199u8, 118u8, 72u8, 222u8, 88u8, 96u8, 164u8, 204u8, 80u8, 140u8, 208u8, 129u8, 140u8, 133u8, 184u8, 184u8, 161u8, 171u8, 76u8, 238u8, 239u8, 141u8, 152u8, 28u8, 137u8, 86u8, 166u8])); return err!(PflowError::AccessControlUnauthorizedAccount); }
+        require!(access.is_some(), PflowError::PflowGuardError);
         // guard clause 1: (to != address(0))
         let g1: Option<bool> = rt::not(Some(to == Pubkey::default()));
-        // guard clause 2: receiverAccepted
-        let g2: Option<bool> = Some(b_receiver_accepted);
-        if g1 == Some(false) || g2 == Some(false) {
-            require!(g1 == Some(true), PflowError::ERC1155InvalidReceiver);
-            require!(g2 == Some(true), PflowError::ERC1155InvalidReceiver);
+        if !(g1 == Some(true)) {
+            if (g1 == Some(false)) && (g1 != Some(true)) {
+                if g1 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+            }
+            // binding receiverAccepted: to.code.length == 0 || IERC1155Receiver(to).onERC1155Received(caller, from, id, value, data) == IERC1155Receiver.onERC1155Received.selector
+            let b_receiver_accepted: bool = {
+                let mut payload: Vec<u8> = Vec::new();
+                rt::push(&mut payload, &caller);
+                rt::push(&mut payload, &Pubkey::default());
+                rt::push(&mut payload, &id);
+                rt::push(&mut payload, &value);
+                rt::push(&mut payload, &data);
+                rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [242u8, 58u8, 110u8, 97u8], payload)?
+            };
+            // guard clause 2 (the hook's answer): receiverAccepted
+            let g2: Option<bool> = Some(b_receiver_accepted);
+            if g1 == Some(false) || g2 == Some(false) {
+                if g1 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+                if g2 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+            }
+            return err!(PflowError::PflowGuardError);
         }
-        require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
         let ev_operator: Pubkey = caller;
         let ev_from: Pubkey = Pubkey::default();
         let ev_to: Pubkey = to;
         let ev_id: u64 = Some(id as i64).unwrap_or(0) as u64;
         let ev_value: u64 = Some(value as i64).unwrap_or(0) as u64;
+        // the effect; its failure is named after the hook's answer (below)
+        let effect: Result<()> = (|| -> Result<()> {
         // output arc balances[id][to]
         {
             let mut e = rt::load::<BalancesEntry>(&ctx.accounts.balances_id_to, program_id)?;
@@ -455,8 +556,45 @@ pub mod pflow_erc1155 {
         }
         rt::close_if_zero(&ctx.accounts.balances_id_to, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.token_supply_id, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        Ok(())
+        })();
+        if let Err(err) = effect {
+            // The net refuses a guard the hook fails before any effect: ask the hook (the transaction reverts either way).
+            // binding receiverAccepted: to.code.length == 0 || IERC1155Receiver(to).onERC1155Received(caller, from, id, value, data) == IERC1155Receiver.onERC1155Received.selector
+            let b_receiver_accepted: bool = {
+                let mut payload: Vec<u8> = Vec::new();
+                rt::push(&mut payload, &caller);
+                rt::push(&mut payload, &Pubkey::default());
+                rt::push(&mut payload, &id);
+                rt::push(&mut payload, &value);
+                rt::push(&mut payload, &data);
+                rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [242u8, 58u8, 110u8, 97u8], payload)?
+            };
+            // guard clause 2 (the hook's answer): receiverAccepted
+            let g2: Option<bool> = Some(b_receiver_accepted);
+            if g2 == Some(false) {
+                if g2 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+            }
+            return Err(err);
+        }
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(TransferSingle { operator: ev_operator, from: ev_from, to: ev_to, id: ev_id, value: ev_value });
+        // binding receiverAccepted: to.code.length == 0 || IERC1155Receiver(to).onERC1155Received(caller, from, id, value, data) == IERC1155Receiver.onERC1155Received.selector
+        let b_receiver_accepted: bool = {
+            let mut payload: Vec<u8> = Vec::new();
+            rt::push(&mut payload, &caller);
+            rt::push(&mut payload, &Pubkey::default());
+            rt::push(&mut payload, &id);
+            rt::push(&mut payload, &value);
+            rt::push(&mut payload, &data);
+            rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [242u8, 58u8, 110u8, 97u8], payload)?
+        };
+        // guard clause 2 (the hook's answer): receiverAccepted
+        let g2: Option<bool> = Some(b_receiver_accepted);
+        if g2 == Some(false) {
+            if g2 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+        }
+        require!(g2.is_some(), PflowError::PflowGuardError);
         Ok(())
     }
 
@@ -466,8 +604,8 @@ pub mod pflow_erc1155 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(ids.iter().all(|x| *x <= rt::MAX), PflowError::MalformedBindings);
-        require!(values.iter().all(|x| *x <= rt::MAX), PflowError::MalformedBindings);
+        require!(ids.iter().all(|x| *x <= rt::MAX), PflowError::PflowMalformedBindings);
+        require!(values.iter().all(|x| *x <= rt::MAX), PflowError::PflowMalformedBindings);
         let kb_roles_r9f2df0fe_caller_0 = [159u8, 45u8, 240u8, 254u8, 210u8, 199u8, 118u8, 72u8, 222u8, 88u8, 96u8, 164u8, 204u8, 80u8, 140u8, 208u8, 129u8, 140u8, 133u8, 184u8, 184u8, 161u8, 171u8, 76u8, 238u8, 239u8, 141u8, 152u8, 28u8, 137u8, 86u8, 166u8];
         let kb_roles_r9f2df0fe_caller_1 = caller;
         // entry 0: roles[0x9f2df0fe..][caller]
@@ -475,41 +613,49 @@ pub mod pflow_erc1155 {
         let s_roles_r9f2df0fe_caller: bool = rt::load::<RolesEntry>(&ctx.accounts.roles_r9f2df0fe_caller, program_id)?.value;
         // access: onlyRole (roles["0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"][caller])
         let access: Option<bool> = Some(s_roles_r9f2df0fe_caller);
-        require!(access != Some(false), PflowError::AccessControlUnauthorizedAccount);
-        require!(access.is_some(), PflowError::GuardError);
-        // binding receiverAccepted: to.code.length == 0 || IERC1155Receiver(to).onERC1155BatchReceived(caller, from, ids, values, data) == IERC1155Receiver.onERC1155BatchReceived.selector
-        let b_receiver_accepted: bool = {
-            let mut payload: Vec<u8> = Vec::new();
-            rt::push(&mut payload, &caller);
-            rt::push(&mut payload, &Pubkey::default());
-            rt::push(&mut payload, &ids);
-            rt::push(&mut payload, &values);
-            rt::push(&mut payload, &data);
-            rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [188u8, 25u8, 124u8, 129u8], payload)?
-        };
+        if access == Some(false) { msg!("AccessControlUnauthorizedAccount({}, {})", caller, rt::hex(&[159u8, 45u8, 240u8, 254u8, 210u8, 199u8, 118u8, 72u8, 222u8, 88u8, 96u8, 164u8, 204u8, 80u8, 140u8, 208u8, 129u8, 140u8, 133u8, 184u8, 184u8, 161u8, 171u8, 76u8, 238u8, 239u8, 141u8, 152u8, 28u8, 137u8, 86u8, 166u8])); return err!(PflowError::AccessControlUnauthorizedAccount); }
+        require!(access.is_some(), PflowError::PflowGuardError);
         // guard clause 1: (to != address(0))
         let g1: Option<bool> = rt::not(Some(to == Pubkey::default()));
         // guard clause 2: (len(ids) == len(values))
         let g2: Option<bool> = rt::eq(Some(ids.len() as i64), Some(values.len() as i64));
-        // guard clause 3: receiverAccepted
-        let g3: Option<bool> = Some(b_receiver_accepted);
-        if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) {
-            require!(g1 == Some(true), PflowError::ERC1155InvalidReceiver);
-            require!(g2 == Some(true), PflowError::ERC1155InvalidArrayLength);
-            require!(g3 == Some(true), PflowError::ERC1155InvalidReceiver);
+        if !(g1 == Some(true) && g2 == Some(true)) {
+            if (g1 == Some(false) || g2 == Some(false)) && (g1 != Some(true) || g2 != Some(true)) {
+                if g1 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+                if g2 != Some(true) { msg!("ERC1155InvalidArrayLength({}, {})", ids.len(), values.len()); return err!(PflowError::ERC1155InvalidArrayLength); }
+            }
+            // binding receiverAccepted: to.code.length == 0 || IERC1155Receiver(to).onERC1155BatchReceived(caller, from, ids, values, data) == IERC1155Receiver.onERC1155BatchReceived.selector
+            let b_receiver_accepted: bool = {
+                let mut payload: Vec<u8> = Vec::new();
+                rt::push(&mut payload, &caller);
+                rt::push(&mut payload, &Pubkey::default());
+                rt::push(&mut payload, &ids);
+                rt::push(&mut payload, &values);
+                rt::push(&mut payload, &data);
+                rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [188u8, 25u8, 124u8, 129u8], payload)?
+            };
+            // guard clause 3 (the hook's answer): receiverAccepted
+            let g3: Option<bool> = Some(b_receiver_accepted);
+            if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) {
+                if g1 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+                if g2 != Some(true) { msg!("ERC1155InvalidArrayLength({}, {})", ids.len(), values.len()); return err!(PflowError::ERC1155InvalidArrayLength); }
+                if g3 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+            }
+            return err!(PflowError::PflowGuardError);
         }
-        require!(g1.is_some() && g2.is_some() && g3.is_some(), PflowError::GuardError);
         let ev_operator: Pubkey = caller;
         let ev_from: Pubkey = Pubkey::default();
         let ev_to: Pubkey = to;
         let ev_ids: Vec<u64> = ids.clone();
         let ev_values: Vec<u64> = values.clone();
+        // the effect; its failure is named after the hook's answer (below)
+        let effect: Result<()> = (|| -> Result<()> {
         let mut cursor: usize = 0;
         let mut touched: Vec<&AccountInfo<'info>> = Vec::new();
         // batch output arc on balances
         {
             let n = ids.len();
-            require!(values.len() == n, PflowError::MalformedBindings);
+            require!(values.len() == n, PflowError::PflowMalformedBindings);
             for i in 0..n {
                 let info = rt::next_account(ctx.remaining_accounts, &mut cursor)?;
                 let k0 = (ids[i]).to_le_bytes();
@@ -524,7 +670,7 @@ pub mod pflow_erc1155 {
         // batch output arc on tokenSupply
         {
             let n = ids.len();
-            require!(values.len() == n, PflowError::MalformedBindings);
+            require!(values.len() == n, PflowError::PflowMalformedBindings);
             for i in 0..n {
                 let info = rt::next_account(ctx.remaining_accounts, &mut cursor)?;
                 let k0 = (ids[i]).to_le_bytes();
@@ -539,8 +685,45 @@ pub mod pflow_erc1155 {
         for info in touched {
             rt::close_if_zero(info, &ctx.accounts.caller, program_id)?;
         }
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        Ok(())
+        })();
+        if let Err(err) = effect {
+            // The net refuses a guard the hook fails before any effect: ask the hook (the transaction reverts either way).
+            // binding receiverAccepted: to.code.length == 0 || IERC1155Receiver(to).onERC1155BatchReceived(caller, from, ids, values, data) == IERC1155Receiver.onERC1155BatchReceived.selector
+            let b_receiver_accepted: bool = {
+                let mut payload: Vec<u8> = Vec::new();
+                rt::push(&mut payload, &caller);
+                rt::push(&mut payload, &Pubkey::default());
+                rt::push(&mut payload, &ids);
+                rt::push(&mut payload, &values);
+                rt::push(&mut payload, &data);
+                rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [188u8, 25u8, 124u8, 129u8], payload)?
+            };
+            // guard clause 3 (the hook's answer): receiverAccepted
+            let g3: Option<bool> = Some(b_receiver_accepted);
+            if g3 == Some(false) {
+                if g3 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+            }
+            return Err(err);
+        }
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(TransferBatch { operator: ev_operator, from: ev_from, to: ev_to, ids: ev_ids, values: ev_values });
+        // binding receiverAccepted: to.code.length == 0 || IERC1155Receiver(to).onERC1155BatchReceived(caller, from, ids, values, data) == IERC1155Receiver.onERC1155BatchReceived.selector
+        let b_receiver_accepted: bool = {
+            let mut payload: Vec<u8> = Vec::new();
+            rt::push(&mut payload, &caller);
+            rt::push(&mut payload, &Pubkey::default());
+            rt::push(&mut payload, &ids);
+            rt::push(&mut payload, &values);
+            rt::push(&mut payload, &data);
+            rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true, [188u8, 25u8, 124u8, 129u8], payload)?
+        };
+        // guard clause 3 (the hook's answer): receiverAccepted
+        let g3: Option<bool> = Some(b_receiver_accepted);
+        if g3 == Some(false) {
+            if g3 != Some(true) { msg!("ERC1155InvalidReceiver({})", to); return err!(PflowError::ERC1155InvalidReceiver); }
+        }
+        require!(g3.is_some(), PflowError::PflowGuardError);
         Ok(())
     }
 
@@ -549,8 +732,8 @@ pub mod pflow_erc1155 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(id <= rt::MAX, PflowError::MalformedBindings);
-        require!(value <= rt::MAX, PflowError::MalformedBindings);
+        require!(id <= rt::MAX, PflowError::PflowMalformedBindings);
+        require!(value <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_balances_id_account_0 = (id).to_le_bytes();
         let kb_balances_id_account_1 = account;
         // entry 0: balances[id][account]
@@ -573,11 +756,11 @@ pub mod pflow_erc1155 {
         // guard clause 3: (balances[id][account] >= value)
         let g3: Option<bool> = rt::ge(Some(s_balances_id_account as i64), Some(value as i64));
         if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) {
-            require!(g1 == Some(true), PflowError::ERC1155MissingApprovalForAll);
-            require!(g2 == Some(true), PflowError::ERC1155InvalidSender);
-            require!(g3 == Some(true), PflowError::ERC1155InsufficientBalance);
+            if g1 != Some(true) { msg!("ERC1155MissingApprovalForAll({}, {})", caller, account); return err!(PflowError::ERC1155MissingApprovalForAll); }
+            if g2 != Some(true) { msg!("ERC1155InvalidSender({})", account); return err!(PflowError::ERC1155InvalidSender); }
+            if g3 != Some(true) { msg!("ERC1155InsufficientBalance({}, {}, {}, {})", account, s_balances_id_account, value, id); return err!(PflowError::ERC1155InsufficientBalance); }
         }
-        require!(g1.is_some() && g2.is_some() && g3.is_some(), PflowError::GuardError);
+        require!(g1.is_some() && g2.is_some() && g3.is_some(), PflowError::PflowGuardError);
         let ev_operator: Pubkey = caller;
         let ev_from: Pubkey = account;
         let ev_to: Pubkey = Pubkey::default();
@@ -597,7 +780,7 @@ pub mod pflow_erc1155 {
         }
         rt::close_if_zero(&ctx.accounts.balances_id_account, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.token_supply_id, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(TransferSingle { operator: ev_operator, from: ev_from, to: ev_to, id: ev_id, value: ev_value });
         Ok(())
     }
@@ -607,8 +790,8 @@ pub mod pflow_erc1155 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(ids.iter().all(|x| *x <= rt::MAX), PflowError::MalformedBindings);
-        require!(values.iter().all(|x| *x <= rt::MAX), PflowError::MalformedBindings);
+        require!(ids.iter().all(|x| *x <= rt::MAX), PflowError::PflowMalformedBindings);
+        require!(values.iter().all(|x| *x <= rt::MAX), PflowError::PflowMalformedBindings);
         let kb_operator_approvals_account_caller_0 = account;
         let kb_operator_approvals_account_caller_1 = caller;
         // entry 0: operatorApprovals[account][caller]
@@ -621,11 +804,11 @@ pub mod pflow_erc1155 {
         // guard clause 3: (len(ids) == len(values))
         let g3: Option<bool> = rt::eq(Some(ids.len() as i64), Some(values.len() as i64));
         if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) {
-            require!(g1 == Some(true), PflowError::ERC1155MissingApprovalForAll);
-            require!(g2 == Some(true), PflowError::ERC1155InvalidSender);
-            require!(g3 == Some(true), PflowError::ERC1155InvalidArrayLength);
+            if g1 != Some(true) { msg!("ERC1155MissingApprovalForAll({}, {})", caller, account); return err!(PflowError::ERC1155MissingApprovalForAll); }
+            if g2 != Some(true) { msg!("ERC1155InvalidSender({})", account); return err!(PflowError::ERC1155InvalidSender); }
+            if g3 != Some(true) { msg!("ERC1155InvalidArrayLength({}, {})", ids.len(), values.len()); return err!(PflowError::ERC1155InvalidArrayLength); }
         }
-        require!(g1.is_some() && g2.is_some() && g3.is_some(), PflowError::GuardError);
+        require!(g1.is_some() && g2.is_some() && g3.is_some(), PflowError::PflowGuardError);
         let ev_operator: Pubkey = caller;
         let ev_from: Pubkey = account;
         let ev_to: Pubkey = Pubkey::default();
@@ -636,7 +819,7 @@ pub mod pflow_erc1155 {
         // batch input arc on balances
         {
             let n = ids.len();
-            require!(values.len() == n, PflowError::MalformedBindings);
+            require!(values.len() == n, PflowError::PflowMalformedBindings);
             for i in 0..n {
                 let info = rt::next_account(ctx.remaining_accounts, &mut cursor)?;
                 let k0 = (ids[i]).to_le_bytes();
@@ -651,7 +834,7 @@ pub mod pflow_erc1155 {
         // batch input arc on tokenSupply
         {
             let n = ids.len();
-            require!(values.len() == n, PflowError::MalformedBindings);
+            require!(values.len() == n, PflowError::PflowMalformedBindings);
             for i in 0..n {
                 let info = rt::next_account(ctx.remaining_accounts, &mut cursor)?;
                 let k0 = (ids[i]).to_le_bytes();
@@ -666,7 +849,7 @@ pub mod pflow_erc1155 {
         for info in touched {
             rt::close_if_zero(info, &ctx.accounts.caller, program_id)?;
         }
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(TransferBatch { operator: ev_operator, from: ev_from, to: ev_to, ids: ev_ids, values: ev_values });
         Ok(())
     }
@@ -675,7 +858,7 @@ pub mod pflow_erc1155 {
     pub fn uri<'info>(ctx: Context<'info, UriView<'info>>, id: u64) -> Result<String> {
         let program_id = ctx.program_id;
         let _ = program_id;
-        require!(id <= rt::MAX, PflowError::MalformedBindings);
+        require!(id <= rt::MAX, PflowError::PflowMalformedBindings);
         Ok(ctx.accounts.metadata.uri.clone())
     }
 
@@ -1003,20 +1186,24 @@ pub struct ApprovalForAll {
 
 #[error_code]
 pub enum PflowError {
-    #[msg("transition not enabled by the marking")]
-    NotEnabled,
+    #[msg("an input or read arc's place holds fewer tokens than its weight")]
+    PflowInsufficientTokens,
+    #[msg("an inhibitor arc's place holds its weight or more")]
+    PflowInhibited,
     #[msg("a token place would exceed its capacity")]
-    CapacityExceeded,
+    PflowCapacityExceeded,
     #[msg("a place would go below zero")]
-    Underflow,
+    PflowUnderflow,
     #[msg("a place would exceed int64")]
-    Overflow,
+    PflowOverflow,
     #[msg("account does not match its PDA seeds, owner or argument")]
     WrongAccount,
     #[msg("an argument is outside int64, or batch arrays differ in length")]
-    MalformedBindings,
+    PflowMalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
-    GuardError,
+    PflowGuardError,
+    #[msg("a guard clause the standard names no error for is false (the program logs PflowGuardFalse(<clause>))")]
+    PflowGuardFalse,
     #[msg("a genesis string is longer than the Metadata account holds")]
     StringTooLong,
     #[msg("AccessControlUnauthorizedAccount(address,bytes32)")]
@@ -1035,10 +1222,4 @@ pub enum PflowError {
     ERC1155InvalidOperator,
     #[msg("ERC1155InvalidArrayLength(uint256,uint256)")]
     ERC1155InvalidArrayLength,
-    #[msg("(!roles[role][account])")]
-    GrantRoleGuard1,
-    #[msg("roles[role][account]")]
-    RevokeRoleGuard1,
-    #[msg("roles[role][callerConfirmation]")]
-    RenounceRoleGuard2,
 }

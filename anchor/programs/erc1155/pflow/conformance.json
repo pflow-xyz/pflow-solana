@@ -45,6 +45,7 @@
           },
           "name": "SafeTransferFromEvent"
         },
+        "log": null,
         "marking": {
           "balances": {
             "1": {
@@ -99,8 +100,17 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
         "marking": null,
-        "result": "SafeTransferFromGuard1"
+        "result": "PflowGuardFalse"
       },
       "recomputed": {},
       "transition": "safeTransferFrom"

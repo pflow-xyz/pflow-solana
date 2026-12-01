@@ -13,6 +13,15 @@ use crate::PflowError;
 /// keep it.
 pub const MAX: u64 = i64::MAX as u64;
 
+/// `0x` and lowercase hex, for a bytes32 in a logged error.
+pub fn hex(b: &[u8]) -> String {
+    let mut s = String::from("0x");
+    for x in b {
+        s.push_str(&format!("{x:02x}"));
+    }
+    s
+}
+
 /// Checks `info` is the canonical PDA of `seeds`; returns its bump.
 pub fn check_pda(info: &AccountInfo, seeds: &[&[u8]], program_id: &Pubkey) -> Result<u8> {
     let (expected, bump) = Pubkey::find_program_address(seeds, program_id);
@@ -88,7 +97,7 @@ pub fn close_if_zero<'info>(
     **payee.try_borrow_mut_lamports()? = payee
         .lamports()
         .checked_add(lamports)
-        .ok_or(PflowError::Overflow)?;
+        .ok_or(PflowError::PflowOverflow)?;
     **info.try_borrow_mut_lamports()? = 0;
     info.resize(0)?;
     info.assign(&anchor_lang::system_program::ID);
@@ -107,14 +116,14 @@ pub fn next_account<'c, 'info>(
 
 /// Adds to a place: past int64 is an overflow.
 pub fn credit(cur: u64, amount: u64) -> Result<u64> {
-    let r = cur.checked_add(amount).ok_or(PflowError::Overflow)?;
-    require!(r <= MAX, PflowError::Overflow);
+    let r = cur.checked_add(amount).ok_or(PflowError::PflowOverflow)?;
+    require!(r <= MAX, PflowError::PflowOverflow);
     Ok(r)
 }
 
 /// Takes from a place: below zero is an underflow.
 pub fn debit(cur: u64, amount: u64) -> Result<u64> {
-    Ok(cur.checked_sub(amount).ok_or(PflowError::Underflow)?)
+    Ok(cur.checked_sub(amount).ok_or(PflowError::PflowUnderflow)?)
 }
 
 // CEL's guard semantics: `None` is an evaluation error. `&&` and `||` are

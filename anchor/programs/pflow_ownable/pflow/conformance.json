@@ -28,6 +28,7 @@
           },
           "name": "OwnershipTransferred"
         },
+        "log": null,
         "marking": {
           "owner": "0x00000000000000000000000000000000000000c3"
         },
@@ -62,6 +63,7 @@
           },
           "name": "OwnershipTransferred"
         },
+        "log": null,
         "marking": {
           "owner": "0x00000000000000000000000000000000000000c3"
         },
@@ -93,6 +95,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -122,6 +133,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -153,6 +173,7 @@
           },
           "name": "OwnershipTransferred"
         },
+        "log": null,
         "marking": {
           "owner": "0x0000000000000000000000000000000000000000"
         },
@@ -183,6 +204,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -211,6 +241,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -239,6 +278,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -268,6 +316,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "OwnableInvalidOwner"
+        },
         "marking": null,
         "result": "OwnableInvalidOwner"
       },
@@ -296,6 +353,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },

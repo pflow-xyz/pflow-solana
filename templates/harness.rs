@@ -145,6 +145,8 @@ struct Env {
     svm: LiteSVM,
     keys: Keys,
     pdas: BTreeMap<(String, Vec<String>), Pubkey>,
+    /// The logs of the last transaction sent, accepted or refused.
+    last_logs: Vec<String>,
 }
 
 fn new_svm(program: Pubkey, so: &[u8]) -> LiteSVM {
@@ -175,6 +177,7 @@ impl Env {
             svm,
             keys,
             pdas: BTreeMap::new(),
+            last_logs: Vec::new(),
         }
     }
 
@@ -631,8 +634,14 @@ impl Env {
         let res = self.svm.send_transaction(tx);
         self.svm.expire_blockhash();
         match res {
-            Ok(meta) => Ok(meta.logs),
-            Err(failed) => Err(self.error_name(&format!("{:?}", failed.err), &failed.meta.logs)),
+            Ok(meta) => {
+                self.last_logs = meta.logs.clone();
+                Ok(meta.logs)
+            }
+            Err(failed) => {
+                self.last_logs = failed.meta.logs.clone();
+                Err(self.error_name(&format!("{:?}", failed.err), &failed.meta.logs))
+            }
         }
     }
 
@@ -1036,7 +1045,7 @@ fn run_trace(env: &mut Env, name: &str) -> usize {
             (Ok(_), e) => panic!("{what}: the net refuses this ({e}) but the program accepted it"),
             (Err(e), "ok") => panic!("{what}: the net accepts this but the program refused it ({e})"),
             (Err(e), want) if e != want => panic!("{what}: refused with {e}, the net says {want}"),
-            _ => {}
+            _ => check_log(env, &what, &s["log"]),
         }
         let got = env.read_marking(&universe).unwrap_or_else(|e| panic!("{what}: {e}"));
         if let Some(d) = first_diff(&cur, &got) {
@@ -1045,6 +1054,30 @@ fn run_trace(env: &mut Env, name: &str) -> usize {
     }
     run_views(env, name, &trace, &cur);
     steps.len()
+}
+
+/// A refusal with a custom error must log it, with its arguments, before
+/// returning it: `Program log: <Error>(<arg>, ..)`, an address as its test
+/// key in base58, an integer in decimal, a bytes32 as `0x` and hex.
+fn check_log(env: &mut Env, what: &str, log: &Value) {
+    if log.is_null() {
+        return;
+    }
+    let args: Vec<String> = log["args"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|a| match (a[0].as_str().unwrap(), &a[1]) {
+            ("pubkey", v) => env.keys.pubkey(v.as_str().unwrap_or(ZERO)).to_string(),
+            ("bytes32", v) => v.as_str().unwrap_or(ZERO32).to_lowercase(),
+            (_, Value::String(s)) => s.clone(),
+            (_, v) => v.to_string(),
+        })
+        .collect();
+    let want = format!("Program log: {}({})", log["error"].as_str().unwrap(), args.join(", "));
+    if !env.last_logs.iter().any(|l| *l == want) {
+        panic!("{what}: the program did not log `{want}`; its logs: {:#?}", env.last_logs);
+    }
 }
 
 /// Every event the call emitted, in order, must be the declared one (if
@@ -1166,7 +1199,10 @@ fn run_cases(env: &mut Env, name: &str) -> Option<(usize, usize, usize, usize)> 
             (Ok(_), w) => panic!("{what}: predicted {w}, but the program accepted it"),
             (Err(e), "ok") => panic!("{what}: predicted acceptance, the program refused ({e})"),
             (Err(e), w) if e != w => panic!("{what}: refused with {e}, predicted {w}"),
-            _ => pre.clone(),
+            _ => {
+                check_log(env, &what, &pred["log"]);
+                pre.clone()
+            }
         };
         let got = env.read_marking(&universe).unwrap_or_else(|e| panic!("{what}: {e}"));
         let want_m: Map<String, Value> = after;

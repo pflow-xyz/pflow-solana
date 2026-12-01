@@ -36,6 +36,7 @@
           },
           "name": "TransferEvent"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {
@@ -87,6 +88,7 @@
           },
           "name": "TransferEvent"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {
@@ -138,6 +140,7 @@
           },
           "name": "TransferEvent"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {
@@ -189,6 +192,7 @@
           },
           "name": "TransferEvent"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {
@@ -231,8 +235,17 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
         "marking": null,
-        "result": "TransferGuard1"
+        "result": "PflowGuardFalse"
       },
       "recomputed": {},
       "transition": "transfer"
@@ -266,8 +279,17 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              2
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
         "marking": null,
-        "result": "TransferGuard2"
+        "result": "PflowGuardFalse"
       },
       "recomputed": {},
       "transition": "transfer"
@@ -308,6 +330,7 @@
           },
           "name": "TransferEvent"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {
@@ -356,6 +379,7 @@
           },
           "name": "TransferEvent"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {
@@ -404,6 +428,7 @@
           },
           "name": "TransferEvent"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {
@@ -454,6 +479,7 @@
           },
           "name": "TransferEvent"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {
@@ -478,8 +504,9 @@
       },
       "name": "erc20-transfer-negative-amount",
       "net": "go-pflow/ERC20Token",
+      "not_a_call": "negative_uint",
       "transition": "transfer",
-      "why": "argument amount: -5 is not a u64 within int64"
+      "why": "not a call: negative_uint"
     },
     {
       "agrees": true,
@@ -492,6 +519,7 @@
       },
       "name": "erc20-transfer-fractional-amount",
       "net": "go-pflow/ERC20Token",
+      "not_a_call": "untyped_argument",
       "transition": "transfer",
       "why": "argument amount: 2.5 is not a u64 within int64"
     },
@@ -506,8 +534,9 @@
       },
       "name": "erc20-transfer-missing-to",
       "net": "go-pflow/ERC20Token",
+      "not_a_call": "missing_binding",
       "transition": "transfer",
-      "why": "argument to is missing"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -520,6 +549,7 @@
       },
       "name": "erc20-transfer-shadowing",
       "net": "go-pflow/ERC20Token",
+      "not_a_call": "untyped_argument",
       "transition": "transfer",
       "why": "transfer takes no argument balances"
     },
@@ -534,6 +564,7 @@
       },
       "name": "erc20-unknown-transition",
       "net": "go-pflow/ERC20Token",
+      "not_a_call": "unknown_transition",
       "transition": "transfr",
       "why": "no instruction transfr"
     },
@@ -548,59 +579,24 @@
       },
       "name": "erc20-negative-balance-in",
       "net": "go-pflow/ERC20Token",
+      "not_a_call": "malformed_marking",
       "transition": "transfer",
-      "why": "marking_in: malformed_marking at balances: in: [0x00000000000000000000000000000000000000a1]: want a non-negative integer"
+      "why": "not a call: malformed_marking"
     },
     {
       "agrees": true,
-      "bindings": {
-        "amount": 25,
-        "caller": "0x000000000000000000000000000000000000c0de",
-        "from": "0x00000000000000000000000000000000000000a1",
-        "to": "0x00000000000000000000000000000000000000b0"
-      },
-      "clock": 0,
       "disagreement": null,
-      "encodable": true,
+      "encodable": false,
       "expect": {
         "at": "fees",
         "valid": false,
         "violation": "malformed_marking"
       },
-      "marking_in": {
-        "allowances": {},
-        "balances": {
-          "0x00000000000000000000000000000000000000a1": 60,
-          "0x00000000000000000000000000000000000000b0": 40
-        },
-        "totalSupply": 100
-      },
       "name": "erc20-unknown-place-out",
       "net": "go-pflow/ERC20Token",
-      "predicted": {
-        "emitted": [],
-        "event": {
-          "fields": {
-            "amount": 25,
-            "caller": "0x000000000000000000000000000000000000c0de",
-            "from": "0x00000000000000000000000000000000000000a1",
-            "seq": 1,
-            "to": "0x00000000000000000000000000000000000000b0"
-          },
-          "name": "TransferEvent"
-        },
-        "marking": {
-          "allowances": {},
-          "balances": {
-            "0x00000000000000000000000000000000000000a1": 35,
-            "0x00000000000000000000000000000000000000b0": 65
-          },
-          "totalSupply": 100
-        },
-        "result": "ok"
-      },
-      "recomputed": {},
-      "transition": "transfer"
+      "not_a_call": "malformed_marking",
+      "transition": "transfer",
+      "why": "not a call: malformed_marking"
     },
     {
       "agrees": true,
@@ -641,6 +637,7 @@
           },
           "name": "TransferFromEvent"
         },
+        "log": null,
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000a1": {
@@ -690,8 +687,17 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              2
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
         "marking": null,
-        "result": "TransferFromGuard2"
+        "result": "PflowGuardFalse"
       },
       "recomputed": {},
       "transition": "transferFrom"
@@ -724,8 +730,17 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              2
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
         "marking": null,
-        "result": "TransferFromGuard2"
+        "result": "PflowGuardFalse"
       },
       "recomputed": {},
       "transition": "transferFrom"
@@ -761,6 +776,7 @@
           },
           "name": "MintEvent"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {
@@ -807,6 +823,7 @@
           },
           "name": "BurnEvent"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {
@@ -846,8 +863,9 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": null,
         "marking": null,
-        "result": "Underflow"
+        "result": "PflowUnderflow"
       },
       "recomputed": {},
       "transition": "burn"
@@ -889,6 +907,7 @@
           },
           "name": "ApproveEvent"
         },
+        "log": null,
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000a1": {
@@ -914,8 +933,9 @@
       },
       "name": "erc20-approve-missing-key",
       "net": "go-pflow/ERC20Token",
+      "not_a_call": "missing_binding",
       "transition": "approve",
-      "why": "argument spender is missing"
+      "why": "not a call: missing_binding"
     }
   ],
   "suite": "pflow-cel/conformance.json@4",

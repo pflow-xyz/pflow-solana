@@ -24,12 +24,17 @@
 //! not is a disagreement, listed with its reason in
 //! `testdata/conformance-skips.json` and reported, never papered over.
 //!
-//! A vector that cannot be made as a call to a typed instruction (an
-//! unknown transition, a malformed marking, a negative amount, a missing
-//! or unknown argument, a declared binding the program computes itself
-//! left out, a caller that is the zero address and so cannot sign) is
+//! A vector whose `not_a_call` classes (conformance v4's shared
+//! vocabulary) include one a transaction cannot express ([`NOT_A_CALL`]) is
 //! never sent: it is `not_a_contract_call`, as pflow-solidity reports it,
-//! neither an agreement nor a disagreement.
+//! neither an agreement nor a disagreement, and the manifest names the
+//! class. Every other vector of a standard must be made as a call; a local
+//! net's may also be skipped for this backend's own `unknown_transition` or
+//! `untyped_argument`.
+//!
+//! A predicted refusal with a custom error also carries the line the
+//! program logs before returning it ([`trace::expected_log`]): the error
+//! with OpenZeppelin's arguments, or `PflowGuardFalse(<clause>)`.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -38,7 +43,7 @@ use pflow_tokenmodel::Schema;
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 
-use crate::plan::{ErrorKind, ParamKind, Plan};
+use crate::plan::{ParamKind, Plan};
 use crate::trace::{self, ZERO};
 use crate::types::{parse_bytes32, StateTy, Ty};
 
@@ -54,6 +59,31 @@ pub const VECTORS_SOURCE: &str = "pflow-rs crates/pflow-cel/testdata/conformance
 
 /// The committed skip list.
 pub const SKIPS: &str = include_str!("../testdata/conformance-skips.json");
+
+/// The "not a call" classes (conformance v4's `not_a_call_classes`) a
+/// Solana transaction cannot express: a zero caller (`Pubkey::default()`
+/// has no key, so nothing signs as it), and the three pflow-solidity cannot
+/// express either (`vectors::NOT_A_CALL`): an instruction carries every
+/// argument, Borsh has no negative u64, and the accounts hold only
+/// well-formed markings. `timestamp_range` (the Clock's `unix_timestamp`
+/// is an i64) and `field_omitted` (an omitted field is written as zero, as
+/// pflow-solidity does) are sent.
+pub const NOT_A_CALL: &[&str] = &[
+    "missing_binding",
+    "zero_caller",
+    "negative_uint",
+    "malformed_marking",
+];
+
+/// The first of a vector's `not_a_call` classes this backend cannot express.
+pub fn not_a_call_class(f: &Value) -> Option<String> {
+    f["not_a_call"]
+        .as_array()?
+        .iter()
+        .filter_map(Value::as_str)
+        .find(|c| NOT_A_CALL.contains(c))
+        .map(str::to_string)
+}
 
 /// The caller of a vector that binds none.
 pub const DEFAULT_CALLER: &str = "0x000000000000000000000000000000000000c0de";
@@ -344,21 +374,18 @@ fn as_call(plan: &Plan, schema: &Schema, f: &Value) -> Result<(Marking, Bindings
     Ok((mc, out))
 }
 
-/// Why a vector is not a call, as a short label (the manifest's
-/// `contract` for a `not_a_contract_call`).
-pub fn not_call_label(why: &str) -> String {
-    let l = if why.contains("cannot sign") {
-        "unsignable_caller"
-    } else if why.contains("is missing") {
-        "missing_binding"
-    } else if why.starts_with("no instruction") {
-        "unknown_transition"
-    } else if why.starts_with(MARKING_PREFIX) {
-        "malformed_marking"
+/// This backend's own "not a call" classes, for a local net's vector the
+/// shared vocabulary does not cover: `unknown_transition` (no instruction
+/// has its name) and `untyped_argument` (an argument the instruction does
+/// not take, or one its type cannot carry, such as a fractional amount).
+fn own_class(why: &str) -> Option<String> {
+    if why.starts_with("no instruction") {
+        Some("unknown_transition".into())
+    } else if why.contains("takes no argument") || why.contains(" is not a") {
+        Some("untyped_argument".into())
     } else {
-        "malformed_bindings"
-    };
-    l.to_string()
+        None
+    }
 }
 
 /// How a `why` that is about `marking_in` starts.
@@ -370,7 +397,6 @@ fn verdict_of(plan: &Plan, result: &str) -> &'static str {
         return "valid";
     }
     match plan.error_kind(result) {
-        Some(ErrorKind::NotEnabled) => "not_enabled",
         Some(k) => k.as_str(),
         None => "unknown",
     }
@@ -384,6 +410,8 @@ pub struct Case {
     /// The program's verdict (`valid` or the violation kind), for a call.
     pub contract: String,
     pub encodable: bool,
+    /// For a vector that is not a call: the class it was skipped for.
+    pub not_a_call: Option<String>,
     pub agrees: bool,
     pub why: String,
 }
@@ -432,11 +460,29 @@ pub fn cases(plan: &Plan, schema: &Schema) -> Result<Option<(String, Vec<Case>)>
         case.insert("transition".into(), json!(t));
         case.insert("expect".into(), f["expect"].clone());
         let mut contract = String::new();
-        let (encodable, agrees, why) = match as_call(plan, &mine, f) {
-            // Not a call the program can receive (as pflow-solidity's
-            // `not_a_contract_call`): neither agreement nor disagreement.
+        // A vector whose `not_a_call` classes include one a transaction
+        // cannot express is no call (pflow-solidity's
+        // `not_a_contract_call`): neither agreement nor disagreement. Every
+        // other vector must be made as a call.
+        let mut class = not_a_call_class(f);
+        let call = match &class {
+            Some(c) => Err(format!("not a call: {c}")),
+            None => as_call(plan, &mine, f).inspect_err(|why| {
+                // The shared vocabulary covers the standards' vectors; a
+                // local net's may also name a transition the program does
+                // not have, or an argument its types cannot carry.
+                class = own_class(why).filter(|_| !net.starts_with("pflow/"));
+                if class.is_none() {
+                    problems.push(format!(
+                        "vector {name} ({net}) carries no not_a_call class this backend skips, but it cannot be made as a call: {why}"
+                    ));
+                }
+            }),
+        };
+        let (encodable, agrees, why) = match call {
             Err(why) => {
                 case.insert("encodable".into(), json!(false));
+                case.insert("not_a_call".into(), json!(class));
                 case.insert("why".into(), json!(why));
                 (false, true, why)
             }
@@ -445,12 +491,13 @@ pub fn cases(plan: &Plan, schema: &Schema) -> Result<Option<(String, Vec<Case>)>
                 let r = trace::realize(plan, ap, &m, &b, 0);
                 let caps = BTreeMap::new();
                 let out = firing::propose(&mine, &caps, &m, &t, &r.bindings, &Native);
-                let (result, marking, event, emitted) = match &out {
+                let (result, marking, event, emitted, log) = match &out {
                     Ok(next) => (
                         "ok".to_string(),
                         json!(next),
                         trace::expected_event(plan, &mine, ap, &m, &r.bindings, 1)?,
                         trace::expected_emits(&mine, ap, &m, &r.bindings)?,
+                        Value::Null,
                     ),
                     Err(viol) => (
                         trace::expected_error(plan, &mine, ap, &m, &r.bindings, viol)
@@ -458,6 +505,8 @@ pub fn cases(plan: &Plan, schema: &Schema) -> Result<Option<(String, Vec<Case>)>
                         Value::Null,
                         Value::Null,
                         json!([]),
+                        trace::expected_log(&mine, ap, &m, &r.bindings, viol)
+                            .map_err(|e| format!("vector {name}: {e}"))?,
                     ),
                 };
                 let got = verdict_of(plan, &result);
@@ -488,7 +537,6 @@ pub fn cases(plan: &Plan, schema: &Schema) -> Result<Option<(String, Vec<Case>)>
                                 json!(firing::canonical(&mine, &want)) != marking
                             }
                         }
-                        "insufficient_tokens" | "inhibited" => got == "not_enabled",
                         k => got == k,
                     };
                 let why = if agrees {
@@ -527,7 +575,7 @@ pub fn cases(plan: &Plan, schema: &Schema) -> Result<Option<(String, Vec<Case>)>
                 );
                 case.insert(
                     "predicted".into(),
-                    json!({"result": result, "marking": marking, "event": event, "emitted": emitted}),
+                    json!({"result": result, "marking": marking, "event": event, "emitted": emitted, "log": log}),
                 );
                 (true, agrees, why)
             }
@@ -556,6 +604,7 @@ pub fn cases(plan: &Plan, schema: &Schema) -> Result<Option<(String, Vec<Case>)>
             expect,
             contract,
             encodable,
+            not_a_call: class,
             agrees,
             why,
         });

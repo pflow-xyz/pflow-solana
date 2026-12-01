@@ -43,15 +43,15 @@ pub mod gate {
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
         // input from ready (weight 1)
-        require!(ctx.accounts.marking.ready >= 1, PflowError::NotEnabled);
+        require!(ctx.accounts.marking.ready >= 1, PflowError::PflowInsufficientTokens);
         // inhibitor arc from lock (weight 1)
-        require!(ctx.accounts.marking.lock < 1, PflowError::NotEnabled);
+        require!(ctx.accounts.marking.lock < 1, PflowError::PflowInhibited);
         // read arc from permit (weight 2)
-        require!(ctx.accounts.marking.permit >= 2, PflowError::NotEnabled);
-        require!((ctx.accounts.marking.done as i128) + 1 <= 3, PflowError::CapacityExceeded);
+        require!(ctx.accounts.marking.permit >= 2, PflowError::PflowInsufficientTokens);
+        require!((ctx.accounts.marking.done as i128) + 1 <= 3, PflowError::PflowCapacityExceeded);
         ctx.accounts.marking.ready = rt::debit(ctx.accounts.marking.ready, 1)?;
         ctx.accounts.marking.done = rt::credit(ctx.accounts.marking.done, 1)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(StepEvent { seq: ctx.accounts.marking.event_sequence, caller });
         Ok(())
     }
@@ -62,11 +62,11 @@ pub mod gate {
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
         // input from ready (weight 2)
-        require!(ctx.accounts.marking.ready >= 2, PflowError::NotEnabled);
-        require!((ctx.accounts.marking.done as i128) + 2 <= 3, PflowError::CapacityExceeded);
+        require!(ctx.accounts.marking.ready >= 2, PflowError::PflowInsufficientTokens);
+        require!((ctx.accounts.marking.done as i128) + 2 <= 3, PflowError::PflowCapacityExceeded);
         ctx.accounts.marking.ready = rt::debit(ctx.accounts.marking.ready, 2)?;
         ctx.accounts.marking.done = rt::credit(ctx.accounts.marking.done, 2)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(PairEvent { seq: ctx.accounts.marking.event_sequence, caller });
         Ok(())
     }
@@ -77,8 +77,8 @@ pub mod gate {
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
         // input from ready (weight 1)
-        require!(ctx.accounts.marking.ready >= 1, PflowError::NotEnabled);
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        require!(ctx.accounts.marking.ready >= 1, PflowError::PflowInsufficientTokens);
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(CycleEvent { seq: ctx.accounts.marking.event_sequence, caller });
         Ok(())
     }
@@ -88,9 +88,9 @@ pub mod gate {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!((ctx.accounts.marking.ready as i128) + 1 <= 3, PflowError::CapacityExceeded);
+        require!((ctx.accounts.marking.ready as i128) + 1 <= 3, PflowError::PflowCapacityExceeded);
         ctx.accounts.marking.ready = rt::credit(ctx.accounts.marking.ready, 1)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(RefillEvent { seq: ctx.accounts.marking.event_sequence, caller });
         Ok(())
     }
@@ -188,20 +188,24 @@ pub struct RefillEvent {
 
 #[error_code]
 pub enum PflowError {
-    #[msg("transition not enabled by the marking")]
-    NotEnabled,
+    #[msg("an input or read arc's place holds fewer tokens than its weight")]
+    PflowInsufficientTokens,
+    #[msg("an inhibitor arc's place holds its weight or more")]
+    PflowInhibited,
     #[msg("a token place would exceed its capacity")]
-    CapacityExceeded,
+    PflowCapacityExceeded,
     #[msg("a place would go below zero")]
-    Underflow,
+    PflowUnderflow,
     #[msg("a place would exceed int64")]
-    Overflow,
+    PflowOverflow,
     #[msg("account does not match its PDA seeds, owner or argument")]
     WrongAccount,
     #[msg("an argument is outside int64, or batch arrays differ in length")]
-    MalformedBindings,
+    PflowMalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
-    GuardError,
+    PflowGuardError,
+    #[msg("a guard clause the standard names no error for is false (the program logs PflowGuardFalse(<clause>))")]
+    PflowGuardFalse,
     #[msg("a genesis string is longer than the Metadata account holds")]
     StringTooLong,
 }

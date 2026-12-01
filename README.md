@@ -37,8 +37,8 @@ make verify   # generator tests, freshness, anchor build, parity, conformance, m
 | `pflow-solana coverage` | Every conformance vector is run by the program generated from its net, is not a call, or is listed with a reason in [`testdata/conformance-skips.json`](testdata/conformance-skips.json). |
 | `anchor build` | Every generated program and its IDL compile with the pinned toolchain. |
 | trace | Each program, in [LiteSVM](https://github.com/LiteSVM/litesvm), replays its net's trace from `initialize`: the genesis events, then at every step the same verdict and error, the same events (the declared one and any conditional ones), and every account exactly as the net's marking says (no entry missing, none extra, no zero entry left open). Then every declared view and `supports_interface` over the last marking. |
-| conformance | Each program against pflow-cel's vectors for its net (v3): the vector's input marking is written into fresh accounts, the call is made with its bindings, and the outcome must be the generator's prediction exactly, down to OpenZeppelin's error name. |
-| mutants | Six programs are deliberately broken (a guard off by one, an arc assigning the wrong value, a clause dropped, an inhibitor misread, a conditional event emitted always, a view's requirement dropped). Each one's test has to fail. |
+| conformance | Each program against pflow-cel's vectors for its net (v4): the vector's input marking is written into fresh accounts, the call is made with its bindings, and the outcome must be the generator's prediction exactly, down to OpenZeppelin's error name and the arguments the program logs with it. |
+| mutants | Eight programs are deliberately broken (a guard off by one, an arc assigning the wrong value, a clause dropped, an inhibitor misread, a conditional event emitted always, a view's requirement dropped, the receiver hook's refusal ignored, an OZ error logged with its arguments swapped). Each one's test has to fail. |
 
 All of it is one harness ([`anchor/harness`](anchor/harness/src/lib.rs)), the
 same for every program: it knows no net, and reads each program's
@@ -79,16 +79,16 @@ and bitwrap's ERC nets, `coffeeshop`, pflow-cel's `gate`).
 
 | Net | Program |
 |---|---|
-| token place | a `u64` on the `Marking` account (PDA `["marking"]`); a capacity is enforced (`CapacityExceeded`) |
+| token place | a `u64` on the `Marking` account (PDA `["marking"]`); a capacity is enforced (`PflowCapacityExceeded`) |
 | scalar data place | a field on `Marking` |
 | map place `map[K1]..map[Kn]V` | one PDA per entry, seeds `[place, k1, .., kn]`, holding `{Place}Entry { value }`. An absent entry reads as zero. It is created (rent from the caller) when a non-zero value is stored, and **closed** (rent back to the caller) when a firing leaves it zero, so the accounts are exactly the non-zero entries of the marking |
 | struct type (`VestingSchedule`) | a Borsh struct, every field zero by default, so a missing key reads as its zero |
 | `owner`, `roles`, `roleAdmin`, `roleMembers`, `roleMemberCount`, `roleMemberPositions` | ordinary places, so PDAs like any other: the ACL is the net's, and there is **no built-in authority** |
 | `onlyOwner`, `onlyRole(R)` | checked before the guard, failing with `OwnableUnauthorizedAccount` / `AccessControlUnauthorizedAccount` |
 | genesis parameters (`defaultAdmin`, `name`, `baseURI`, ...) | `initialize`'s arguments: it writes the initial marking, the `Metadata` account (PDA `["metadata"]`, the strings the views return, at most 128 bytes each) and emits the genesis events (`RoleAdminChanged`) |
-| transition | one instruction: argument bounds, enablement and capacity, access, the declared bindings, the guard, the effect (inputs then outputs, in arc order), the events |
-| guard | one check per top-level `&&` clause, evaluated as CEL evaluates it (int64, `error && false` is `false`). A false guard fails with the error of its **first clause that does not hold**, in OpenZeppelin's check order (`firing::failing_clause`): OZ's custom error where the net maps one (`ERC20InsufficientAllowance`, `ERC721IncorrectOwner`, ...), `{Action}Guard{n}` otherwise |
-| batch arc (`ids`, `values`) | `Vec<u64>` arguments, entries in `remaining_accounts`; arrays of different lengths are `MalformedBindings` |
+| transition | one instruction: argument bounds, enablement and capacity, access, the declared bindings, the guard, the effect (inputs then outputs, in arc order), the events, then the receiver hook and the clauses that read its answer |
+| guard | one check per top-level `&&` clause, evaluated as CEL evaluates it (int64, `error && false` is `false`). A false guard fails with the error of its **first clause that does not hold**, in OpenZeppelin's check order (`firing::failing_clause`): OZ's custom error where the net maps one (`ERC20InsufficientAllowance`, `ERC721IncorrectOwner`, ...), `PflowGuardFalse` otherwise (logged as `PflowGuardFalse(<clause>)`). A clause that reads the receiver hook's answer is checked after the hook (below) |
+| batch arc (`ids`, `values`) | `Vec<u64>` arguments, entries in `remaining_accounts`; arrays of different lengths are `PflowMalformedBindings` |
 | value-less arc | `to` into an address map, `isApproved` into a bool map |
 | declared event | `#[event]` with the standard's name and fields; `Action.emits` (EIP-5192 `Locked` on a locking `safeMint`) after it, when its condition holds |
 | declared view (`name`, `symbol`, `decimals`, `tokenURI`, `uri`) | a view instruction that returns its value as return data; `tokenURI` of a missing token fails with `ERC721NonexistentToken` |
@@ -97,8 +97,24 @@ and bitwrap's ERC nets, `coffeeshop`, pflow-cel's `gate`).
 
 Every OZ error name is an Anchor error code of its own (`6000 +` its index in
 `PflowError`, listed in each `spec.json`), so a vector's `expect.error` is
-checked by name. The error's arguments are not encoded: an Anchor error
-carries only its code.
+checked by name. The firing rule's own errors carry the names every pflow
+backend uses (pflow-solidity's custom errors): `PflowInsufficientTokens`,
+`PflowInhibited`, `PflowCapacityExceeded`, `PflowUnderflow`,
+`PflowOverflow`, `PflowGuardError`, `PflowGuardFalse` and
+`PflowMalformedBindings`; `WrongAccount` (an account that is not the PDA,
+owner or receiver the instruction names) and `StringTooLong` (a genesis
+string longer than the `Metadata` account holds) are Solana's own.
+
+An Anchor error carries only its code, so before returning an OZ-named error
+the program **logs it with OZ's arguments**, as the standard maps them, over
+the input marking and the bindings:
+`Program log: ERC20InsufficientBalance(<sender>, <balance>, <needed>)`, an
+address in base58, an integer in decimal, a bytes32 as `0x` and hex
+(`AccessControlUnauthorizedAccount(<account>, <role>)`,
+`OwnableUnauthorizedAccount(<account>)`, and `PflowGuardFalse(<clause>)` for a
+clause with no OZ error). A client recovers the arguments from the
+transaction's logs; the harness checks the exact line on every refusal it
+predicts one for, in the traces and the vectors.
 
 ### Declared bindings, by source
 
@@ -107,7 +123,7 @@ carries only its code.
 | clock | `now` | the Clock sysvar's `unix_timestamp` |
 | view | `maxWithdraw`, `maxRedeem` (ERC-4626), `vestedAmount` (ERC-5725) | computed in the instruction from the program's own accounts (`rt::max_withdraw`, `rt::vested`), as `standards::reference` does |
 | signature | `signer` (ERC-2612 `permit`) | the key whose signature over the permit digest the **ed25519 program** verified in the instruction just before this one, read through the instructions sysvar; `Pubkey::default()` (address(0)) without one. See the judgment calls |
-| callback | `receiverAccepted`, `spenderAccepted` | a CPI to the receiver program (`on_received(selector, payload)`), which accepts by returning the selector as return data. A plain account accepts for ERC-721/1155 and refuses for ERC-1363, as an EOA does |
+| callback | `receiverAccepted`, `spenderAccepted` | a CPI to the receiver program (`on_received(selector, payload)`) **after the effect**, which accepts by returning the selector as return data. A plain account accepts for ERC-721/1155 and refuses for ERC-1363, as an EOA does |
 | verifier | `proofValid` (ZKPoll) | **a stub**: a proof is valid iff it is the single byte `1`. A deployment replaces `rt::stub_verify` with a Groth16 verifier (the alt_bn128 syscalls); the net only needs the verdict |
 
 ### ERC-165 on Solana
@@ -136,23 +152,38 @@ as OZ's do not, and have no such instruction.
   `index`, `count`, `shift`, `moved` and ERC-20's `current` are instruction
   arguments the guard checks, not values the program derives, as there is
   no ABI on Solana to keep OZ's signatures for. A wrong one is refused.
-- **The receiver hook runs before the effect.** The callback binding is
-  computed with the other bindings, before the guard; OZ calls the hook
-  after the state change. A refusal still names the net's error (the first
-  clause that does not hold, in the order the net writes them, which is
-  OZ's), and a refused call changes nothing either way; what differs is
-  only that the receiver sees the state before the transfer.
-- **A vector is not a call** when it lacks a declared binding the program
-  computes itself (32, as pflow-solidity reports them) or has the zero
-  address as its caller (16): `Pubkey::default()` has no private key, so no
-  transaction can be signed as it. Both are `not_a_contract_call`.
+- **The receiver hook runs after the effect**, as OZ and pflow-solidity
+  call it: every account write and the events first, then the CPI, then
+  the clauses that read its answer (a refusal reverts the whole
+  transaction). The error is still the net's first failing clause: when a
+  clause that does not read the hook already fails before the effect, the
+  guard is refused whatever the hook answers, and the hook is asked then
+  (before the effect, the transaction reverting either way) only if its
+  answer decides which clause fails first (ERC-4907's and ERC-5192's
+  `safeTransferFrom` check a clause after `receiverAccepted`). Likewise
+  when the effect itself fails (a batch whose balance is short underflows):
+  the net checks the hook's clause before any effect, so the program then
+  asks the hook and names its clause if it refuses, the effect's error
+  otherwise. In both cases the receiver may see state the reverted
+  transaction never commits; OZ (and pflow-solidity) never call it there.
+- **A vector is not a call** when its `not_a_call` classes (conformance
+  v4's shared vocabulary) include one a Solana transaction cannot express:
+  `zero_caller` (`Pubkey::default()` has no private key, so nothing signs
+  as it), and, as for pflow-solidity, `missing_binding` (an instruction
+  carries every argument), `negative_uint` and `malformed_marking`.
+  `timestamp_range` (the Clock's `unix_timestamp` is an i64) and
+  `field_omitted` (written as zero) are sent. Two classes of this backend's
+  own cover local-net vectors the vocabulary does not:
+  `unknown_transition` and `untyped_argument` (an argument the instruction
+  does not take, or a fractional amount). The manifest names the class
+  (`not_a_call`).
 
 ## Conformance with pflow-cel
 
 [pflow-cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel)'s
-vectors (`crates/pflow-cel/testdata/conformance.json`, version 3) are
+vectors (`crates/pflow-cel/testdata/conformance.json`, version 4) are
 vendored in [`testdata/conformance.json`](testdata/conformance.json) and
-pinned by sha256 (`fc1d22bc…`). Each vector of a program's net becomes a
+pinned by sha256 (`aa494f68…`). Each vector of a program's net becomes a
 case in its `pflow/conformance.json`: its bindings *realized* as the chain
 sees them (a view the program computes, a signature the test can make, a
 receiver the test can deploy), the outcome `pflow_tokenmodel::firing`
@@ -161,18 +192,18 @@ the vector, including `expect.error`. The harness requires the program to
 reach the prediction exactly. So a case that agrees is a vector the program
 passes, and one that does not is a disagreement, listed with its reason.
 
-Of the 411 vectors on the 14 standards: **363 run, 360 agree, 3 known
-disagreements, 48 not a call, 0 skipped.** The 74 on the local nets: 37 run
-and agree, 9 not a call, 28 skipped because the net is refused (pflow-cel's
-`Shop` has `map[string]bool`; bitwrap's older ZKPoll, ERC-4626 and ERC-5725).
+Of the 526 vectors on the 14 standards: **492 run, 492 agree, 0 known
+disagreements, 34 not a call (`missing_binding` 32, `zero_caller` 2), 0
+skipped**, the 117 per-clause refusals of v4 included. The 74 on the local
+nets: 36 run and agree, 10 not a call, 28 skipped because the net is refused
+(pflow-cel's `Shop` has `map[string]bool`; bitwrap's older ZKPoll, ERC-4626
+and ERC-5725), each listed in
+[`testdata/conformance-skips.json`](testdata/conformance-skips.json).
 
-The three known disagreements, in [`testdata/conformance-skips.json`](testdata/conformance-skips.json),
-are one finding: the receiver hook's receiver is the caller
-(`ERC1363/approveAndCall/valid`, `ERC4907/safeMint/receiverAccepted-false`,
-`Combined/vestSafeTransferFrom/receiverAccepted-false`). On Solana a
-receiver that answers the hook is a program, and a program cannot sign the
-transaction, so the signer is never one: the program answers as an EOA
-does, and the vector's answer cannot be produced on chain.
+Version 3's three known disagreements are gone: their receiver was the
+caller, and a receiver that answers the hook is a program, which cannot
+sign. Version 4 names a callback receiver distinct from the caller in every
+vector (`Binding.receiver`), so the test deploys the receiver program at it.
 
 A listed disagreement that starts agreeing fails generation, as does a
 vector that is neither run nor listed.

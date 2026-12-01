@@ -705,123 +705,103 @@
   "errors": [
     {
       "code": 6000,
-      "kind": "not_enabled",
-      "name": "NotEnabled"
+      "kind": "insufficient_tokens",
+      "name": "PflowInsufficientTokens"
     },
     {
       "code": 6001,
-      "kind": "capacity_exceeded",
-      "name": "CapacityExceeded"
+      "kind": "inhibited",
+      "name": "PflowInhibited"
     },
     {
       "code": 6002,
-      "kind": "underflow",
-      "name": "Underflow"
+      "kind": "capacity_exceeded",
+      "name": "PflowCapacityExceeded"
     },
     {
       "code": 6003,
-      "kind": "overflow",
-      "name": "Overflow"
+      "kind": "underflow",
+      "name": "PflowUnderflow"
     },
     {
       "code": 6004,
+      "kind": "overflow",
+      "name": "PflowOverflow"
+    },
+    {
+      "code": 6005,
       "kind": "wrong_account",
       "name": "WrongAccount"
     },
     {
-      "code": 6005,
-      "kind": "malformed_bindings",
-      "name": "MalformedBindings"
-    },
-    {
       "code": 6006,
-      "kind": "guard_error",
-      "name": "GuardError"
+      "kind": "malformed_bindings",
+      "name": "PflowMalformedBindings"
     },
     {
       "code": 6007,
+      "kind": "guard_error",
+      "name": "PflowGuardError"
+    },
+    {
+      "code": 6008,
+      "kind": "guard_false",
+      "name": "PflowGuardFalse"
+    },
+    {
+      "code": 6009,
       "kind": "malformed_bindings",
       "name": "StringTooLong"
     },
     {
-      "code": 6008,
+      "code": 6010,
       "kind": "unauthorized",
       "name": "AccessControlUnauthorizedAccount"
     },
     {
-      "code": 6009,
+      "code": 6011,
       "kind": "guard_false",
       "name": "AccessControlBadConfirmation"
     },
     {
-      "code": 6010,
+      "code": 6012,
       "kind": "declared",
       "name": "ERC721InvalidOwner"
     },
     {
-      "code": 6011,
+      "code": 6013,
       "kind": "guard_false",
       "name": "ERC721NonexistentToken"
     },
     {
-      "code": 6012,
+      "code": 6014,
       "kind": "guard_false",
       "name": "ERC721IncorrectOwner"
     },
     {
-      "code": 6013,
+      "code": 6015,
       "kind": "guard_false",
       "name": "ERC721InvalidSender"
     },
     {
-      "code": 6014,
+      "code": 6016,
       "kind": "guard_false",
       "name": "ERC721InvalidReceiver"
     },
     {
-      "code": 6015,
+      "code": 6017,
       "kind": "guard_false",
       "name": "ERC721InsufficientApproval"
     },
     {
-      "code": 6016,
+      "code": 6018,
       "kind": "guard_false",
       "name": "ERC721InvalidApprover"
     },
     {
-      "code": 6017,
-      "kind": "guard_false",
-      "name": "ERC721InvalidOperator"
-    },
-    {
-      "code": 6018,
-      "kind": "guard_false",
-      "name": "GrantRoleGuard1"
-    },
-    {
       "code": 6019,
       "kind": "guard_false",
-      "name": "RevokeRoleGuard1"
-    },
-    {
-      "code": 6020,
-      "kind": "guard_false",
-      "name": "RenounceRoleGuard2"
-    },
-    {
-      "code": 6021,
-      "kind": "guard_false",
-      "name": "TransferFromGuard5"
-    },
-    {
-      "code": 6022,
-      "kind": "guard_false",
-      "name": "SafeTransferFromGuard6"
-    },
-    {
-      "code": 6023,
-      "kind": "guard_false",
-      "name": "BurnGuard3"
+      "name": "ERC721InvalidOperator"
     }
   ],
   "events": [

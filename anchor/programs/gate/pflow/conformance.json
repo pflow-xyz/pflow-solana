@@ -28,6 +28,7 @@
           },
           "name": "StepEvent"
         },
+        "log": null,
         "marking": {
           "done": 1,
           "lock": 0,
@@ -63,8 +64,9 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": null,
         "marking": null,
-        "result": "NotEnabled"
+        "result": "PflowInhibited"
       },
       "recomputed": {},
       "transition": "step"
@@ -93,8 +95,9 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": null,
         "marking": null,
-        "result": "NotEnabled"
+        "result": "PflowInsufficientTokens"
       },
       "recomputed": {},
       "transition": "step"
@@ -129,6 +132,7 @@
           },
           "name": "StepEvent"
         },
+        "log": null,
         "marking": {
           "done": 1,
           "lock": 0,
@@ -170,6 +174,7 @@
           },
           "name": "StepEvent"
         },
+        "log": null,
         "marking": {
           "done": 1,
           "lock": 0,
@@ -205,8 +210,9 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": null,
         "marking": null,
-        "result": "NotEnabled"
+        "result": "PflowInsufficientTokens"
       },
       "recomputed": {},
       "transition": "pair"
@@ -235,8 +241,9 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": null,
         "marking": null,
-        "result": "CapacityExceeded"
+        "result": "PflowCapacityExceeded"
       },
       "recomputed": {},
       "transition": "pair"
@@ -269,6 +276,7 @@
           },
           "name": "CycleEvent"
         },
+        "log": null,
         "marking": {
           "done": 0,
           "lock": 0,
@@ -304,8 +312,9 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": null,
         "marking": null,
-        "result": "CapacityExceeded"
+        "result": "PflowCapacityExceeded"
       },
       "recomputed": {},
       "transition": "refill"
@@ -321,8 +330,9 @@
       },
       "name": "gate-negative-tokens",
       "net": "pflow-cel/Gate",
+      "not_a_call": "malformed_marking",
       "transition": "refill",
-      "why": "marking_in: malformed_marking at ready: in: want a non-negative integer"
+      "why": "not a call: malformed_marking"
     }
   ],
   "suite": "pflow-cel/conformance.json@4",
