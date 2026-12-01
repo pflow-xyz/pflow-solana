@@ -107,6 +107,40 @@ pub fn vectors() -> Result<Value, String> {
     serde_json::from_str(VECTORS).map_err(|e| format!("testdata/conformance.json: {e}"))
 }
 
+/// The sections of the vectors that belong to one net.
+const NET_SECTIONS: [&str; 3] = ["guards", "initial_markings", "firings"];
+
+/// One net's slice of the vectors, byte for byte as pflow-rs's
+/// `conformance_split` cuts it (and `bazel/tools/conformance_split.rs`
+/// here, which calls this): the file's `version`, that net under `nets`,
+/// and the guards, initial markings and firings whose `net` it is, in file
+/// order; pretty-printed with sorted keys and a final newline. A program's
+/// `pflow/conformance.json` names its slices' sha256s, not the whole
+/// file's, so a change to one net's vectors changes one program's file
+/// (Bazel's per-standard targets, docs/bazel.md).
+pub fn slice(vectors: &Value, net: &str) -> Result<String, String> {
+    let nets = vectors["nets"].as_object().ok_or("no \"nets\" object")?;
+    let entry = nets
+        .get(net)
+        .ok_or_else(|| format!("no net {net} in the vectors"))?;
+    let mut s = Map::new();
+    s.insert("version".into(), vectors["version"].clone());
+    s.insert("nets".into(), json!({ net: entry }));
+    for section in NET_SECTIONS {
+        let entries: Vec<Value> = vectors[section]
+            .as_array()
+            .ok_or_else(|| format!("no {section:?} array"))?
+            .iter()
+            .filter(|e| e["net"].as_str() == Some(net))
+            .cloned()
+            .collect();
+        s.insert(section.into(), Value::Array(entries));
+    }
+    let mut text = serde_json::to_string_pretty(&Value::Object(s)).map_err(|e| e.to_string())?;
+    text.push('\n');
+    Ok(text)
+}
+
 /// The suite, as a realization manifest names it.
 pub fn suite() -> String {
     let v = vectors().ok();
@@ -616,9 +650,13 @@ pub fn cases(plan: &Plan, schema: &Schema) -> Result<Option<(String, Vec<Case>)>
             problems.join("\n")
         ));
     }
+    let mut slices = Map::new();
+    for n in &nets {
+        slices.insert(n.clone(), json!(sha256_hex(slice(&v, n)?.as_bytes())));
+    }
     let doc = json!({
         "suite": suite(),
-        "vectors_sha256": VECTORS_SHA256,
+        "slices_sha256": slices,
         "cases": out,
     });
     let mut s = serde_json::to_string_pretty(&doc).unwrap();

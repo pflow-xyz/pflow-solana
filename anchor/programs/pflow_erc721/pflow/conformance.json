@@ -2129,6 +2129,8 @@
       "transition": "burn"
     }
   ],
-  "suite": "pflow-cel/conformance.json@4",
-  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
+  "slices_sha256": {
+    "pflow/ERC721": "67b05d9c40bd5c97f4679d119dc8bdd3b32af6ad00d88055ed4ef4e6c2cbf08f"
+  },
+  "suite": "pflow-cel/conformance.json@4"
 }

@@ -2396,6 +2396,8 @@
       "transition": "approveAndCall"
     }
   ],
-  "suite": "pflow-cel/conformance.json@4",
-  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
+  "slices_sha256": {
+    "pflow/ERC1363": "4ecad86a75279c473a5e3daa4be9a9e792e44081b18adcbafe4a3bc42d1b8ced"
+  },
+  "suite": "pflow-cel/conformance.json@4"
 }

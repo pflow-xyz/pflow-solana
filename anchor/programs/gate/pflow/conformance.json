@@ -335,6 +335,8 @@
       "why": "not a call: malformed_marking"
     }
   ],
-  "suite": "pflow-cel/conformance.json@4",
-  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
+  "slices_sha256": {
+    "pflow-cel/Gate": "62f069c52ab54fe11770f675091a577537022e5a8304d7155f7bd2657c3a1ce4"
+  },
+  "suite": "pflow-cel/conformance.json@4"
 }

@@ -1,0 +1,19 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -7,7 +7,15 @@
+ use std::process::Command;
+ 
+ pub fn source_dir() -> PathBuf {
+-    Path::new(env!("CARGO_MANIFEST_DIR")).join("openssl")
++    // Patched for Bazel (pflow-solana's bazel/patches): rules_rust compiles
++    // this crate in one sandbox and runs openssl-sys's build script, which
++    // calls this, in another, so CARGO_MANIFEST_DIR is gone by then.
++    // MODULE.bazel's annotation on openssl-sys hands in OpenSSL's Configure,
++    // whose directory is the source tree.
++    match env::var_os("PFLOW_OPENSSL_CONFIGURE") {
++        Some(c) => Path::new(&c).parent().unwrap().to_path_buf(),
++        None => Path::new(env!("CARGO_MANIFEST_DIR")).join("openssl"),
++    }
+ }
+ 
+ pub fn version() -> &'static str {

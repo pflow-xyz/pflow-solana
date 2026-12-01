@@ -681,6 +681,8 @@
       "transition": "renounceRole"
     }
   ],
-  "suite": "pflow-cel/conformance.json@4",
-  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
+  "slices_sha256": {
+    "pflow/AccessControlEnumerable": "061d4cdfbd86fdb10a6ca47d23a512f91cca355a7a13a4ec72fd25fe552bbe73"
+  },
+  "suite": "pflow-cel/conformance.json@4"
 }

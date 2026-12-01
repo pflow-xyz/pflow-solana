@@ -1847,6 +1847,8 @@
       "transition": "permit"
     }
   ],
-  "suite": "pflow-cel/conformance.json@4",
-  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
+  "slices_sha256": {
+    "pflow/ERC2612": "892be7c47b227bf5e09a4462c0e9e6432d5dbee5ebe2200e8d3d27499e2933ea"
+  },
+  "suite": "pflow-cel/conformance.json@4"
 }

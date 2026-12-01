@@ -1613,6 +1613,8 @@
       "transition": "transfer"
     }
   ],
-  "suite": "pflow-cel/conformance.json@4",
-  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
+  "slices_sha256": {
+    "pflow/ERC20": "20ca980a3d06e4a5f2259f917fcf5d7cb03c3b7a81b35431e639e937664ba3dc"
+  },
+  "suite": "pflow-cel/conformance.json@4"
 }

@@ -1,0 +1,61 @@
+# The Anchor (Solana) backend over the canonical standards, one row per
+# standard (anchor.bzl's anchor_row; docs/bazel.md):
+#
+#   //backends/anchor:<Name>_codegen       the generator's program
+#   //backends/anchor:<Name>_codegen_test  == the committed anchor/programs/<crate>
+#   //backends/anchor:<Name>_build         <crate>.so (cargo-build-sbf; NOT hermetic)
+#   //backends/anchor:<Name>_test          the LiteSVM parity trace
+#   //backends/anchor:<Name>_conformance   its slice of the conformance vectors
+#   //backends/anchor:<Name>_verify        all of them
+#
+# Every target is tagged std:<Name> and backend:anchor, so
+# `bazel test //... --test_tag_filters=std:ERC20` is one row.
+
+load("@rules_rust//rust:defs.bzl", "rust_binary")
+load(":anchor.bzl", "anchor_row", "sbf_build")
+load("//bazel:programs.bzl", "LEGACY_NETS", "STANDARDS", "net_slug", "standard_id")
+
+package(default_visibility = ["//visibility:public"])
+
+# (net id, slice name): pflow/ERC20 -> ERC20, go-pflow/ERC20Token -> go_pflow_ERC20Token.
+_NETS = [(standard_id(s), s) for s in STANDARDS] + [(n, net_slug(n)) for n in LEGACY_NETS]
+
+# testdata/conformance.json cut into one slice per net (vectors/<name>.json),
+# each the bytes a program's pflow/conformance.json names by sha256. Fails
+# when the file's nets and pflow-rs's standards.bzl (STANDARDS + LEGACY_NETS,
+# at the pinned rev) differ.
+genrule(
+    name = "split",
+    srcs = ["//:testdata/conformance.json"],
+    outs = ["vectors/%s.json" % p for _, p in _NETS],
+    cmd = "$(execpath //bazel/tools:conformance_split) $(location //:testdata/conformance.json) " +
+          " ".join(["'%s=$(location vectors/%s.json)'" % (n, p) for n, p in _NETS]),
+    tools = ["//bazel/tools:conformance_split"],
+)
+
+# The LiteSVM harness, one binary for every row's _test and _conformance.
+rust_binary(
+    name = "harness",
+    srcs = ["harness_main.rs"],
+    edition = "2021",
+    deps = [
+        "//:pflow_harness",
+        "@anchor_crates//:serde_json",
+        "@anchor_crates//:sha2",
+    ],
+)
+
+# The mock receiver hook (anchor/receiver, generated): every program's tests
+# load it beside the program.
+sbf_build(
+    name = "receiver_build",
+    files = {
+        "Cargo.toml": "//:anchor/receiver/Cargo.toml",
+        "src/lib.rs": "//:anchor/receiver/src/lib.rs",
+    },
+    lib = "pflow_receiver",
+    member = "receiver",
+    tags = ["backend:anchor"],
+)
+
+[anchor_row(s) for s in STANDARDS]

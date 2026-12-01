@@ -41,4 +41,57 @@ jobs:
             .
             anchor
       - run: ./scripts/install-toolchain.sh
-      - run: make verify
+      - run: make verify BAZEL=none
+
+  # The Bazel graph (docs/bazel.md): one row per canonical standard, the
+  # generator's program, its .so from cargo-build-sbf, the LiteSVM parity
+  # trace and its slice of the conformance vectors. crate_universe reads the
+  # two Cargo.locks; fails if MODULE.bazel.lock is stale. The cargo-build-sbf
+  # actions use the pinned Solana toolchain in $HOME (not hermetic; never
+  # remotely cached), hence the same toolchain cache as `verify`.
+  bazel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      NO_DNA: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/bin
+            ~/.local/share/solana
+            ~/.cache/solana
+          key: solana-${{ hashFiles('toolchain.env') }}
+      - run: ./scripts/install-toolchain.sh
+      - uses: bazel-contrib/setup-bazel@0.19.0
+        with:
+          bazelisk-cache: true
+          disk-cache: true
+          repository-cache: true
+      # The shared bazel-remote cache, as go-pflow, pflow-rs and
+      # pflow-cosmwasm wire it: read-only unless a trusted push; no secret
+      # means a plain local build.
+      - name: Configure Bazel remote cache
+        env:
+          CACHE_USER: ${{ secrets.BAZEL_REMOTE_CACHE_USERNAME }}
+          CACHE_PASSWORD: ${{ secrets.BAZEL_REMOTE_CACHE_PASSWORD }}
+        run: |
+          if [ -z "$CACHE_PASSWORD" ]; then
+            echo "No remote-cache secret available: building without --config=remote."
+            echo "BAZEL_REMOTE=" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          umask 077
+          cat > "$HOME/.netrc" <<EOF
+          machine bazel.stackdump.com
+          login $CACHE_USER
+          password $CACHE_PASSWORD
+          EOF
+          FLAGS="--config=remote"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            FLAGS="$FLAGS --remote_upload_local_results"
+          fi
+          echo "BAZEL_REMOTE=$FLAGS" >> "$GITHUB_ENV"
+      - name: bazel test //...
+        run: bazel test --lockfile_mode=error $BAZEL_REMOTE //...

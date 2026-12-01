@@ -2353,6 +2353,8 @@
       "transition": "burnBatch"
     }
   ],
-  "suite": "pflow-cel/conformance.json@4",
-  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
+  "slices_sha256": {
+    "pflow/ERC1155": "0aa0b1b43f1e69f73fb53798a9fc1bca5beaf10fc034fe6fad492ce020fe5ac5"
+  },
+  "suite": "pflow-cel/conformance.json@4"
 }

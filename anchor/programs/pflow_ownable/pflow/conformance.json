@@ -369,6 +369,8 @@
       "transition": "renounceOwnership"
     }
   ],
-  "suite": "pflow-cel/conformance.json@4",
-  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
+  "slices_sha256": {
+    "pflow/Ownable": "43939d2b7bb9a18a8e1fbb7794f59cebb6ed88261e345fcd8ee6a00a493c1e62"
+  },
+  "suite": "pflow-cel/conformance.json@4"
 }

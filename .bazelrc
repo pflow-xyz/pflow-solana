@@ -1,0 +1,42 @@
+# Bzlmod only (no legacy WORKSPACE), as in go-pflow.
+common --enable_bzlmod
+common --noenable_workspace
+# MODULE.bazel isolates this repo's crate_universe (`use_extension(...,
+# isolate = True)`) from pflow-rs's: both name theirs `crates`, and pflow-rs's
+# carries no `lockfile`, which rules_rust requires of a non-root module.
+common --experimental_isolated_extension_usages
+
+# Quieter, more useful output.
+build --show_timestamps
+test --test_output=errors
+test --test_summary=terse
+
+# Keep building independent targets after a failure so we see the full picture.
+build --keep_going
+test --keep_going
+
+# Local cache so repeated builds are fast (one per repo).
+build --disk_cache=~/.cache/bazel-disk/pflow-solana
+
+# Actions see a fixed PATH, not the caller's.
+build --incompatible_strict_action_env
+
+# A shared laptop (gir: 8 cores, 31 GB, other builds beside this one): cap
+# Bazel's share. Opt in with --config=gir, or `build --config=gir` in
+# user.bazelrc (ignored by git). gir also runs pflow-cosmwasm's Bazel builds
+# and val's cargo runs, hence 4 jobs.
+build:gir --jobs=4
+build:gir --local_resources=memory=HOST_RAM*.3
+build:gir --local_resources=cpu=HOST_CPUS*.5
+
+# Shared remote cache (opt-in: `bazel test --config=remote //...`), as in
+# go-pflow. Auth is read from ~/.netrc (machine bazel.stackdump.com); NEVER
+# commit credentials. Read-only by default so a non-sandboxed local result can
+# never poison the shared cache; only trusted CI pushes add
+# --remote_upload_local_results. The cargo-build-sbf actions are tagged
+# no-remote, so they are never uploaded either way.
+build:remote --remote_cache=https://bazel.stackdump.com
+build:remote --remote_local_fallback
+build:remote --noremote_upload_local_results
+
+try-import %workspace%/user.bazelrc
