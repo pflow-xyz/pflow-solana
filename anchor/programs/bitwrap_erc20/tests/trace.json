@@ -1,0 +1,7227 @@
+{
+  "addresses": [
+    "k0",
+    "k1",
+    "k2",
+    "k3"
+  ],
+  "authority": "k0",
+  "ids": [
+    1,
+    2,
+    3
+  ],
+  "initial": {
+    "allowances": {},
+    "balances": {},
+    "totalSupply": 0
+  },
+  "program": "bitwrap_erc20",
+  "schema": "bitwrap_erc20",
+  "steps": [
+    {
+      "action": "mint",
+      "args": {
+        "amount": "0",
+        "to": "k0"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "allowances": {},
+        "balances": {},
+        "totalSupply": 0
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k0"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "allowances": {},
+        "balances": {},
+        "totalSupply": 0
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1000",
+        "to": "k1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1000,
+        "caller": "k0",
+        "seq": 1,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {},
+        "balances": {
+          "k1": 1000
+        },
+        "totalSupply": 1000
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "3",
+        "to": "k3"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 3,
+        "caller": "k0",
+        "seq": 2,
+        "to": "k3"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {},
+        "balances": {
+          "k1": 1000,
+          "k3": 3
+        },
+        "totalSupply": 1003
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "5",
+        "to": "k1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 5,
+        "caller": "k0",
+        "seq": 3,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {},
+        "balances": {
+          "k1": 1005,
+          "k3": 3
+        },
+        "totalSupply": 1008
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "seq": 4,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {},
+        "balances": {
+          "k1": 1006,
+          "k3": 3
+        },
+        "totalSupply": 1009
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k1"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "allowances": {},
+        "balances": {
+          "k1": 1006,
+          "k3": 3
+        },
+        "totalSupply": 1009
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "1",
+        "owner": "k1",
+        "spender": "k2"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 1,
+        "caller": "k1",
+        "owner": "k1",
+        "seq": 5,
+        "spender": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k1,k2": 1
+        },
+        "balances": {
+          "k1": 1006,
+          "k3": 3
+        },
+        "totalSupply": 1009
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "10",
+        "from": "zero",
+        "to": "k0"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferGuard0",
+      "state": {
+        "allowances": {
+          "k1,k2": 1
+        },
+        "balances": {
+          "k1": 1006,
+          "k3": 3
+        },
+        "totalSupply": 1009
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k2",
+        "to": "k1"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "allowances": {
+          "k1,k2": 1
+        },
+        "balances": {
+          "k1": 1006,
+          "k3": 3
+        },
+        "totalSupply": 1009
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "3",
+        "to": "k2"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 3,
+        "caller": "k0",
+        "seq": 6,
+        "to": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k1,k2": 1
+        },
+        "balances": {
+          "k1": 1006,
+          "k2": 3,
+          "k3": 3
+        },
+        "totalSupply": 1012
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "2",
+        "owner": "k3",
+        "spender": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 2,
+        "caller": "k0",
+        "owner": "k3",
+        "seq": 7,
+        "spender": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k1,k2": 1,
+          "k3,k0": 2
+        },
+        "balances": {
+          "k1": 1006,
+          "k2": 3,
+          "k3": 3
+        },
+        "totalSupply": 1012
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k2",
+        "to": "k1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferFromGuard1",
+      "state": {
+        "allowances": {
+          "k1,k2": 1,
+          "k3,k0": 2
+        },
+        "balances": {
+          "k1": 1006,
+          "k2": 3,
+          "k3": 3
+        },
+        "totalSupply": 1012
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "1",
+        "owner": "k3",
+        "spender": "k1"
+      },
+      "caller": "k3",
+      "event": {
+        "amount": 1,
+        "caller": "k3",
+        "owner": "k3",
+        "seq": 8,
+        "spender": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k1,k2": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k1": 1006,
+          "k2": 3,
+          "k3": 3
+        },
+        "totalSupply": 1012
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "10",
+        "to": "k1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "allowances": {
+          "k1,k2": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k1": 1006,
+          "k2": 3,
+          "k3": 3
+        },
+        "totalSupply": 1012
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "5",
+        "from": "k0",
+        "to": "k2"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "allowances": {
+          "k1,k2": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k1": 1006,
+          "k2": 3,
+          "k3": 3
+        },
+        "totalSupply": 1012
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "2",
+        "to": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 2,
+        "caller": "k0",
+        "seq": 9,
+        "to": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k1,k2": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 2,
+          "k1": 1006,
+          "k2": 3,
+          "k3": 3
+        },
+        "totalSupply": 1014
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1000",
+        "from": "k2"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "allowances": {
+          "k1,k2": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 2,
+          "k1": 1006,
+          "k2": 3,
+          "k3": 3
+        },
+        "totalSupply": 1014
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "0",
+        "from": "k3",
+        "to": "k2"
+      },
+      "caller": "k3",
+      "event": {
+        "amount": 0,
+        "caller": "k3",
+        "from": "k3",
+        "seq": 10,
+        "to": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k1,k2": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 2,
+          "k1": 1006,
+          "k2": 3,
+          "k3": 3
+        },
+        "totalSupply": 1014
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "10",
+        "from": "k3",
+        "to": "k1"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferGuard0",
+      "state": {
+        "allowances": {
+          "k1,k2": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 2,
+          "k1": 1006,
+          "k2": 3,
+          "k3": 3
+        },
+        "totalSupply": 1014
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "1",
+        "owner": "k1",
+        "spender": "k3"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 1,
+        "caller": "k1",
+        "owner": "k1",
+        "seq": 11,
+        "spender": "k3"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k1,k2": 1,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 2,
+          "k1": 1006,
+          "k2": 3,
+          "k3": 3
+        },
+        "totalSupply": 1014
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "3",
+        "from": "k3"
+      },
+      "caller": "k3",
+      "event": {
+        "amount": 3,
+        "caller": "k3",
+        "from": "k3",
+        "seq": 12
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k1,k2": 1,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 2,
+          "k1": 1006,
+          "k2": 3
+        },
+        "totalSupply": 1011
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k1",
+        "to": "zero"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "TransferFromGuard1",
+      "state": {
+        "allowances": {
+          "k1,k2": 1,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 2,
+          "k1": 1006,
+          "k2": 3
+        },
+        "totalSupply": 1011
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "5",
+        "to": "k0"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "allowances": {
+          "k1,k2": 1,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 2,
+          "k1": 1006,
+          "k2": 3
+        },
+        "totalSupply": 1011
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "2",
+        "from": "k1",
+        "to": "k1"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 2,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 13,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k1,k2": 1,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 2,
+          "k1": 1006,
+          "k2": 3
+        },
+        "totalSupply": 1011
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "1",
+        "from": "k0",
+        "to": "k3"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "from": "k0",
+        "seq": 14,
+        "to": "k3"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k1,k2": 1,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 1006,
+          "k2": 3,
+          "k3": 1
+        },
+        "totalSupply": 1011
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "1000",
+        "owner": "k1",
+        "spender": "k2"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 1000,
+        "caller": "k1",
+        "owner": "k1",
+        "seq": 15,
+        "spender": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 1006,
+          "k2": 3,
+          "k3": 1
+        },
+        "totalSupply": 1011
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "50",
+        "from": "k0",
+        "to": "k0"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferGuard0",
+      "state": {
+        "allowances": {
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 1006,
+          "k2": 3,
+          "k3": 1
+        },
+        "totalSupply": 1011
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "seq": 16,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 1007,
+          "k2": 3,
+          "k3": 1
+        },
+        "totalSupply": 1012
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "3",
+        "to": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 3,
+        "caller": "k0",
+        "seq": 17,
+        "to": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1007,
+          "k2": 3,
+          "k3": 1
+        },
+        "totalSupply": 1015
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "0",
+        "to": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 0,
+        "caller": "k0",
+        "seq": 18,
+        "to": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1007,
+          "k2": 3,
+          "k3": 1
+        },
+        "totalSupply": 1015
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "0",
+        "from": "k1",
+        "to": "k2"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 0,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 19,
+        "to": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1007,
+          "k2": 3,
+          "k3": 1
+        },
+        "totalSupply": 1015
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "50",
+        "from": "k3",
+        "to": "k2"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferGuard0",
+      "state": {
+        "allowances": {
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1007,
+          "k2": 3,
+          "k3": 1
+        },
+        "totalSupply": 1015
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k2",
+        "to": "k2"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferFromGuard1",
+      "state": {
+        "allowances": {
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1007,
+          "k2": 3,
+          "k3": 1
+        },
+        "totalSupply": 1015
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1000",
+        "from": "k3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "allowances": {
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1007,
+          "k2": 3,
+          "k3": 1
+        },
+        "totalSupply": 1015
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k0",
+        "to": "k1"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferFromGuard1",
+      "state": {
+        "allowances": {
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1007,
+          "k2": 3,
+          "k3": 1
+        },
+        "totalSupply": 1015
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "5",
+        "from": "k2"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "allowances": {
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1007,
+          "k2": 3,
+          "k3": 1
+        },
+        "totalSupply": 1015
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "50",
+        "owner": "k0",
+        "spender": "k3"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 50,
+        "caller": "k2",
+        "owner": "k0",
+        "seq": 20,
+        "spender": "k3"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k3": 50,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1007,
+          "k2": 3,
+          "k3": 1
+        },
+        "totalSupply": 1015
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "10",
+        "to": "k1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 10,
+        "caller": "k0",
+        "seq": 21,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k3": 50,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1017,
+          "k2": 3,
+          "k3": 1
+        },
+        "totalSupply": 1025
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "1000",
+        "owner": "k3",
+        "spender": "k2"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 1000,
+        "caller": "k2",
+        "owner": "k3",
+        "seq": 22,
+        "spender": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k3": 50,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1017,
+          "k2": 3,
+          "k3": 1
+        },
+        "totalSupply": 1025
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "10",
+        "owner": "k1",
+        "spender": "k0"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 10,
+        "caller": "k1",
+        "owner": "k1",
+        "seq": 23,
+        "spender": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1017,
+          "k2": 3,
+          "k3": 1
+        },
+        "totalSupply": 1025
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "2",
+        "from": "k1",
+        "to": "k2"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 2,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 24,
+        "to": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1015,
+          "k2": 5,
+          "k3": 1
+        },
+        "totalSupply": 1025
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "1",
+        "from": "zero",
+        "to": "k3"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferGuard0",
+      "state": {
+        "allowances": {
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1015,
+          "k2": 5,
+          "k3": 1
+        },
+        "totalSupply": 1025
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1000",
+        "from": "k2"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "allowances": {
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1015,
+          "k2": 5,
+          "k3": 1
+        },
+        "totalSupply": 1025
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "10",
+        "from": "k2",
+        "to": "k3"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "allowances": {
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1015,
+          "k2": 5,
+          "k3": 1
+        },
+        "totalSupply": 1025
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "2",
+        "owner": "k0",
+        "spender": "k1"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 2,
+        "caller": "k2",
+        "owner": "k0",
+        "seq": 25,
+        "spender": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1015,
+          "k2": 5,
+          "k3": 1
+        },
+        "totalSupply": 1025
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k1"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1015,
+          "k2": 5,
+          "k3": 1
+        },
+        "totalSupply": 1025
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "0",
+        "owner": "k1",
+        "spender": "k2"
+      },
+      "caller": "k3",
+      "event": {
+        "amount": 0,
+        "caller": "k3",
+        "owner": "k1",
+        "seq": 26,
+        "spender": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1015,
+          "k2": 5,
+          "k3": 1
+        },
+        "totalSupply": 1025
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "1",
+        "owner": "k1",
+        "spender": "k1"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 1,
+        "caller": "k1",
+        "owner": "k1",
+        "seq": 27,
+        "spender": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1015,
+          "k2": 5,
+          "k3": 1
+        },
+        "totalSupply": 1025
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k3"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 1,
+        "caller": "k1",
+        "from": "k3",
+        "seq": 28
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1015,
+          "k2": 5
+        },
+        "totalSupply": 1024
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k2"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1015,
+          "k2": 5
+        },
+        "totalSupply": 1024
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1000",
+        "from": "k2",
+        "to": "k0"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1015,
+          "k2": 5
+        },
+        "totalSupply": 1024
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "10",
+        "to": "k1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 10,
+        "caller": "k0",
+        "seq": 29,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1025,
+          "k2": 5
+        },
+        "totalSupply": 1034
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "1",
+        "from": "k0",
+        "to": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "from": "k0",
+        "seq": 30,
+        "to": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1025,
+          "k2": 5
+        },
+        "totalSupply": 1034
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "10",
+        "from": "k0"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1025,
+          "k2": 5
+        },
+        "totalSupply": 1034
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "50",
+        "owner": "k0",
+        "spender": "k2"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 50,
+        "caller": "k1",
+        "owner": "k0",
+        "seq": 31,
+        "spender": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1025,
+          "k2": 5
+        },
+        "totalSupply": 1034
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "2",
+        "owner": "k2",
+        "spender": "k2"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 2,
+        "caller": "k2",
+        "owner": "k2",
+        "seq": 32,
+        "spender": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 1025,
+          "k2": 5
+        },
+        "totalSupply": 1034
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1000",
+        "from": "k1"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 1000,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 33
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 25,
+          "k2": 5
+        },
+        "totalSupply": 34
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "50",
+        "from": "k3",
+        "to": "k0"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 25,
+          "k2": 5
+        },
+        "totalSupply": 34
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "1",
+        "from": "k3",
+        "to": "k1"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 25,
+          "k2": 5
+        },
+        "totalSupply": 34
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1000",
+        "from": "k2",
+        "to": "k2"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 25,
+          "k2": 5
+        },
+        "totalSupply": 34
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "0",
+        "to": "k1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 0,
+        "caller": "k0",
+        "seq": 34,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 25,
+          "k2": 5
+        },
+        "totalSupply": 34
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "2",
+        "to": "k2"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 2,
+        "caller": "k0",
+        "seq": 35,
+        "to": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 25,
+          "k2": 7
+        },
+        "totalSupply": 36
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "50",
+        "owner": "k2",
+        "spender": "k0"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 50,
+        "caller": "k2",
+        "owner": "k2",
+        "seq": 36,
+        "spender": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 50,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 25,
+          "k2": 7
+        },
+        "totalSupply": 36
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "2",
+        "from": "k2",
+        "to": "k3"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 2,
+        "caller": "k2",
+        "from": "k2",
+        "seq": 37,
+        "to": "k3"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 50,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 25,
+          "k2": 5,
+          "k3": 2
+        },
+        "totalSupply": 36
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "0",
+        "from": "k1"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 0,
+        "caller": "k2",
+        "from": "k1",
+        "seq": 38
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 50,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 25,
+          "k2": 5,
+          "k3": 2
+        },
+        "totalSupply": 36
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "50",
+        "from": "k3",
+        "to": "k3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 50,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 25,
+          "k2": 5,
+          "k3": 2
+        },
+        "totalSupply": 36
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "10",
+        "from": "k0"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 50,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 25,
+          "k2": 5,
+          "k3": 2
+        },
+        "totalSupply": 36
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k2"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "seq": 39,
+        "to": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 50,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 25,
+          "k2": 6,
+          "k3": 2
+        },
+        "totalSupply": 37
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "3",
+        "from": "k0",
+        "to": "k0"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferFromGuard1",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 50,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 25,
+          "k2": 6,
+          "k3": 2
+        },
+        "totalSupply": 37
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "5",
+        "from": "k0",
+        "to": "k3"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 50,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 25,
+          "k2": 6,
+          "k3": 2
+        },
+        "totalSupply": 37
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k1"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 1,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 40
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 50,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 24,
+          "k2": 6,
+          "k3": 2
+        },
+        "totalSupply": 36
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k3",
+        "to": "k3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferFromGuard1",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 50,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 24,
+          "k2": 6,
+          "k3": 2
+        },
+        "totalSupply": 36
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "10",
+        "from": "k0"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 50,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 24,
+          "k2": 6,
+          "k3": 2
+        },
+        "totalSupply": 36
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "0",
+        "from": "k2"
+      },
+      "caller": "k3",
+      "event": {
+        "amount": 0,
+        "caller": "k3",
+        "from": "k2",
+        "seq": 41
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 50,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 24,
+          "k2": 6,
+          "k3": 2
+        },
+        "totalSupply": 36
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "10",
+        "from": "k0"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 10,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 50,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 24,
+          "k2": 6,
+          "k3": 2
+        },
+        "totalSupply": 36
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "10",
+        "owner": "k1",
+        "spender": "k0"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 10,
+        "caller": "k1",
+        "owner": "k1",
+        "seq": 42,
+        "spender": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 50,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 24,
+          "k2": 6,
+          "k3": 2
+        },
+        "totalSupply": 36
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "0",
+        "owner": "k2",
+        "spender": "k0"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 0,
+        "caller": "k2",
+        "owner": "k2",
+        "seq": 43,
+        "spender": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 50,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 24,
+          "k2": 6,
+          "k3": 2
+        },
+        "totalSupply": 36
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "1",
+        "from": "k0",
+        "to": "k2"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "from": "k0",
+        "seq": 44,
+        "to": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 50,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 3,
+          "k1": 24,
+          "k2": 7,
+          "k3": 2
+        },
+        "totalSupply": 36
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "50",
+        "owner": "k2",
+        "spender": "k0"
+      },
+      "caller": "k3",
+      "event": {
+        "amount": 50,
+        "caller": "k3",
+        "owner": "k2",
+        "seq": 45,
+        "spender": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 2,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 3,
+          "k1": 24,
+          "k2": 7,
+          "k3": 2
+        },
+        "totalSupply": 36
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "1",
+        "owner": "k2",
+        "spender": "k3"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "owner": "k2",
+        "seq": 46,
+        "spender": "k3"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 2,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 3,
+          "k1": 24,
+          "k2": 7,
+          "k3": 2
+        },
+        "totalSupply": 36
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "5",
+        "from": "k2"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 5,
+        "caller": "k2",
+        "from": "k2",
+        "seq": 47
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 2,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 3,
+          "k1": 24,
+          "k2": 2,
+          "k3": 2
+        },
+        "totalSupply": 31
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "3",
+        "from": "zero",
+        "to": "k0"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 2,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 3,
+          "k1": 24,
+          "k2": 2,
+          "k3": 2
+        },
+        "totalSupply": 31
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "1",
+        "from": "k0",
+        "to": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "from": "k0",
+        "seq": 48,
+        "to": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 2,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 3,
+          "k1": 24,
+          "k2": 2,
+          "k3": 2
+        },
+        "totalSupply": 31
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "10",
+        "owner": "k2",
+        "spender": "k2"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 10,
+        "caller": "k2",
+        "owner": "k2",
+        "seq": 49,
+        "spender": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 12,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 3,
+          "k1": 24,
+          "k2": 2,
+          "k3": 2
+        },
+        "totalSupply": 31
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k1",
+        "to": "k0"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 1,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 50,
+        "to": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 12,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 4,
+          "k1": 23,
+          "k2": 2,
+          "k3": 2
+        },
+        "totalSupply": 31
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "3",
+        "from": "k1",
+        "to": "k0"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 3,
+        "caller": "k2",
+        "from": "k1",
+        "seq": 51,
+        "to": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 12,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 7,
+          "k1": 20,
+          "k2": 2,
+          "k3": 2
+        },
+        "totalSupply": 31
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "5",
+        "from": "k2",
+        "to": "k2"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 12,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 7,
+          "k1": 20,
+          "k2": 2,
+          "k3": 2
+        },
+        "totalSupply": 31
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "1000",
+        "owner": "k2",
+        "spender": "k2"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 1000,
+        "caller": "k2",
+        "owner": "k2",
+        "seq": 52,
+        "spender": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 7,
+          "k1": 20,
+          "k2": 2,
+          "k3": 2
+        },
+        "totalSupply": 31
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k3"
+      },
+      "caller": "k3",
+      "event": {
+        "amount": 1,
+        "caller": "k3",
+        "from": "k3",
+        "seq": 53
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 7,
+          "k1": 20,
+          "k2": 2,
+          "k3": 1
+        },
+        "totalSupply": 30
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k0"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 7,
+          "k1": 20,
+          "k2": 2,
+          "k3": 1
+        },
+        "totalSupply": 30
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "50",
+        "from": "zero",
+        "to": "k1"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 7,
+          "k1": 20,
+          "k2": 2,
+          "k3": 1
+        },
+        "totalSupply": 30
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "1000",
+        "from": "k0",
+        "to": "k3"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 7,
+          "k1": 20,
+          "k2": 2,
+          "k3": 1
+        },
+        "totalSupply": 30
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "5",
+        "from": "k0",
+        "to": "k2"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferFromGuard1",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 7,
+          "k1": 20,
+          "k2": 2,
+          "k3": 1
+        },
+        "totalSupply": 30
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "2",
+        "to": "k3"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 2,
+        "caller": "k0",
+        "seq": 54,
+        "to": "k3"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 7,
+          "k1": 20,
+          "k2": 2,
+          "k3": 3
+        },
+        "totalSupply": 32
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k2",
+        "to": "k1"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 1,
+        "caller": "k2",
+        "from": "k2",
+        "seq": 55,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1011,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 7,
+          "k1": 21,
+          "k2": 1,
+          "k3": 3
+        },
+        "totalSupply": 32
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "10",
+        "to": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 10,
+        "caller": "k0",
+        "seq": 56,
+        "to": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1011,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 17,
+          "k1": 21,
+          "k2": 1,
+          "k3": 3
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k2",
+        "to": "k0"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 1,
+        "caller": "k2",
+        "from": "k2",
+        "seq": 57,
+        "to": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 1,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 18,
+          "k1": 21,
+          "k3": 3
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "1",
+        "owner": "k3",
+        "spender": "k1"
+      },
+      "caller": "k3",
+      "event": {
+        "amount": 1,
+        "caller": "k3",
+        "owner": "k3",
+        "seq": 58,
+        "spender": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 2,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 18,
+          "k1": 21,
+          "k3": 3
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "2",
+        "from": "k3",
+        "to": "k2"
+      },
+      "caller": "k3",
+      "event": {
+        "amount": 2,
+        "caller": "k3",
+        "from": "k3",
+        "seq": 59,
+        "to": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 2,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 18,
+          "k1": 21,
+          "k2": 2,
+          "k3": 1
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "3",
+        "to": "k3"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 3,
+        "caller": "k0",
+        "seq": 60,
+        "to": "k3"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 2,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 18,
+          "k1": 21,
+          "k2": 2,
+          "k3": 4
+        },
+        "totalSupply": 45
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "50",
+        "from": "k2"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1001,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 2,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 18,
+          "k1": 21,
+          "k2": 2,
+          "k3": 4
+        },
+        "totalSupply": 45
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "10",
+        "owner": "k1",
+        "spender": "k2"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 10,
+        "caller": "k1",
+        "owner": "k1",
+        "seq": 61,
+        "spender": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 2,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 18,
+          "k1": 21,
+          "k2": 2,
+          "k3": 4
+        },
+        "totalSupply": 45
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k1"
+      },
+      "caller": "k3",
+      "event": {
+        "amount": 1,
+        "caller": "k3",
+        "from": "k1",
+        "seq": 62
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 2,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 18,
+          "k1": 20,
+          "k2": 2,
+          "k3": 4
+        },
+        "totalSupply": 44
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "0",
+        "from": "zero",
+        "to": "k1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 0,
+        "caller": "k0",
+        "from": "zero",
+        "seq": 63,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 2,
+          "k3,k2": 1000
+        },
+        "balances": {
+          "k0": 18,
+          "k1": 20,
+          "k2": 2,
+          "k3": 4
+        },
+        "totalSupply": 44
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k3",
+        "to": "k2"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 1,
+        "caller": "k2",
+        "from": "k3",
+        "seq": 64,
+        "to": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 2,
+          "k3,k2": 999
+        },
+        "balances": {
+          "k0": 18,
+          "k1": 20,
+          "k2": 3,
+          "k3": 3
+        },
+        "totalSupply": 44
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "1",
+        "owner": "zero",
+        "spender": "k3"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 1,
+        "caller": "k1",
+        "owner": "zero",
+        "seq": 65,
+        "spender": "k3"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 2,
+          "k3,k2": 999,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 18,
+          "k1": 20,
+          "k2": 3,
+          "k3": 3
+        },
+        "totalSupply": 44
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "1000",
+        "owner": "zero",
+        "spender": "k2"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 1000,
+        "caller": "k1",
+        "owner": "zero",
+        "seq": 66,
+        "spender": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 2,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 18,
+          "k1": 20,
+          "k2": 3,
+          "k3": 3
+        },
+        "totalSupply": 44
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "10",
+        "from": "k2",
+        "to": "k3"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k1": 2,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 18,
+          "k1": 20,
+          "k2": 3,
+          "k3": 3
+        },
+        "totalSupply": 44
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "2",
+        "from": "k3",
+        "to": "k2"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 2,
+        "caller": "k1",
+        "from": "k3",
+        "seq": 67,
+        "to": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 18,
+          "k1": 20,
+          "k2": 5,
+          "k3": 1
+        },
+        "totalSupply": 44
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "2",
+        "from": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 2,
+        "caller": "k0",
+        "from": "k0",
+        "seq": 68
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 16,
+          "k1": 20,
+          "k2": 5,
+          "k3": 1
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "1",
+        "from": "k3",
+        "to": "k0"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 1,
+        "caller": "k2",
+        "from": "k3",
+        "seq": 69,
+        "to": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 17,
+          "k1": 20,
+          "k2": 5
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "5",
+        "from": "k1",
+        "to": "k2"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 5,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 70,
+        "to": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 17,
+          "k1": 15,
+          "k2": 10
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "1",
+        "from": "k3",
+        "to": "k3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 17,
+          "k1": 15,
+          "k2": 10
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "0",
+        "from": "k3"
+      },
+      "caller": "k3",
+      "event": {
+        "amount": 0,
+        "caller": "k3",
+        "from": "k3",
+        "seq": 71
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 17,
+          "k1": 15,
+          "k2": 10
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "5",
+        "from": "k0",
+        "to": "k3"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 5,
+        "caller": "k0",
+        "from": "k0",
+        "seq": 72,
+        "to": "k3"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 12,
+          "k1": 15,
+          "k2": 10,
+          "k3": 5
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1000",
+        "from": "k0",
+        "to": "k1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 12,
+          "k1": 15,
+          "k2": 10,
+          "k3": 5
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "10",
+        "from": "k1",
+        "to": "k3"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 10,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 73,
+        "to": "k3"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 12,
+          "k1": 5,
+          "k2": 10,
+          "k3": 15
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1000",
+        "to": "k2"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 12,
+          "k1": 5,
+          "k2": 10,
+          "k3": 15
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "0",
+        "from": "k1"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 0,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 74
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 12,
+          "k1": 5,
+          "k2": 10,
+          "k3": 15
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "5",
+        "to": "k2"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 1,
+          "k3,k0": 2,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 12,
+          "k1": 5,
+          "k2": 10,
+          "k3": 15
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "5",
+        "owner": "k2",
+        "spender": "k3"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 5,
+        "caller": "k2",
+        "owner": "k2",
+        "seq": 75,
+        "spender": "k3"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 6,
+          "k3,k0": 2,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 12,
+          "k1": 5,
+          "k2": 10,
+          "k3": 15
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "1",
+        "owner": "k3",
+        "spender": "k0"
+      },
+      "caller": "k3",
+      "event": {
+        "amount": 1,
+        "caller": "k3",
+        "owner": "k3",
+        "seq": 76,
+        "spender": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1010,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 12,
+          "k1": 5,
+          "k2": 10,
+          "k3": 15
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "2",
+        "from": "k2",
+        "to": "k0"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 2,
+        "caller": "k2",
+        "from": "k2",
+        "seq": 77,
+        "to": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1008,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 14,
+          "k1": 5,
+          "k2": 8,
+          "k3": 15
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k3",
+        "to": "k1"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "TransferFromGuard1",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1008,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 14,
+          "k1": 5,
+          "k2": 8,
+          "k3": 15
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "5",
+        "owner": "k2",
+        "spender": "k2"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 5,
+        "caller": "k2",
+        "owner": "k2",
+        "seq": 78,
+        "spender": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 14,
+          "k1": 5,
+          "k2": 8,
+          "k3": 15
+        },
+        "totalSupply": 42
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "from": "k0",
+        "seq": 79
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 5,
+          "k2": 8,
+          "k3": 15
+        },
+        "totalSupply": 41
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "1000",
+        "from": "k2",
+        "to": "k1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 5,
+          "k2": 8,
+          "k3": 15
+        },
+        "totalSupply": 41
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "3",
+        "from": "k3",
+        "to": "k0"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferFromGuard1",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 5,
+          "k2": 8,
+          "k3": 15
+        },
+        "totalSupply": 41
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "1",
+        "from": "k2",
+        "to": "zero"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferGuard1",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 5,
+          "k2": 8,
+          "k3": 15
+        },
+        "totalSupply": 41
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k2",
+        "to": "k0"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "TransferFromGuard1",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 5,
+          "k2": 8,
+          "k3": 15
+        },
+        "totalSupply": 41
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "10",
+        "from": "k3"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 10,
+        "caller": "k1",
+        "from": "k3",
+        "seq": 80
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 5,
+          "k2": 8,
+          "k3": 5
+        },
+        "totalSupply": 31
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "10",
+        "to": "k2"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 5,
+          "k2": 8,
+          "k3": 5
+        },
+        "totalSupply": 31
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "0",
+        "from": "k3"
+      },
+      "caller": "k3",
+      "event": {
+        "amount": 0,
+        "caller": "k3",
+        "from": "k3",
+        "seq": 81
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 5,
+          "k2": 8,
+          "k3": 5
+        },
+        "totalSupply": 31
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "0",
+        "to": "k3"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 5,
+          "k2": 8,
+          "k3": 5
+        },
+        "totalSupply": 31
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k3"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 5,
+          "k2": 8,
+          "k3": 5
+        },
+        "totalSupply": 31
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k1",
+        "to": "k0"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "TransferFromGuard1",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 5,
+          "k2": 8,
+          "k3": 5
+        },
+        "totalSupply": 31
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "50",
+        "from": "k3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 5,
+          "k2": 8,
+          "k3": 5
+        },
+        "totalSupply": 31
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "seq": 82,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 6,
+          "k2": 8,
+          "k3": 5
+        },
+        "totalSupply": 32
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "1",
+        "from": "k1",
+        "to": "k1"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 1,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 83,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 6,
+          "k2": 8,
+          "k3": 5
+        },
+        "totalSupply": 32
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "50",
+        "from": "k0",
+        "to": "k2"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 6,
+          "k2": 8,
+          "k3": 5
+        },
+        "totalSupply": 32
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "1000",
+        "from": "k1",
+        "to": "k1"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "TransferGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 6,
+          "k2": 8,
+          "k3": 5
+        },
+        "totalSupply": 32
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "1",
+        "from": "k1",
+        "to": "k3"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 1,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 84,
+        "to": "k3"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 5,
+          "k2": 8,
+          "k3": 6
+        },
+        "totalSupply": 32
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "50",
+        "from": "k2"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 5,
+          "k2": 8,
+          "k3": 6
+        },
+        "totalSupply": 32
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "2",
+        "from": "k1",
+        "to": "k1"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "TransferFromGuard1",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 5,
+          "k2": 8,
+          "k3": 6
+        },
+        "totalSupply": 32
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "10",
+        "owner": "zero",
+        "spender": "k0"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 10,
+        "caller": "k2",
+        "owner": "zero",
+        "seq": 85,
+        "spender": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 5,
+          "k2": 8,
+          "k3": 6
+        },
+        "totalSupply": 32
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "10",
+        "from": "k2",
+        "to": "k1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 5,
+          "k2": 8,
+          "k3": 6
+        },
+        "totalSupply": 32
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "2",
+        "from": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 2,
+        "caller": "k0",
+        "from": "k0",
+        "seq": 86
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 11,
+          "k1": 5,
+          "k2": 8,
+          "k3": 6
+        },
+        "totalSupply": 30
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "50",
+        "owner": "k0",
+        "spender": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 50,
+        "caller": "k0",
+        "owner": "k0",
+        "seq": 87,
+        "spender": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 11,
+          "k1": 5,
+          "k2": 8,
+          "k3": 6
+        },
+        "totalSupply": 30
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "50",
+        "from": "k2",
+        "to": "k1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferGuard0",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 11,
+          "k1": 5,
+          "k2": 8,
+          "k3": 6
+        },
+        "totalSupply": 30
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "0",
+        "owner": "k0",
+        "spender": "k1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 0,
+        "caller": "k0",
+        "owner": "k0",
+        "seq": 88,
+        "spender": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 11,
+          "k1": 5,
+          "k2": 8,
+          "k3": 6
+        },
+        "totalSupply": 30
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "0",
+        "from": "k2",
+        "to": "k2"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 0,
+        "caller": "k2",
+        "from": "k2",
+        "seq": 89,
+        "to": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 11,
+          "k1": 5,
+          "k2": 8,
+          "k3": 6
+        },
+        "totalSupply": 30
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "from": "k1",
+        "seq": 90
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 11,
+          "k1": 4,
+          "k2": 8,
+          "k3": 6
+        },
+        "totalSupply": 29
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "50",
+        "from": "k2",
+        "to": "k1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 11,
+          "k1": 4,
+          "k2": 8,
+          "k3": 6
+        },
+        "totalSupply": 29
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "5",
+        "from": "k1",
+        "to": "k1"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 11,
+          "k1": 4,
+          "k2": 8,
+          "k3": 6
+        },
+        "totalSupply": 29
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "2",
+        "to": "k3"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 2,
+        "caller": "k0",
+        "seq": 91,
+        "to": "k3"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 11,
+          "k1": 4,
+          "k2": 8,
+          "k3": 8
+        },
+        "totalSupply": 31
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "1",
+        "from": "k0",
+        "to": "k2"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "from": "k0",
+        "seq": 92,
+        "to": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 10,
+          "k1": 4,
+          "k2": 9,
+          "k3": 8
+        },
+        "totalSupply": 31
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "1",
+        "owner": "k2",
+        "spender": "zero"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 1,
+        "caller": "k2",
+        "owner": "k2",
+        "seq": 93,
+        "spender": "zero"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 10,
+          "k1": 4,
+          "k2": 9,
+          "k3": 8
+        },
+        "totalSupply": 31
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1000",
+        "to": "k1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1000,
+        "caller": "k0",
+        "seq": 94,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 10,
+          "k1": 1004,
+          "k2": 9,
+          "k3": 8
+        },
+        "totalSupply": 1031
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "0",
+        "owner": "k2",
+        "spender": "k1"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 0,
+        "caller": "k2",
+        "owner": "k2",
+        "seq": 95,
+        "spender": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 3,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 10,
+          "k1": 1004,
+          "k2": 9,
+          "k3": 8
+        },
+        "totalSupply": 1031
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "1",
+        "owner": "k3",
+        "spender": "k0"
+      },
+      "caller": "k3",
+      "event": {
+        "amount": 1,
+        "caller": "k3",
+        "owner": "k3",
+        "seq": 96,
+        "spender": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 10,
+          "k1": 1004,
+          "k2": 9,
+          "k3": 8
+        },
+        "totalSupply": 1031
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "0",
+        "to": "k2"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 0,
+        "caller": "k0",
+        "seq": 97,
+        "to": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 10,
+          "k1": 1004,
+          "k2": 9,
+          "k3": 8
+        },
+        "totalSupply": 1031
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "0",
+        "from": "k2",
+        "to": "k3"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 0,
+        "caller": "k1",
+        "from": "k2",
+        "seq": 98,
+        "to": "k3"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 10,
+          "k1": 1004,
+          "k2": 9,
+          "k3": 8
+        },
+        "totalSupply": 1031
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "2",
+        "from": "k1",
+        "to": "k1"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 2,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 99,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 10,
+          "k1": 1004,
+          "k2": 9,
+          "k3": 8
+        },
+        "totalSupply": 1031
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "3",
+        "from": "k2",
+        "to": "k0"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 3,
+        "caller": "k1",
+        "from": "k2",
+        "seq": 100,
+        "to": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 1004,
+          "k2": 6,
+          "k3": 8
+        },
+        "totalSupply": 1031
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "3",
+        "from": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 3,
+        "caller": "k0",
+        "from": "k0",
+        "seq": 101
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 10,
+          "k1": 1004,
+          "k2": 6,
+          "k3": 8
+        },
+        "totalSupply": 1028
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "0",
+        "to": "k2"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 0,
+        "caller": "k0",
+        "seq": 102,
+        "to": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 10,
+          "k1": 1004,
+          "k2": 6,
+          "k3": 8
+        },
+        "totalSupply": 1028
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1000",
+        "from": "k0"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 10,
+          "k1": 1004,
+          "k2": 6,
+          "k3": 8
+        },
+        "totalSupply": 1028
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "from": "k0",
+        "seq": 103
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 50,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 9,
+          "k1": 1004,
+          "k2": 6,
+          "k3": 8
+        },
+        "totalSupply": 1027
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k0",
+        "to": "k1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "from": "k0",
+        "seq": 104,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 49,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 8,
+          "k1": 1005,
+          "k2": 6,
+          "k3": 8
+        },
+        "totalSupply": 1027
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k3"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "allowances": {
+          "k0,k0": 49,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 8,
+          "k1": 1005,
+          "k2": 6,
+          "k3": 8
+        },
+        "totalSupply": 1027
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "50",
+        "from": "k1",
+        "to": "k2"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 50,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 105,
+        "to": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 49,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 8,
+          "k1": 955,
+          "k2": 56,
+          "k3": 8
+        },
+        "totalSupply": 1027
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1000",
+        "to": "k1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1000,
+        "caller": "k0",
+        "seq": 106,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 49,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1013,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 8,
+          "k1": 1955,
+          "k2": 56,
+          "k3": 8
+        },
+        "totalSupply": 2027
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k2",
+        "to": "k1"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 1,
+        "caller": "k2",
+        "from": "k2",
+        "seq": 107,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 49,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 8,
+          "k1": 1956,
+          "k2": 55,
+          "k3": 8
+        },
+        "totalSupply": 2027
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "2",
+        "to": "k1"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "allowances": {
+          "k0,k0": 49,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 8,
+          "k1": 1956,
+          "k2": 55,
+          "k3": 8
+        },
+        "totalSupply": 2027
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "seq": 108,
+        "to": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 49,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 9,
+          "k1": 1956,
+          "k2": 55,
+          "k3": 8
+        },
+        "totalSupply": 2028
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "3",
+        "from": "k0",
+        "to": "k0"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 3,
+        "caller": "k2",
+        "from": "k0",
+        "seq": 109,
+        "to": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 49,
+          "k0,k1": 2,
+          "k0,k2": 50,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 9,
+          "k1": 1956,
+          "k2": 55,
+          "k3": 8
+        },
+        "totalSupply": 2028
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "1",
+        "owner": "k0",
+        "spender": "k2"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "owner": "k0",
+        "seq": 110,
+        "spender": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 49,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 9,
+          "k1": 1956,
+          "k2": 55,
+          "k3": 8
+        },
+        "totalSupply": 2028
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "3",
+        "from": "k1"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 3,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 111
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 49,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 9,
+          "k1": 1953,
+          "k2": 55,
+          "k3": 8
+        },
+        "totalSupply": 2025
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1000",
+        "from": "k3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "allowances": {
+          "k0,k0": 49,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 9,
+          "k1": 1953,
+          "k2": 55,
+          "k3": 8
+        },
+        "totalSupply": 2025
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "50",
+        "from": "k3",
+        "to": "k1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferGuard0",
+      "state": {
+        "allowances": {
+          "k0,k0": 49,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 6,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 9,
+          "k1": 1953,
+          "k2": 55,
+          "k3": 8
+        },
+        "totalSupply": 2025
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "10",
+        "owner": "k2",
+        "spender": "k3"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 10,
+        "caller": "k2",
+        "owner": "k2",
+        "seq": 112,
+        "spender": "k3"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 49,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 9,
+          "k1": 1953,
+          "k2": 55,
+          "k3": 8
+        },
+        "totalSupply": 2025
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1000",
+        "from": "k2"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "allowances": {
+          "k0,k0": 49,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 9,
+          "k1": 1953,
+          "k2": 55,
+          "k3": 8
+        },
+        "totalSupply": 2025
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "3",
+        "from": "k1"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 3,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 113
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 49,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 9,
+          "k1": 1950,
+          "k2": 55,
+          "k3": 8
+        },
+        "totalSupply": 2022
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k2"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 1,
+        "caller": "k2",
+        "from": "k2",
+        "seq": 114
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 49,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 9,
+          "k1": 1950,
+          "k2": 54,
+          "k3": 8
+        },
+        "totalSupply": 2021
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "50",
+        "from": "k1"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 50,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 115
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 49,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 9,
+          "k1": 1900,
+          "k2": 54,
+          "k3": 8
+        },
+        "totalSupply": 1971
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "10",
+        "to": "k0"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "allowances": {
+          "k0,k0": 49,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 9,
+          "k1": 1900,
+          "k2": 54,
+          "k3": 8
+        },
+        "totalSupply": 1971
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "2",
+        "from": "k0",
+        "to": "zero"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 2,
+        "caller": "k0",
+        "from": "k0",
+        "seq": 116,
+        "to": "zero"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 47,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 7,
+          "k1": 1900,
+          "k2": 54,
+          "k3": 8,
+          "zero": 2
+        },
+        "totalSupply": 1971
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "1",
+        "owner": "k1",
+        "spender": "k1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "owner": "k1",
+        "seq": 117,
+        "spender": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 47,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 7,
+          "k1": 1900,
+          "k2": 54,
+          "k3": 8,
+          "zero": 2
+        },
+        "totalSupply": 1971
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "0",
+        "from": "k0",
+        "to": "k1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 0,
+        "caller": "k0",
+        "from": "k0",
+        "seq": 118,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 47,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 7,
+          "k1": 1900,
+          "k2": 54,
+          "k3": 8,
+          "zero": 2
+        },
+        "totalSupply": 1971
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "10",
+        "to": "k1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 10,
+        "caller": "k0",
+        "seq": 119,
+        "to": "k1"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 47,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 7,
+          "k1": 1910,
+          "k2": 54,
+          "k3": 8,
+          "zero": 2
+        },
+        "totalSupply": 1981
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "0",
+        "from": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 0,
+        "caller": "k0",
+        "from": "k0",
+        "seq": 120
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 47,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 7,
+          "k1": 1910,
+          "k2": 54,
+          "k3": 8,
+          "zero": 2
+        },
+        "totalSupply": 1981
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k1"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 1,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 121
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 47,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 7,
+          "k1": 1909,
+          "k2": 54,
+          "k3": 8,
+          "zero": 2
+        },
+        "totalSupply": 1980
+      }
+    },
+    {
+      "action": "transfer",
+      "args": {
+        "amount": "5",
+        "from": "k1",
+        "to": "k0"
+      },
+      "caller": "k3",
+      "event": {
+        "amount": 5,
+        "caller": "k3",
+        "from": "k1",
+        "seq": 122,
+        "to": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 47,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 12,
+          "k1": 1904,
+          "k2": 54,
+          "k3": 8,
+          "zero": 2
+        },
+        "totalSupply": 1980
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "3",
+        "from": "k1"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 3,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 123
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 47,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1011,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 12,
+          "k1": 1901,
+          "k2": 54,
+          "k3": 8,
+          "zero": 2
+        },
+        "totalSupply": 1977
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "2",
+        "owner": "k1",
+        "spender": "k2"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 2,
+        "caller": "k1",
+        "owner": "k1",
+        "seq": 124,
+        "spender": "k2"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 47,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1013,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 12,
+          "k1": 1901,
+          "k2": 54,
+          "k3": 8,
+          "zero": 2
+        },
+        "totalSupply": 1977
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k2"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "allowances": {
+          "k0,k0": 47,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1013,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 12,
+          "k1": 1901,
+          "k2": 54,
+          "k3": 8,
+          "zero": 2
+        },
+        "totalSupply": 1977
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "amount": "10",
+        "owner": "k0",
+        "spender": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 10,
+        "caller": "k0",
+        "owner": "k0",
+        "seq": 125,
+        "spender": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 57,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1013,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 12,
+          "k1": 1901,
+          "k2": 54,
+          "k3": 8,
+          "zero": 2
+        },
+        "totalSupply": 1977
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k1"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 1,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 126
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 57,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1013,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1012,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 12,
+          "k1": 1900,
+          "k2": 54,
+          "k3": 8,
+          "zero": 2
+        },
+        "totalSupply": 1976
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k2",
+        "to": "k0"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 1,
+        "caller": "k2",
+        "from": "k2",
+        "seq": 127,
+        "to": "k0"
+      },
+      "result": "ok",
+      "state": {
+        "allowances": {
+          "k0,k0": 57,
+          "k0,k1": 2,
+          "k0,k2": 51,
+          "k0,k3": 50,
+          "k1,k0": 20,
+          "k1,k1": 1,
+          "k1,k2": 1013,
+          "k1,k3": 1,
+          "k2,k0": 100,
+          "k2,k2": 1011,
+          "k2,k3": 16,
+          "k2,zero": 1,
+          "k3,k0": 4,
+          "k3,k2": 999,
+          "zero,k0": 10,
+          "zero,k2": 1000,
+          "zero,k3": 1
+        },
+        "balances": {
+          "k0": 13,
+          "k1": 1900,
+          "k2": 53,
+          "k3": 8,
+          "zero": 2
+        },
+        "totalSupply": 1976
+      }
+    }
+  ]
+}

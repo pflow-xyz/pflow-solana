@@ -1,0 +1,7939 @@
+{
+  "addresses": [
+    "k0",
+    "k1",
+    "k2",
+    "k3"
+  ],
+  "authority": "k0",
+  "ids": [
+    1,
+    2,
+    3
+  ],
+  "initial": {
+    "approved": {},
+    "balances": {},
+    "operators": {},
+    "owners": {}
+  },
+  "program": "erc721",
+  "schema": "erc721",
+  "steps": [
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "false",
+        "operator": "k1",
+        "owner": "k2"
+      },
+      "caller": "k2",
+      "event": {
+        "caller": "k2",
+        "isApproved": false,
+        "operator": "k1",
+        "owner": "k2",
+        "seq": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {},
+        "balances": {},
+        "operators": {},
+        "owners": {}
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k3",
+        "tokenId": "3"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "approved": {},
+        "balances": {},
+        "operators": {},
+        "owners": {}
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k0",
+        "tokenId": "1"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "approved": {},
+        "balances": {},
+        "operators": {},
+        "owners": {}
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "3",
+        "from": "k3",
+        "to": "k2",
+        "tokenId": "3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {},
+        "balances": {},
+        "operators": {},
+        "owners": {}
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "50",
+        "to": "k2",
+        "tokenId": "2"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "approved": {},
+        "balances": {},
+        "operators": {},
+        "owners": {}
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1000",
+        "to": "k0",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1000,
+        "caller": "k0",
+        "seq": 2,
+        "to": "k0",
+        "tokenId": 3
+      },
+      "result": "ok",
+      "state": {
+        "approved": {},
+        "balances": {
+          "k0": 1000
+        },
+        "operators": {},
+        "owners": {
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1000",
+        "to": "k2",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {},
+        "balances": {
+          "k0": 1000
+        },
+        "operators": {},
+        "owners": {
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k2",
+        "tokenId": "3"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {},
+        "balances": {
+          "k0": 1000
+        },
+        "operators": {},
+        "owners": {
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "2",
+        "to": "k1",
+        "tokenId": "3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "approved": {},
+        "balances": {
+          "k0": 1000
+        },
+        "operators": {},
+        "owners": {
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "10",
+        "to": "k2",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 10,
+        "caller": "k0",
+        "seq": 3,
+        "to": "k2",
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {},
+        "balances": {
+          "k0": 1000,
+          "k2": 10
+        },
+        "operators": {},
+        "owners": {
+          "1": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k3",
+        "tokenId": "3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {},
+        "balances": {
+          "k0": 1000,
+          "k2": 10
+        },
+        "operators": {},
+        "owners": {
+          "1": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "3",
+        "from": "k1",
+        "to": "k1",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {},
+        "balances": {
+          "k0": 1000,
+          "k2": 10
+        },
+        "operators": {},
+        "owners": {
+          "1": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k0",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "seq": 4,
+        "to": "k0",
+        "tokenId": 2
+      },
+      "result": "ok",
+      "state": {
+        "approved": {},
+        "balances": {
+          "k0": 1001,
+          "k2": 10
+        },
+        "operators": {},
+        "owners": {
+          "1": "k2",
+          "2": "k0",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k0",
+        "owner": "k2"
+      },
+      "caller": "k3",
+      "event": {
+        "caller": "k3",
+        "isApproved": true,
+        "operator": "k0",
+        "owner": "k2",
+        "seq": 5
+      },
+      "result": "ok",
+      "state": {
+        "approved": {},
+        "balances": {
+          "k0": 1001,
+          "k2": 10
+        },
+        "operators": {
+          "k2,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k0",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k3",
+        "tokenId": "1"
+      },
+      "caller": "k2",
+      "event": {
+        "caller": "k2",
+        "seq": 6,
+        "to": "k3",
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k3"
+        },
+        "balances": {
+          "k0": 1001,
+          "k2": 10
+        },
+        "operators": {
+          "k2,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k0",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k3",
+        "owner": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "caller": "k0",
+        "isApproved": true,
+        "operator": "k3",
+        "owner": "k0",
+        "seq": 7
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k3"
+        },
+        "balances": {
+          "k0": 1001,
+          "k2": 10
+        },
+        "operators": {
+          "k0,k3": true,
+          "k2,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k0",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k1",
+        "tokenId": "1"
+      },
+      "caller": "k2",
+      "event": {
+        "caller": "k2",
+        "seq": 8,
+        "to": "k1",
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1"
+        },
+        "balances": {
+          "k0": 1001,
+          "k2": 10
+        },
+        "operators": {
+          "k0,k3": true,
+          "k2,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k0",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "50",
+        "to": "k1",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {
+          "1": "k1"
+        },
+        "balances": {
+          "k0": 1001,
+          "k2": 10
+        },
+        "operators": {
+          "k0,k3": true,
+          "k2,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k0",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k3",
+        "owner": "k2"
+      },
+      "caller": "k2",
+      "event": {
+        "caller": "k2",
+        "isApproved": true,
+        "operator": "k3",
+        "owner": "k2",
+        "seq": 9
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1"
+        },
+        "balances": {
+          "k0": 1001,
+          "k2": 10
+        },
+        "operators": {
+          "k0,k3": true,
+          "k2,k0": true,
+          "k2,k3": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k0",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k2",
+        "tokenId": "2"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "approved": {
+          "1": "k1"
+        },
+        "balances": {
+          "k0": 1001,
+          "k2": 10
+        },
+        "operators": {
+          "k0,k3": true,
+          "k2,k0": true,
+          "k2,k3": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k0",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k2",
+        "owner": "k1"
+      },
+      "caller": "k0",
+      "event": {
+        "caller": "k0",
+        "isApproved": true,
+        "operator": "k2",
+        "owner": "k1",
+        "seq": 10
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1"
+        },
+        "balances": {
+          "k0": 1001,
+          "k2": 10
+        },
+        "operators": {
+          "k0,k3": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k0",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k0",
+        "owner": "zero"
+      },
+      "caller": "k2",
+      "event": {
+        "caller": "k2",
+        "isApproved": true,
+        "operator": "k0",
+        "owner": "zero",
+        "seq": 11
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1"
+        },
+        "balances": {
+          "k0": 1001,
+          "k2": 10
+        },
+        "operators": {
+          "k0,k3": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k0",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1000",
+        "from": "k0",
+        "to": "k2",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k1"
+        },
+        "balances": {
+          "k0": 1001,
+          "k2": 10
+        },
+        "operators": {
+          "k0,k3": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k0",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k0",
+        "tokenId": "2"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k1"
+        },
+        "balances": {
+          "k0": 1001,
+          "k2": 10
+        },
+        "operators": {
+          "k0,k3": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k0",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k3",
+        "tokenId": "2"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k1"
+        },
+        "balances": {
+          "k0": 1001,
+          "k2": 10
+        },
+        "operators": {
+          "k0,k3": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k0",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1000",
+        "from": "k0",
+        "to": "k2",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1000,
+        "caller": "k0",
+        "from": "k0",
+        "seq": 12,
+        "to": "k2",
+        "tokenId": 2
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k3": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k1",
+        "tokenId": "3"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k1"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k3": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "2",
+        "from": "k1",
+        "to": "k0",
+        "tokenId": "3"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k1"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k3": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k2",
+        "owner": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "caller": "k0",
+        "isApproved": true,
+        "operator": "k2",
+        "owner": "k0",
+        "seq": 13
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "3",
+        "from": "zero",
+        "to": "zero",
+        "tokenId": "2"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k1"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k2",
+        "tokenId": "2"
+      },
+      "caller": "k2",
+      "event": {
+        "caller": "k2",
+        "seq": 14,
+        "to": "k2",
+        "tokenId": 2
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k0",
+        "owner": "k2"
+      },
+      "caller": "k2",
+      "event": {
+        "caller": "k2",
+        "isApproved": true,
+        "operator": "k0",
+        "owner": "k2",
+        "seq": 15
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k1",
+        "owner": "k1"
+      },
+      "caller": "k2",
+      "event": {
+        "caller": "k2",
+        "isApproved": true,
+        "operator": "k1",
+        "owner": "k1",
+        "seq": 16
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k2",
+        "tokenId": "1"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k1",
+        "owner": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "caller": "k0",
+        "isApproved": true,
+        "operator": "k1",
+        "owner": "k0",
+        "seq": 17
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "2",
+        "to": "k0",
+        "tokenId": "2"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k0",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "from": "k0",
+        "seq": 18,
+        "tokenId": 3
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "2",
+        "from": "k2",
+        "to": "k1",
+        "tokenId": "3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k2",
+        "tokenId": "1"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "10",
+        "to": "k1",
+        "tokenId": "1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k2",
+        "tokenId": "3"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k2",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "10",
+        "from": "k1",
+        "to": "k1",
+        "tokenId": "1"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k0",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "seq": 19,
+        "to": "k0",
+        "tokenId": 3
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k2",
+        "tokenId": "1"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "10",
+        "from": "k0",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "Underflow",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "false",
+        "operator": "k2",
+        "owner": "k2"
+      },
+      "caller": "k2",
+      "event": {
+        "caller": "k2",
+        "isApproved": false,
+        "operator": "k2",
+        "owner": "k2",
+        "seq": 20
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k2",
+        "owner": "k3"
+      },
+      "caller": "k3",
+      "event": {
+        "caller": "k3",
+        "isApproved": true,
+        "operator": "k2",
+        "owner": "k3",
+        "seq": 21
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "2",
+        "from": "k0",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "Underflow",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k2",
+        "tokenId": "2"
+      },
+      "caller": "k3",
+      "event": {
+        "caller": "k3",
+        "seq": 22,
+        "to": "k2",
+        "tokenId": 2
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k0",
+        "tokenId": "2"
+      },
+      "caller": "k3",
+      "event": {
+        "caller": "k3",
+        "seq": 23,
+        "to": "k0",
+        "tokenId": 2
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k3",
+        "tokenId": "1"
+      },
+      "caller": "k3",
+      "event": {
+        "caller": "k3",
+        "seq": 24,
+        "to": "k3",
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "2": "k0"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k2",
+        "tokenId": "2"
+      },
+      "caller": "k3",
+      "event": {
+        "caller": "k3",
+        "seq": 25,
+        "to": "k2",
+        "tokenId": 2
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k2": 1010
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "3",
+        "from": "k2",
+        "to": "k1",
+        "tokenId": "1"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 3,
+        "caller": "k2",
+        "from": "k2",
+        "seq": 26,
+        "to": "k1",
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 3,
+          "k2": 1007
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k1",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "zero",
+        "owner": "k1"
+      },
+      "caller": "k1",
+      "event": {
+        "caller": "k1",
+        "isApproved": true,
+        "operator": "zero",
+        "owner": "k1",
+        "seq": 27
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 3,
+          "k2": 1007
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k1",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1000",
+        "from": "k1",
+        "tokenId": "3"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "Underflow",
+      "state": {
+        "approved": {
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 3,
+          "k2": 1007
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k1",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "false",
+        "operator": "k0",
+        "owner": "k3"
+      },
+      "caller": "k3",
+      "event": {
+        "caller": "k3",
+        "isApproved": false,
+        "operator": "k0",
+        "owner": "k3",
+        "seq": 28
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 3,
+          "k2": 1007
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k1",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "10",
+        "to": "k0",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 3,
+          "k2": 1007
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k1",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k1",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 3,
+          "k2": 1007
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k1",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1000",
+        "from": "k2",
+        "tokenId": "2"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 1000,
+        "caller": "k2",
+        "from": "k2",
+        "seq": 29,
+        "tokenId": 2
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 3,
+          "k2": 7
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k1",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "3",
+        "to": "k2",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 3,
+        "caller": "k0",
+        "seq": 30,
+        "to": "k2",
+        "tokenId": 2
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 3,
+          "k2": 10
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k1",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "3",
+        "from": "k3",
+        "tokenId": "2"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "Underflow",
+      "state": {
+        "approved": {
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 3,
+          "k2": 10
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k1",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k2",
+        "to": "k0",
+        "tokenId": "1"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 3,
+          "k2": 10
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k1",
+          "2": "k2",
+          "3": "k0"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "5",
+        "from": "k2",
+        "tokenId": "3"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 5,
+        "caller": "k1",
+        "from": "k2",
+        "seq": 31,
+        "tokenId": 3
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 3,
+          "k2": 5
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k1",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k3",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 3,
+          "k2": 5
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k1",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k1",
+        "tokenId": "2"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "approved": {
+          "2": "k2"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 3,
+          "k2": 5
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k1",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k1",
+        "tokenId": "2"
+      },
+      "caller": "k3",
+      "event": {
+        "caller": "k3",
+        "seq": 32,
+        "to": "k1",
+        "tokenId": 2
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "2": "k1"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 3,
+          "k2": 5
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k1",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k3",
+        "tokenId": "2"
+      },
+      "caller": "k3",
+      "event": {
+        "caller": "k3",
+        "seq": 33,
+        "to": "k3",
+        "tokenId": 2
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "2": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 3,
+          "k2": 5
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k1",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k2",
+        "tokenId": "3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "2": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 3,
+          "k2": 5
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k1",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k3",
+        "owner": "k1"
+      },
+      "caller": "k1",
+      "event": {
+        "caller": "k1",
+        "isApproved": true,
+        "operator": "k3",
+        "owner": "k1",
+        "seq": 34
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "2": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 3,
+          "k2": 5
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k1",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k1",
+        "to": "k2",
+        "tokenId": "1"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 1,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 35,
+        "to": "k2",
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "2": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 6
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k3",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": {
+        "caller": "k0",
+        "seq": 36,
+        "to": "k3",
+        "tokenId": 3
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "2": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 6
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "3",
+        "from": "k3",
+        "tokenId": "1"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "Underflow",
+      "state": {
+        "approved": {
+          "2": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 6
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k2",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {
+          "2": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 6
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k0",
+        "tokenId": "1"
+      },
+      "caller": "k2",
+      "event": {
+        "caller": "k2",
+        "seq": 37,
+        "to": "k0",
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 6
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k3",
+        "to": "k0",
+        "tokenId": "2"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 6
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "0",
+        "to": "k1",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 0,
+        "caller": "k0",
+        "seq": 38,
+        "to": "k1",
+        "tokenId": 3
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 6
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "0",
+        "to": "k2",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 6
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k2",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k2",
+        "to": "k3",
+        "tokenId": "2"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 1,
+        "caller": "k2",
+        "from": "k2",
+        "seq": 39,
+        "to": "k3",
+        "tokenId": 2
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 5,
+          "k3": 1
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k3",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 5,
+          "k3": 1
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k0",
+        "owner": "k2"
+      },
+      "caller": "k2",
+      "event": {
+        "caller": "k2",
+        "isApproved": true,
+        "operator": "k0",
+        "owner": "k2",
+        "seq": 40
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 5,
+          "k3": 1
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k0",
+        "tokenId": "1"
+      },
+      "caller": "k3",
+      "event": {
+        "caller": "k3",
+        "seq": 41,
+        "to": "k0",
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 5,
+          "k3": 1
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k1",
+        "to": "k1",
+        "tokenId": "2"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 5,
+          "k3": 1
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "5",
+        "from": "k2",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 5,
+          "k3": 1
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "2",
+        "to": "k2",
+        "tokenId": "1"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 5,
+          "k3": 1
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1000",
+        "from": "k1",
+        "tokenId": "3"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "Underflow",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 5,
+          "k3": 1
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "3",
+        "from": "k0",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 5,
+          "k3": 1
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k3",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": {
+        "caller": "k0",
+        "seq": 42,
+        "to": "k3",
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 5,
+          "k3": 1
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "0",
+        "to": "k1",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 5,
+          "k3": 1
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "50",
+        "from": "k2",
+        "tokenId": "3"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "Underflow",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 5,
+          "k3": 1
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "2",
+        "from": "k2",
+        "tokenId": "2"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 2,
+        "caller": "k2",
+        "from": "k2",
+        "seq": 43,
+        "tokenId": 2
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3,
+          "k3": 1
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k1",
+        "tokenId": "3"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3,
+          "k3": 1
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k3",
+        "to": "k3",
+        "tokenId": "3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3,
+          "k3": 1
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k0",
+        "tokenId": "1"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3,
+          "k3": 1
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1000",
+        "to": "k1",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3,
+          "k3": 1
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k2",
+        "tokenId": "2"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3,
+          "k3": 1
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k2",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k3",
+        "tokenId": "1"
+      },
+      "caller": "k3",
+      "event": {
+        "amount": 1,
+        "caller": "k3",
+        "from": "k3",
+        "seq": 44,
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "5",
+        "from": "k0",
+        "tokenId": "2"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "2",
+        "from": "k2",
+        "to": "k0",
+        "tokenId": "1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1000",
+        "from": "k0",
+        "to": "k0",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k3",
+        "to": "k3",
+        "tokenId": "1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k1",
+        "tokenId": "1"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "0",
+        "from": "k0",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k2",
+        "to": "k3",
+        "tokenId": "1"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k3",
+        "tokenId": "2"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "10",
+        "from": "k3",
+        "to": "k1",
+        "tokenId": "2"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k3",
+        "owner": "k2"
+      },
+      "caller": "k2",
+      "event": {
+        "caller": "k2",
+        "isApproved": true,
+        "operator": "k3",
+        "owner": "k2",
+        "seq": 45
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "3",
+        "from": "k2",
+        "to": "k1",
+        "tokenId": "1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "3",
+        "to": "k3",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 3,
+        "caller": "k0",
+        "seq": 46,
+        "to": "k3",
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k1",
+        "tokenId": "2"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1000",
+        "from": "k1",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "Underflow",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "10",
+        "from": "k3",
+        "to": "zero",
+        "tokenId": "3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k2",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k3",
+        "tokenId": "2"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "50",
+        "to": "k2",
+        "tokenId": "3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "approved": {
+          "1": "k3",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k1",
+        "tokenId": "1"
+      },
+      "caller": "k2",
+      "event": {
+        "caller": "k2",
+        "seq": 47,
+        "to": "k1",
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1000",
+        "from": "k2",
+        "tokenId": "2"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 3,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k2",
+        "tokenId": "1"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 1,
+        "caller": "k2",
+        "from": "k2",
+        "seq": 48,
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k3",
+        "owner": "zero"
+      },
+      "caller": "k3",
+      "event": {
+        "caller": "k3",
+        "isApproved": true,
+        "operator": "k3",
+        "owner": "zero",
+        "seq": 49
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "0",
+        "from": "k1",
+        "to": "k1",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferFromGuard1",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k0",
+        "tokenId": "2"
+      },
+      "caller": "k3",
+      "event": {
+        "caller": "k3",
+        "seq": 50,
+        "to": "k0",
+        "tokenId": 2
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k0",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "2",
+        "from": "k2",
+        "to": "k3",
+        "tokenId": "1"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "50",
+        "from": "k2",
+        "to": "k3",
+        "tokenId": "1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1000",
+        "from": "k3",
+        "to": "k1",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k1": true,
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "false",
+        "operator": "k1",
+        "owner": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "caller": "k0",
+        "isApproved": false,
+        "operator": "k1",
+        "owner": "k0",
+        "seq": 51
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k0",
+        "owner": "k2"
+      },
+      "caller": "k0",
+      "event": {
+        "caller": "k0",
+        "isApproved": true,
+        "operator": "k0",
+        "owner": "k2",
+        "seq": 52
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "10",
+        "from": "k3",
+        "to": "k0",
+        "tokenId": "1"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k0": 1,
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k0",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "from": "k0",
+        "seq": 53,
+        "tokenId": 2
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k0",
+        "owner": "k3"
+      },
+      "caller": "k1",
+      "event": {
+        "caller": "k1",
+        "isApproved": true,
+        "operator": "k0",
+        "owner": "k3",
+        "seq": 54
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "5",
+        "from": "k3",
+        "to": "k2",
+        "tokenId": "3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k0",
+        "tokenId": "1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "50",
+        "from": "k3",
+        "to": "k1",
+        "tokenId": "3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "0",
+        "from": "k1",
+        "to": "k2",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1000",
+        "from": "k1",
+        "to": "k1",
+        "tokenId": "1"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k0",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "Underflow",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k3",
+        "owner": "k2"
+      },
+      "caller": "k3",
+      "event": {
+        "caller": "k3",
+        "isApproved": true,
+        "operator": "k3",
+        "owner": "k2",
+        "seq": 55
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k0",
+        "tokenId": "1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "3",
+        "from": "k1",
+        "tokenId": "3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "Underflow",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k3",
+        "tokenId": "1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k2",
+        "tokenId": "2"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "0",
+        "from": "k1",
+        "to": "k0",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k2",
+        "tokenId": "2"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k3"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k1",
+        "tokenId": "3"
+      },
+      "caller": "k1",
+      "event": {
+        "caller": "k1",
+        "seq": 56,
+        "to": "k1",
+        "tokenId": 3
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k1",
+        "tokenId": "1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k3",
+        "owner": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "caller": "k0",
+        "isApproved": true,
+        "operator": "k3",
+        "owner": "k0",
+        "seq": 57
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k1",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k0",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": {
+        "caller": "k0",
+        "seq": 58,
+        "to": "k0",
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "50",
+        "from": "k0",
+        "to": "k1",
+        "tokenId": "3"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "50",
+        "to": "k0",
+        "tokenId": "3"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "2",
+        "to": "k2",
+        "tokenId": "1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "50",
+        "from": "k2",
+        "to": "k2",
+        "tokenId": "1"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k2",
+        "owner": "k1"
+      },
+      "caller": "k1",
+      "event": {
+        "caller": "k1",
+        "isApproved": true,
+        "operator": "k2",
+        "owner": "k1",
+        "seq": 59
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k3",
+        "owner": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "caller": "k0",
+        "isApproved": true,
+        "operator": "k3",
+        "owner": "k0",
+        "seq": 60
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k2,k3": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "false",
+        "operator": "k3",
+        "owner": "k2"
+      },
+      "caller": "k2",
+      "event": {
+        "caller": "k2",
+        "isApproved": false,
+        "operator": "k3",
+        "owner": "k2",
+        "seq": 61
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "3",
+        "to": "k3",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "0",
+        "from": "k1",
+        "tokenId": "1"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 2,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "3",
+        "to": "k2",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 3,
+        "caller": "k0",
+        "seq": 62,
+        "to": "k2",
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 5,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k2",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "0",
+        "to": "k3",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 0,
+        "caller": "k0",
+        "seq": 63,
+        "to": "k3",
+        "tokenId": 2
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 5,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k0",
+        "to": "k2",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 5,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "0",
+        "to": "k2",
+        "tokenId": "2"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 5,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k2",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 5,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k0",
+        "tokenId": "1"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 5,
+          "k3": 3
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k2",
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k3",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "from": "k3",
+        "seq": 64,
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 5,
+          "k3": 2
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "5",
+        "to": "k2",
+        "tokenId": "1"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 5,
+          "k3": 2
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k1",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k0",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 5,
+          "k3": 2
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k1",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": {
+        "caller": "k0",
+        "seq": 65,
+        "to": "k1",
+        "tokenId": 2
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 5,
+          "k3": 2
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "2",
+        "from": "k0",
+        "to": "k3",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 5,
+          "k3": 2
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "2",
+        "from": "zero",
+        "tokenId": "2"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "Underflow",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 5,
+          "k3": 2
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k1",
+        "tokenId": "3"
+      },
+      "caller": "k1",
+      "event": {
+        "caller": "k1",
+        "seq": 66,
+        "to": "k1",
+        "tokenId": 3
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 5,
+          "k3": 2
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,k3": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "false",
+        "operator": "k3",
+        "owner": "k1"
+      },
+      "caller": "k1",
+      "event": {
+        "caller": "k1",
+        "isApproved": false,
+        "operator": "k3",
+        "owner": "k1",
+        "seq": 67
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 5,
+          "k3": 2
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "3",
+        "to": "k3",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 3,
+        "caller": "k0",
+        "seq": 68,
+        "to": "k3",
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 2,
+          "k2": 5,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "2": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "1",
+        "from": "k1",
+        "tokenId": "2"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1,
+        "caller": "k0",
+        "from": "k1",
+        "seq": 69,
+        "tokenId": 2
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 5,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "k0",
+        "tokenId": "1"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "Unauthorized",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 5,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "2",
+        "from": "k3",
+        "to": "k1",
+        "tokenId": "3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 5,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "false",
+        "operator": "k3",
+        "owner": "k2"
+      },
+      "caller": "k2",
+      "event": {
+        "caller": "k2",
+        "isApproved": false,
+        "operator": "k3",
+        "owner": "k2",
+        "seq": 70
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 5,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k0",
+        "owner": "k3"
+      },
+      "caller": "k2",
+      "event": {
+        "caller": "k2",
+        "isApproved": true,
+        "operator": "k0",
+        "owner": "k3",
+        "seq": 71
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 5,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "0",
+        "from": "zero",
+        "to": "k0",
+        "tokenId": "1"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 5,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k3",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 5,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k0",
+        "owner": "k1"
+      },
+      "caller": "k1",
+      "event": {
+        "caller": "k1",
+        "isApproved": true,
+        "operator": "k0",
+        "owner": "k1",
+        "seq": 72
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 5,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k2",
+        "owner": "zero"
+      },
+      "caller": "k0",
+      "event": {
+        "caller": "k0",
+        "isApproved": true,
+        "operator": "k2",
+        "owner": "zero",
+        "seq": 73
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 5,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "5",
+        "from": "k3",
+        "tokenId": "3"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "BurnGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 5,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "5",
+        "from": "k0",
+        "to": "zero",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 5,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "0",
+        "from": "zero",
+        "to": "k2",
+        "tokenId": "3"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 5,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "5",
+        "to": "k3",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 5,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k1"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "0",
+        "from": "k1",
+        "tokenId": "3"
+      },
+      "caller": "k1",
+      "event": {
+        "amount": 0,
+        "caller": "k1",
+        "from": "k1",
+        "seq": 74,
+        "tokenId": 3
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 5,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k1",
+        "tokenId": "1"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 5,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1000",
+        "to": "k2",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": {
+        "amount": 1000,
+        "caller": "k0",
+        "seq": 75,
+        "to": "k2",
+        "tokenId": 3
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 1005,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k2"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k2",
+        "owner": "zero"
+      },
+      "caller": "k3",
+      "event": {
+        "caller": "k3",
+        "isApproved": true,
+        "operator": "k2",
+        "owner": "zero",
+        "seq": 76
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 1005,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k2"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "2",
+        "to": "k3",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 1005,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k2"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k3",
+        "owner": "k3"
+      },
+      "caller": "k3",
+      "event": {
+        "caller": "k3",
+        "isApproved": true,
+        "operator": "k3",
+        "owner": "k3",
+        "seq": 77
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 1005,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "k3,k3": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k2"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "1",
+        "to": "zero",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 1005,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "k3,k3": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k2"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "3",
+        "from": "k0",
+        "tokenId": "2"
+      },
+      "caller": "k2",
+      "event": null,
+      "result": "Underflow",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 1005,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "k3,k3": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k2"
+        }
+      }
+    },
+    {
+      "action": "transferFrom",
+      "args": {
+        "amount": "1",
+        "from": "k0",
+        "to": "k3",
+        "tokenId": "1"
+      },
+      "caller": "k3",
+      "event": null,
+      "result": "TransferFromGuard0",
+      "state": {
+        "approved": {
+          "1": "k0",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 1005,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "k3,k3": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k2"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k2",
+        "tokenId": "1"
+      },
+      "caller": "k3",
+      "event": {
+        "caller": "k3",
+        "seq": 78,
+        "to": "k2",
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k2",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 1005,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "k3,k3": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k2"
+        }
+      }
+    },
+    {
+      "action": "approve",
+      "args": {
+        "to": "k1",
+        "tokenId": "2"
+      },
+      "caller": "k1",
+      "event": null,
+      "result": "ApproveGuard0",
+      "state": {
+        "approved": {
+          "1": "k2",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 1005,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "k3,k3": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k2"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "5",
+        "to": "k0",
+        "tokenId": "3"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {
+          "1": "k2",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 1005,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "k3,k3": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k2"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "false",
+        "operator": "k2",
+        "owner": "k2"
+      },
+      "caller": "k2",
+      "event": {
+        "caller": "k2",
+        "isApproved": false,
+        "operator": "k2",
+        "owner": "k2",
+        "seq": 79
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k2",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 1005,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "k3,k3": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k2"
+        }
+      }
+    },
+    {
+      "action": "setApprovalForAll",
+      "args": {
+        "isApproved": "true",
+        "operator": "k3",
+        "owner": "k0"
+      },
+      "caller": "k0",
+      "event": {
+        "caller": "k0",
+        "isApproved": true,
+        "operator": "k3",
+        "owner": "k0",
+        "seq": 80
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k2",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 1005,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "k3,k3": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k2"
+        }
+      }
+    },
+    {
+      "action": "mint",
+      "args": {
+        "amount": "5",
+        "to": "k0",
+        "tokenId": "1"
+      },
+      "caller": "k0",
+      "event": null,
+      "result": "MintGuard0",
+      "state": {
+        "approved": {
+          "1": "k2",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 1005,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "k3,k3": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "1": "k3",
+          "3": "k2"
+        }
+      }
+    },
+    {
+      "action": "burn",
+      "args": {
+        "amount": "0",
+        "from": "k0",
+        "tokenId": "1"
+      },
+      "caller": "k2",
+      "event": {
+        "amount": 0,
+        "caller": "k2",
+        "from": "k0",
+        "seq": 81,
+        "tokenId": 1
+      },
+      "result": "ok",
+      "state": {
+        "approved": {
+          "1": "k2",
+          "2": "k1",
+          "3": "k1"
+        },
+        "balances": {
+          "k1": 1,
+          "k2": 1005,
+          "k3": 5
+        },
+        "operators": {
+          "k0,k2": true,
+          "k0,k3": true,
+          "k1,k0": true,
+          "k1,k1": true,
+          "k1,k2": true,
+          "k1,zero": true,
+          "k2,k0": true,
+          "k3,k0": true,
+          "k3,k2": true,
+          "k3,k3": true,
+          "zero,k0": true,
+          "zero,k2": true,
+          "zero,k3": true
+        },
+        "owners": {
+          "3": "k2"
+        }
+      }
+    }
+  ]
+}

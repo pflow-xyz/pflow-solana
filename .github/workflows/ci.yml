@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # The generator alone: unit tests, lint, and that anchor/ is exactly what
+  # the nets generate. No Solana toolchain.
+  generator:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - run: cargo run --quiet -- check --out anchor
+
+  # make verify: anchor build of every generated program, the LiteSVM
+  # parity tests against the nets, and the mutants. Localnet only: nothing
+  # here talks to any cluster.
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      NO_DNA: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/bin
+            ~/.local/share/solana
+            ~/.cache/solana
+          key: solana-${{ hashFiles('toolchain.env') }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            anchor
+      - run: ./scripts/install-toolchain.sh
+      - run: make verify

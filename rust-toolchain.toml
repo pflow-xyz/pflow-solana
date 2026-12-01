@@ -1,0 +1,6 @@
+# The generator's toolchain (see toolchain.env). The Anchor workspace in
+# anchor/ pins its own.
+[toolchain]
+channel = "1.99.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"
