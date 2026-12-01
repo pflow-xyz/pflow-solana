@@ -1,7 +1,7 @@
 {
   "cases": [],
   "slices_sha256": {
-    "bitwrap/ERC1155": "c0545d7e8e165422e65211a81382f0e324f8620bc0b36a6b4566028033cd5f47"
+    "bitwrap/ERC1155": "71dea5bd5f681f76ca88c69ea3517868a79d944b12e82e07b9123f8c35fd75d8"
   },
-  "suite": "pflow-cel/conformance.json@4"
+  "suite": "pflow-cel/conformance.json@5"
 }

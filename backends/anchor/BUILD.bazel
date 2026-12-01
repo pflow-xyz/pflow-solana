@@ -8,12 +8,13 @@
 #   //backends/anchor:<Name>_conformance   its slice of the conformance vectors
 #   //backends/anchor:<Name>_verify        all of them
 #
-# Every target is tagged std:<Name> and backend:anchor, so
+# plus <program>_build / _test for the 8 local nets' programs (tagged local).
+# Every row target is tagged std:<Name> and backend:anchor, so
 # `bazel test //... --test_tag_filters=std:ERC20` is one row.
 
 load("@rules_rust//rust:defs.bzl", "rust_binary")
-load(":anchor.bzl", "anchor_row", "sbf_build")
-load("//bazel:programs.bzl", "LEGACY_NETS", "STANDARDS", "net_slug", "standard_id")
+load(":anchor.bzl", "anchor_row", "local_row", "sbf_build")
+load("//bazel:programs.bzl", "LEGACY_NETS", "LOCAL_PROGRAMS", "STANDARDS", "net_slug", "standard_id")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -59,3 +60,7 @@ sbf_build(
 )
 
 [anchor_row(s) for s in STANDARDS]
+
+# The local nets' programs (not matrix rows): <program>_build and _test,
+# tagged `local`.
+[local_row(p) for p in LOCAL_PROGRAMS]

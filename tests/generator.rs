@@ -322,7 +322,7 @@ fn manifest_has_no_gaps() {
         m["standards_sha256"].as_str().unwrap(),
         manifest::standards_sha256()
     );
-    // The ontology pins pflow-rs's committed standards.json; this is its sha256 at fc8e816.
+    // The ontology pins pflow-rs's committed standards.json; this is its sha256 at 35f827f (unchanged since fc8e816).
     assert_eq!(
         manifest::standards_sha256(),
         "eb5baa428df97c3dece4928ef012768b8742faa10134428225cd9d4bb1005cf1"

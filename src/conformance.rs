@@ -52,7 +52,7 @@ pub const VECTORS: &str = include_str!("../testdata/conformance.json");
 
 /// sha256 of [`VECTORS`]. A change to the file fails generation, `check`
 /// and the tests until the new vectors are reviewed and this is updated.
-pub const VECTORS_SHA256: &str = "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4";
+pub const VECTORS_SHA256: &str = "cc41a9b3041963527ee4cea6f77bf178ecd91ac5069608906b3ecd7db15ee379";
 
 /// Where the vectors come from, for messages.
 pub const VECTORS_SOURCE: &str = "pflow-rs crates/pflow-cel/testdata/conformance.json";

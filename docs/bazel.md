@@ -17,7 +17,7 @@ re-verifies only that row.
   Bazel 7.6.1 (`.bazelversion`), the same lines as pflow-rs and
   pflow-cosmwasm so actions share remote-cache keys. The Anchor workspace pins
   Rust 1.89.0 (LiteSVM's floor). The harness builds with 1.99.1 here.
-- **pflow-rs comes in twice, at one rev (fc8e816).**
+- **pflow-rs comes in twice, at one rev (35f827f).**
   - Its crates are a crate_universe git dependency: Cargo.lock's git source
     at the rev Cargo.toml pins. So Bazel builds exactly the pflow-tokenmodel
     and pflow-contract-manifest that cargo does.
@@ -106,8 +106,17 @@ testdata/conformance.json into `vectors/<name>.json`, one slice per net.
   `STANDARDS` + `LEGACY_NETS` at the pinned rev.
 
 The 8 local nets' programs (the go-pflow and bitwrap ERC examples,
-coffeeshop, Gate) are not rows of the matrix. Cargo's `make verify` builds
-and tests them.
+coffeeshop, Gate) are not rows of the matrix. Each still gets two targets,
+from its committed `anchor/programs/<program>/`, tagged `local` and
+`backend:anchor`:
+
+- `<program>_build`: its `.so`;
+- `<program>_test`: its trace and its vectors in LiteSVM
+  (`pflow_harness::run`, as cargo's harness test runs it).
+
+`bazel/programs.bzl`'s `LOCAL_PROGRAMS` lists them, and `LOCAL_WITHOUT_VECTORS`
+lists coffeeshop, whose net has no vectors. The load-time check holds both
+lists to the directories.
 
 ### What keeps the rows independent
 
@@ -135,7 +144,26 @@ and tests them.
 
 ### Measured
 
-ISOLATION_MEASUREMENT
+This was measured on gir with a warm cache and `--config=gir` (conformance
+v4, before the bump to v5). I renamed one pflow/ERC20 firing in
+testdata/conformance.json (`ERC20/grantRole/tampered-output`) and moved the
+two whole-file pins (`VECTORS_SHA256` and conformance-skips.json), as a real
+vector update would. I then ran `make generate`, which changed only
+`anchor/programs/pflow_erc20/pflow/conformance.json` and
+`manifests/anchor.json`. Then:
+
+    bazel test //...
+    Executed 3 out of 46 tests: 46 tests pass.
+      //backends/anchor:ERC20_conformance, //backends/anchor:ERC20_codegen_test,
+      //:generator_test
+
+`//:generator_test` re-runs because it holds the whole committed manifest
+to the generator, so it is meant to see every edit. Over the matrix alone
+(`--test_tag_filters=backend:anchor`) it is 2 of 42. Every `_codegen` action
+re-ran, since the generator relinks, but only ERC20's outputs changed. No
+cargo-build-sbf action re-ran, because no program's source changed. A cold
+`bazel test //...` on gir took 3m43s after the harness and its OpenSSL were
+built; all 14 programs build through one shared cargo target directory.
 
 ## Hermetic or not
 
@@ -175,8 +203,7 @@ ISOLATION_MEASUREMENT
   cargo-build-sbf on the full committed anchor/ workspace (and
   `pflow_receiver.so` likewise).
 - **The `sh_test` and genrule wrappers** use the host's bash and coreutils.
-- **Not covered by Bazel:** the 8 local programs, `make mutants`, the IDL,
-  clippy and rustfmt. Cargo's `make verify` and CI's `generator` and
+- **Not covered by Bazel:** `make mutants`, the IDL, clippy and rustfmt. Cargo's `make verify` and CI's `generator` and
   `verify` jobs cover them.
 
 ## `make verify`

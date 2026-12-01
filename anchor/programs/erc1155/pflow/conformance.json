@@ -117,7 +117,7 @@
     }
   ],
   "slices_sha256": {
-    "go-pflow/ERC1155Token": "b54b7acdee22ed5c9f0167a1ed7e4d47943c0217586aef6a918324d4d80b133a"
+    "go-pflow/ERC1155Token": "5d24bf11340f14b6872e496e5878e180d23db7e76f2512840506af201a59a379"
   },
-  "suite": "pflow-cel/conformance.json@4"
+  "suite": "pflow-cel/conformance.json@5"
 }

@@ -2,7 +2,7 @@
 (//backends/anchor; docs/bazel.md)."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//bazel:programs.bzl", "PROGRAM_FILES", "program", "standard_id", "std_tags")
+load("//bazel:programs.bzl", "LOCAL_WITHOUT_VECTORS", "PROGRAM_FILES", "program", "standard_id", "std_tags")
 
 # cargo-build-sbf runs on Linux x86_64 only; elsewhere the build and every
 # test over its .so are skipped by `bazel test //...`, not failed.
@@ -151,4 +151,40 @@ def anchor_row(std):
             std + "_test",
             std + "_conformance",
         ],
+    )
+
+def local_row(p):
+    """A local net's program (bazel/programs.bzl's LOCAL_PROGRAMS), from the
+    committed anchor/programs/<p>/: <p>_build (its .so, NOT hermetic) and
+    <p>_test (its trace and its vectors, if any, in LiteSVM:
+    pflow_harness::run, as cargo's harness test does). Tagged `local` and
+    backend:anchor."""
+    tags = ["local", "backend:anchor"]
+    src = "//:anchor/programs/%s/" % p
+    sbf_build(
+        name = p + "_build",
+        member = "programs/" + p,
+        lib = p,
+        files = {f: src + f for f in PROGRAM_FILES if not f.startswith("pflow/")},
+        tags = tags,
+    )
+    pflow = ["pflow/spec.json", "pflow/trace.json"]
+    if p not in LOCAL_WITHOUT_VECTORS:
+        pflow.append("pflow/conformance.json")
+    sh_test(
+        name = p + "_test",
+        size = "medium",
+        srcs = ["//bazel:run_with_env.sh"],
+        args = ["$(rootpath :harness)"],
+        data = [":harness"] + [src + f for f in pflow] + [
+            "deploy/%s.so" % p,
+            "deploy/pflow_receiver.so",
+        ],
+        env = {
+            "PFLOW_PROGRAM": p,
+            "PFLOW_PART": "run",
+            "PFLOW_ANCHOR_DIR": "anchor",
+            "PFLOW_DEPLOY_DIR": native.package_name() + "/deploy",
+        },
+        tags = tags,
     )

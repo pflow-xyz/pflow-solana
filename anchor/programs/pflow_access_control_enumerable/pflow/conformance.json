@@ -682,7 +682,7 @@
     }
   ],
   "slices_sha256": {
-    "pflow/AccessControlEnumerable": "061d4cdfbd86fdb10a6ca47d23a512f91cca355a7a13a4ec72fd25fe552bbe73"
+    "pflow/AccessControlEnumerable": "ada8c0a121db4484f2c778610ff34f9d445b1cdee7bb92e67b399ddad5344502"
   },
-  "suite": "pflow-cel/conformance.json@4"
+  "suite": "pflow-cel/conformance.json@5"
 }

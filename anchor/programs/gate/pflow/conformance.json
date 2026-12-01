@@ -336,7 +336,7 @@
     }
   ],
   "slices_sha256": {
-    "pflow-cel/Gate": "62f069c52ab54fe11770f675091a577537022e5a8304d7155f7bd2657c3a1ce4"
+    "pflow-cel/Gate": "0cdb77937ed634057a9d0e4de0ce9b04a5e149fec0a95b73b72c7a82a380795f"
   },
-  "suite": "pflow-cel/conformance.json@4"
+  "suite": "pflow-cel/conformance.json@5"
 }

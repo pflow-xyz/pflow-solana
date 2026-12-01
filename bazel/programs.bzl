@@ -25,8 +25,9 @@ BACKEND = "anchor"
 
 # The programs generated from the local nets (pflow_solana::examples: the
 # go-pflow and bitwrap ERC examples, coffeeshop, pflow-cel's Gate). They are
-# not rows of the standard x backend matrix; cargo's `make verify` builds and
-# tests them.
+# not rows of the standard x backend matrix: //backends/anchor builds each
+# and runs its trace and vectors (<program>_test, tagged `local`), and cargo's
+# `make verify` does too, with the mutants.
 LOCAL_PROGRAMS = [
     "erc20",
     "erc721",
@@ -37,6 +38,10 @@ LOCAL_PROGRAMS = [
     "coffeeshop",
     "gate",
 ]
+
+# The local programs whose nets have no conformance vectors (so no
+# pflow/conformance.json).
+LOCAL_WITHOUT_VECTORS = ["coffeeshop"]
 
 # The files the generator writes for one program (pflow_solana::workspace::files).
 PROGRAM_FILES = [
@@ -90,3 +95,7 @@ def check_programs():
         missing = [f for f in PROGRAM_FILES if "anchor/programs/%s/%s" % (p, f) not in files]
         if missing:
             fail("anchor/programs/%s (%s) lacks %s: make generate" % (p, standard_id(s), missing))
+    for p in LOCAL_PROGRAMS:
+        has = "anchor/programs/%s/pflow/conformance.json" % p in native.glob(["anchor/programs/%s/pflow/*" % p])
+        if has == (p in LOCAL_WITHOUT_VECTORS):
+            fail("anchor/programs/%s: pflow/conformance.json %s, LOCAL_WITHOUT_VECTORS says otherwise" % (p, "exists" if has else "is missing"))

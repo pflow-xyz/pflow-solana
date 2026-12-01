@@ -26,7 +26,7 @@ bazel_dep(name = "rules_shell", version = "0.6.1")
 bazel_dep(name = "pflow_rs", version = "0.3.0")
 git_override(
     module_name = "pflow_rs",
-    commit = "fc8e816610f83927b9fdd221176a1056a8cc6892",
+    commit = "35f827f6706e46e9b5a7616afc138ec0ddc04a03",
     remote = "https://github.com/pflow-xyz/pflow-rs.git",
 )
 
@@ -51,7 +51,7 @@ register_toolchains("@rust_toolchains//:all")
 crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate", isolate = True)
 
 # The generator. pflow-rs's crates come in as Cargo.lock's git source at the
-# rev Cargo.toml pins (fc8e816), so Bazel builds exactly the
+# rev Cargo.toml pins (35f827f), so Bazel builds exactly the
 # pflow-tokenmodel and pflow-contract-manifest that cargo does.
 crate.from_cargo(
     name = "crates",

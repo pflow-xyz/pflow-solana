@@ -939,7 +939,7 @@
     }
   ],
   "slices_sha256": {
-    "go-pflow/ERC20Token": "c24ade00cb4130b683e51482ce4f44e6d1fb9a8a46797de1e1fd697d12de938e"
+    "go-pflow/ERC20Token": "f85d6383d4abc0613576c61fc1fac9934f51709f284b1c9d62421a55ceaa7eb7"
   },
-  "suite": "pflow-cel/conformance.json@4"
+  "suite": "pflow-cel/conformance.json@5"
 }

@@ -5,8 +5,9 @@
 //!
 //! - `PFLOW_PROGRAM`: the program (`pflow_erc20`);
 //! - `PFLOW_PART`: `trace` (the net's reference trace, step by step, in
-//!   LiteSVM: `pflow_harness::trace`) or `conformance` (each vector of the
-//!   standard's slice from its own `marking_in`: `pflow_harness::conformance`);
+//!   LiteSVM: `pflow_harness::trace`), `conformance` (each vector of the
+//!   standard's slice from its own `marking_in`: `pflow_harness::conformance`)
+//!   or `run` (both, for the local nets' programs: `pflow_harness::run`);
 //! - `PFLOW_ANCHOR_DIR`, `PFLOW_DEPLOY_DIR`: where the generated
 //!   `programs/<program>/pflow/` and the compiled `.so`s are (read by the
 //!   harness);
@@ -33,7 +34,10 @@ fn main() {
             slice_check(&program);
             pflow_harness::conformance(&program);
         }
-        other => panic!("PFLOW_PART={other}: want trace or conformance"),
+        // A local net's program (not a row of the matrix): both halves, as
+        // cargo's anchor/harness/tests/programs.rs runs every program.
+        "run" => pflow_harness::run(&program),
+        other => panic!("PFLOW_PART={other}: want trace, conformance or run"),
     }
 }
 
