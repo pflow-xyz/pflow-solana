@@ -28,6 +28,7 @@ pub mod bitwrap_erc20 {
     /// Creates the marking: the net's initial values, with its genesis parameters.
     pub fn initialize(ctx: Context<Initialize>) -> Result<()> {
         let program_id = ctx.program_id;
+        let _ = program_id;
         {
             let m = &mut ctx.accounts.marking;
             m.event_sequence = 0;

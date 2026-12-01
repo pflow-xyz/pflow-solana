@@ -78,8 +78,15 @@ fn acl_is_the_nets_with_oz_errors() {
         Some(ErrorKind::Unauthorized)
     );
     let o = plan("pflow/Ownable");
-    let t = o.actions.iter().find(|a| a.id == "transferOwnership").unwrap();
-    assert_eq!(t.access.as_ref().unwrap().error, "OwnableUnauthorizedAccount");
+    let t = o
+        .actions
+        .iter()
+        .find(|a| a.id == "transferOwnership")
+        .unwrap();
+    assert_eq!(
+        t.access.as_ref().unwrap().error,
+        "OwnableUnauthorizedAccount"
+    );
     // The OZ errors and the base errors are in the program; no "Unauthorized".
     let g = workspace::generate_program(&source("pflow/ERC20")).unwrap();
     assert!(g.lib_rs.contains("    AccessControlUnauthorizedAccount,"));
@@ -95,13 +102,19 @@ fn acl_is_the_nets_with_oz_errors() {
 fn genesis_writes_the_acl() {
     let p = plan("pflow/AccessControlEnumerable");
     assert_eq!(
-        p.genesis.iter().map(|g| g.name.as_str()).collect::<Vec<_>>(),
+        p.genesis
+            .iter()
+            .map(|g| g.name.as_str())
+            .collect::<Vec<_>>(),
         ["defaultAdmin"]
     );
-    // roles[0][admin] = true, roleMembers[0][1] = admin, roleMemberCount[0] = 1
-    assert_eq!(p.init_entries.len(), 3);
+    // roles[0][admin] = true, roleMembers[0][1] = admin, roleMemberCount[0] = 1,
+    // roleMemberPositions[0][admin] = 1
+    assert_eq!(p.init_entries.len(), 4);
     let g = workspace::generate_program(&source("pflow/AccessControlEnumerable")).unwrap();
-    assert!(g.lib_rs.contains("pub fn initialize(ctx: Context<Initialize>, default_admin: Pubkey)"));
+    assert!(g
+        .lib_rs
+        .contains("pub fn initialize(ctx: Context<Initialize>, default_admin: Pubkey)"));
 }
 
 /// Each declared binding is computed by the program the way the binding
@@ -110,17 +123,75 @@ fn genesis_writes_the_acl() {
 fn bindings_are_computed_on_chain() {
     let g = workspace::generate_program(&source("pflow/ERC2612")).unwrap();
     assert!(g.lib_rs.contains("rt::now()?"));
-    assert!(g.lib_rs.contains("rt::permit_signed(&ctx.accounts.instructions"));
+    assert!(g.lib_rs.contains("let b_signer: Pubkey = rt::permit_signer(&ctx.accounts.instructions, program_id, ctx.accounts.metadata.name.as_bytes(),"));
     let g = workspace::generate_program(&source("pflow/ERC4626")).unwrap();
     assert!(g.lib_rs.contains("rt::max_withdraw("));
     let g = workspace::generate_program(&source("pflow/ERC5725")).unwrap();
     assert!(g.lib_rs.contains("rt::vested("));
     let g = workspace::generate_program(&source("pflow/ERC721")).unwrap();
-    assert!(g.lib_rs.contains("rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true,"));
+    assert!(g
+        .lib_rs
+        .contains("rt::receiver_accepts(&ctx.accounts.receiver_to, &to, true,"));
     let g = workspace::generate_program(&source("pflow/ERC1363")).unwrap();
-    assert!(g.lib_rs.contains("rt::receiver_accepts(&ctx.accounts.receiver_to, &to, false,"));
+    assert!(g
+        .lib_rs
+        .contains("rt::receiver_accepts(&ctx.accounts.receiver_to, &to, false,"));
     let g = workspace::generate_program(&source("pflow/ZKPoll")).unwrap();
     assert!(g.lib_rs.contains("rt::stub_verify(&proof)"));
+}
+
+/// Standards v2.1: OZ's error per clause in OZ's order, declared views,
+/// ERC-165, conditional events and genesis events.
+#[test]
+fn standards_v2_1_surface() {
+    // Clause errors come from Action.errors, in the guard's order.
+    let p = plan("pflow/ERC20");
+    let tf = p.actions.iter().find(|a| a.id == "transferFrom").unwrap();
+    let errs: Vec<&str> = tf.clauses.iter().map(|c| c.error.as_str()).collect();
+    assert_eq!(errs[0], "ERC20InsufficientAllowance");
+    assert_eq!(errs[1], "ERC20InvalidApprover");
+    // A false guard fails with its first clause that does not hold.
+    let g = workspace::generate_program(&source("pflow/ERC20")).unwrap();
+    assert!(g
+        .lib_rs
+        .contains("if g1 == Some(false) || g2 == Some(false)"));
+    assert!(g
+        .lib_rs
+        .contains("require!(g1 == Some(true), PflowError::ERC20InvalidReceiver);"));
+    // Views: name, symbol, decimals from a Metadata account.
+    assert!(g
+        .lib_rs
+        .contains("pub fn name<'info>(ctx: Context<'info, NameView<'info>>) -> Result<String>"));
+    assert!(g.lib_rs.contains(
+        "pub fn decimals<'info>(ctx: Context<'info, DecimalsView<'info>>) -> Result<u8>"
+    ));
+    assert!(g.lib_rs.contains("pub struct Metadata {"));
+    // ERC-165: the declared ids, as a view instruction.
+    assert!(g.lib_rs.contains("pub fn supports_interface(_ctx: Context<SupportsInterface>, interface_id: [u8; 4]) -> Result<bool>"));
+    assert!(g.lib_rs.contains("[0x01, 0xff, 0xc9, 0xa7]"));
+    // Genesis: RoleAdminChanged for MINTER_ROLE.
+    assert!(g.lib_rs.contains("emit!(RoleAdminChanged {"));
+    let p = plan("pflow/ERC721");
+    let uri = p.views.iter().find(|v| v.name == "tokenURI").unwrap();
+    assert_eq!(uri.require.as_ref().unwrap().2, "ERC721NonexistentToken");
+    let g = workspace::generate_program(&source("pflow/ERC721")).unwrap();
+    assert!(g
+        .lib_rs
+        .contains("rt::concat_id(&ctx.accounts.metadata.base_uri, token_id)"));
+    assert!(g.lib_rs.contains("[0x80, 0xac, 0x58, 0xcd]"));
+    // EIP-5192: Locked on a locking safeMint.
+    let p = plan("pflow/ERC5192");
+    let mint = p.actions.iter().find(|a| a.id == "safeMint").unwrap();
+    assert_eq!(mint.emits.len(), 1);
+    assert_eq!(mint.emits[0].name, "Locked");
+    assert!(mint.emits[0].when.is_some());
+    // Ownable, ERC-4626 and ZKPoll declare no interfaces; Ownable no views.
+    assert!(plan("pflow/Ownable").interfaces.is_empty());
+    assert!(plan("pflow/Ownable").views.is_empty());
+    assert!(plan("pflow/ERC4626").interfaces.is_empty());
+    // AccessControlEnumerable keeps EnumerableSet's positions.
+    let p = plan("pflow/AccessControlEnumerable");
+    assert!(p.state("roleMemberPositions").is_some());
 }
 
 /// Batch arcs take `Vec<u64>` arguments and their entries in
@@ -129,7 +200,9 @@ fn bindings_are_computed_on_chain() {
 fn batches_and_structs() {
     let g = workspace::generate_program(&source("pflow/ERC1155")).unwrap();
     assert!(g.lib_rs.contains("ids: Vec<u64>, values: Vec<u64>"));
-    assert!(g.lib_rs.contains("rt::next_account(ctx.remaining_accounts, &mut cursor)?"));
+    assert!(g
+        .lib_rs
+        .contains("rt::next_account(ctx.remaining_accounts, &mut cursor)?"));
     let g = workspace::generate_program(&source("pflow/ERC5725")).unwrap();
     assert!(g.lib_rs.contains("pub struct VestingSchedule {"));
     assert!(g.lib_rs.contains("pub value: VestingSchedule,"));
@@ -139,7 +212,9 @@ fn batches_and_structs() {
 #[test]
 fn cleared_entries_are_closed() {
     let g = workspace::generate_program(&source("pflow/ERC721")).unwrap();
-    assert!(g.lib_rs.contains("rt::close_if_zero(&ctx.accounts.owners_token_id"));
+    assert!(g
+        .lib_rs
+        .contains("rt::close_if_zero(&ctx.accounts.owners_token_id"));
 }
 
 #[test]
@@ -167,7 +242,10 @@ fn refusals_name_the_reason() {
         ..Default::default()
     });
     let e = Plan::from_schema(&s).unwrap_err();
-    assert!(e.contains("call maxWithdraw(owner) is not translated"), "{e}");
+    assert!(
+        e.contains("call maxWithdraw(owner) is not translated"),
+        "{e}"
+    );
 }
 
 /// A legacy net's value-less arcs carry `to`, `isApproved`, the weight or
@@ -263,8 +341,14 @@ fn committed_manifest_is_fresh() {
     let refs: Vec<&workspace::Generated> = gs.iter().collect();
     let want = workspace::pretty_canonical(&manifest::manifest(&refs).unwrap());
     let have = std::fs::read_to_string(manifest::PATH).unwrap();
-    assert!(want == have, "manifests/anchor.json is stale: run make generate");
+    assert!(
+        want == have,
+        "manifests/anchor.json is stale: run make generate"
+    );
     let readme = std::fs::read_to_string("README.md").unwrap();
-    assert_eq!(parity::splice(&readme, &parity::table(&refs)).unwrap(), readme);
+    assert_eq!(
+        parity::splice(&readme, &parity::table(&refs)).unwrap(),
+        readme
+    );
     let _ = BTreeMap::<u8, u8>::new();
 }

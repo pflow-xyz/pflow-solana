@@ -84,7 +84,11 @@ pub fn generate(plan: &Plan, program_id: &str) -> Result<Program, String> {
     if !plan.meta.is_empty() {
         names.push("Metadata".to_string());
     }
-    names.extend(["Marking".to_string(), "Initialize".to_string(), "PflowError".to_string()]);
+    names.extend([
+        "Marking".to_string(),
+        "Initialize".to_string(),
+        "PflowError".to_string(),
+    ]);
     let mut fns: Vec<String> = plan.actions.iter().map(|a| a.fn_name.clone()).collect();
     fns.extend(plan.views.iter().map(|v| v.ap.fn_name.clone()));
     if !plan.interfaces.is_empty() {
@@ -144,14 +148,26 @@ pub fn generate(plan: &Plan, program_id: &str) -> Result<Program, String> {
     writeln!(w).unwrap();
     writeln!(w, "declare_id!(\"{program_id}\");").unwrap();
     writeln!(w).unwrap();
-    writeln!(w, "/// The EIP-712 domain name a permit signature is bound to.").unwrap();
+    writeln!(
+        w,
+        "/// The EIP-712 domain name a permit signature is bound to."
+    )
+    .unwrap();
     writeln!(w, "pub const NAME: &[u8] = b\"{}\";", plan.crate_name).unwrap();
     writeln!(w, "/// Seed of the marking account.").unwrap();
     writeln!(w, "pub const MARKING_SEED: &[u8] = b\"marking\";").unwrap();
     if !plan.meta.is_empty() {
-        writeln!(w, "/// Seed of the metadata account (the genesis values the views return).").unwrap();
+        writeln!(
+            w,
+            "/// Seed of the metadata account (the genesis values the views return)."
+        )
+        .unwrap();
         writeln!(w, "pub const METADATA_SEED: &[u8] = b\"metadata\";").unwrap();
-        writeln!(w, "/// The longest genesis string the metadata account holds, in bytes.").unwrap();
+        writeln!(
+            w,
+            "/// The longest genesis string the metadata account holds, in bytes."
+        )
+        .unwrap();
         writeln!(w, "pub const MAX_STRING: usize = {MAX_STRING};").unwrap();
     }
     for s in &plan.states {
@@ -191,7 +207,12 @@ pub fn generate(plan: &Plan, program_id: &str) -> Result<Program, String> {
 
     // ---- types ----
     for s in &plan.structs {
-        writeln!(w, "/// Struct type `{}`; its zero value has every field zero.", s.name).unwrap();
+        writeln!(
+            w,
+            "/// Struct type `{}`; its zero value has every field zero.",
+            s.name
+        )
+        .unwrap();
         writeln!(
             w,
             "#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Default, PartialEq, Eq, Debug, InitSpace)]"
@@ -214,18 +235,19 @@ pub fn generate(plan: &Plan, program_id: &str) -> Result<Program, String> {
     writeln!(w, "#[account]").unwrap();
     writeln!(w, "#[derive(InitSpace)]").unwrap();
     writeln!(w, "pub struct Marking {{").unwrap();
-    writeln!(
-        w,
-        "    /// Transitions fired so far."
-    )
-    .unwrap();
+    writeln!(w, "    /// Transitions fired so far.").unwrap();
     writeln!(w, "    pub event_sequence: u64,").unwrap();
     writeln!(w, "    pub bump: u8,").unwrap();
     for s in &plan.states {
         match &s.ty {
             StateTy::Token => {
                 if s.capacity > 0 {
-                    writeln!(w, "    /// Token state `{}` (capacity {}).", s.id, s.capacity).unwrap();
+                    writeln!(
+                        w,
+                        "    /// Token state `{}` (capacity {}).",
+                        s.id, s.capacity
+                    )
+                    .unwrap();
                 } else {
                     writeln!(w, "    /// Token state `{}`.", s.id).unwrap();
                 }
@@ -341,7 +363,11 @@ pub fn generate(plan: &Plan, program_id: &str) -> Result<Program, String> {
             writeln!(w, "    pub {}: UncheckedAccount<'info>,", c.field).unwrap();
         }
         if a.needs_metadata(plan) {
-            writeln!(w, "    #[account(seeds = [METADATA_SEED], bump = metadata.bump)]").unwrap();
+            writeln!(
+                w,
+                "    #[account(seeds = [METADATA_SEED], bump = metadata.bump)]"
+            )
+            .unwrap();
             writeln!(w, "    pub metadata: Box<Account<'info, Metadata>>,").unwrap();
         }
         if a.needs_instructions() {
@@ -360,7 +386,11 @@ pub fn generate(plan: &Plan, program_id: &str) -> Result<Program, String> {
         writeln!(w, "#[derive(Accounts)]").unwrap();
         writeln!(w, "pub struct {}<'info> {{", view_accounts_ty(v)).unwrap();
         if view_needs_meta(v) {
-            writeln!(w, "    #[account(seeds = [METADATA_SEED], bump = metadata.bump)]").unwrap();
+            writeln!(
+                w,
+                "    #[account(seeds = [METADATA_SEED], bump = metadata.bump)]"
+            )
+            .unwrap();
             writeln!(w, "    pub metadata: Box<Account<'info, Metadata>>,").unwrap();
         }
         for (si, s) in v.ap.slots.iter().enumerate() {
@@ -460,7 +490,13 @@ fn load_slots(w: &mut String, plan: &Plan, a: &ActionPlan, indent: &str) {
                 KeyRef::Slot(x) => format!("s_{}", a.slots[*x].field),
                 KeyRef::Lit(l) => lit_rust(l),
             };
-            seeds.push(key_bytes(w, &format!("kb_{}_{j}", s.field), &src, *t, indent));
+            seeds.push(key_bytes(
+                w,
+                &format!("kb_{}_{j}", s.field),
+                &src,
+                *t,
+                indent,
+            ));
         }
         writeln!(w, "{indent}// entry {}: {}", i, slot_src(plan, a, i)).unwrap();
         writeln!(
@@ -493,7 +529,9 @@ fn view_handler(w: &mut String, plan: &Plan, v: &ViewPlan) {
     writeln!(
         w,
         "    /// View `{}` ({}): returns `{}` as return data.",
-        v.name, v.returns, plan_view_src(plan, v)
+        v.name,
+        v.returns,
+        plan_view_src(plan, v)
     )
     .unwrap();
     if let Some((src, _, e)) = &v.require {
@@ -512,7 +550,12 @@ fn view_handler(w: &mut String, plan: &Plan, v: &ViewPlan) {
     writeln!(w, "        let _ = program_id;").unwrap();
     for p in &a.params {
         if p.ty == Ty::U64 {
-            writeln!(w, "        require!({} <= rt::MAX, PflowError::MalformedBindings);", p.field).unwrap();
+            writeln!(
+                w,
+                "        require!({} <= rt::MAX, PflowError::MalformedBindings);",
+                p.field
+            )
+            .unwrap();
         }
     }
     load_slots(w, plan, a, "        ");
@@ -569,7 +612,11 @@ fn supports_interface(w: &mut String, plan: &Plan) {
     writeln!(w, "        Ok(matches!(").unwrap();
     writeln!(w, "            interface_id,").unwrap();
     for (i, (n, id)) in plan.interfaces.iter().enumerate() {
-        let sep = if i + 1 == plan.interfaces.len() { "" } else { " |" };
+        let sep = if i + 1 == plan.interfaces.len() {
+            ""
+        } else {
+            " |"
+        };
         writeln!(
             w,
             "            [0x{:02x}, 0x{:02x}, 0x{:02x}, 0x{:02x}]{sep} // {n}",
@@ -640,6 +687,7 @@ fn initialize(w: &mut String, plan: &Plan) {
     )
     .unwrap();
     writeln!(w, "        let program_id = ctx.program_id;").unwrap();
+    writeln!(w, "        let _ = program_id;").unwrap();
     if !plan.meta.is_empty() {
         writeln!(w, "        {{").unwrap();
         writeln!(w, "            let md = &mut ctx.accounts.metadata;").unwrap();
@@ -655,11 +703,9 @@ fn initialize(w: &mut String, plan: &Plan) {
                 .unwrap();
                 writeln!(w, "            md.{f} = {f}.clone();", f = p.field).unwrap();
             } else {
-                if plan
-                    .views
-                    .iter()
-                    .any(|v| v.rust_ret() == "u8" && matches!(v.value, ViewValue::Genesis(x) if x == *g))
-                {
+                if plan.views.iter().any(|v| {
+                    v.rust_ret() == "u8" && matches!(v.value, ViewValue::Genesis(x) if x == *g)
+                }) {
                     writeln!(
                         w,
                         "            require!({} <= u8::MAX as u64, PflowError::MalformedBindings);",
@@ -695,8 +741,13 @@ fn initialize(w: &mut String, plan: &Plan) {
                 writeln!(w, "            m.{} = {};", s.field, iv(v)).unwrap();
             }
             (t, None) => {
-                writeln!(w, "            m.{} = {};", s.field, t.value_ty().rust_default(&sn))
-                    .unwrap();
+                writeln!(
+                    w,
+                    "            m.{} = {};",
+                    s.field,
+                    t.value_ty().rust_default(&sn)
+                )
+                .unwrap();
             }
         }
     }
@@ -874,7 +925,13 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
                 KeyRef::Slot(x) => format!("s_{}", a.slots[*x].field),
                 KeyRef::Lit(l) => lit_rust(l),
             };
-            seeds.push(key_bytes(w, &format!("kb_{}_{j}", s.field), &src, *t, "        "));
+            seeds.push(key_bytes(
+                w,
+                &format!("kb_{}_{j}", s.field),
+                &src,
+                *t,
+                "        ",
+            ));
         }
         writeln!(w, "        // entry {}: {}", i, slot_src(plan, a, i)).unwrap();
         if written.contains(&i) {
@@ -950,7 +1007,12 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
     // 3. access.
     if let Some(acc) = &a.access {
         writeln!(w, "        // access: {} ({})", acc.modifier, acc.src).unwrap();
-        writeln!(w, "        let access: Option<bool> = {};", bexpr(plan, a, &acc.expr)).unwrap();
+        writeln!(
+            w,
+            "        let access: Option<bool> = {};",
+            bexpr(plan, a, &acc.expr)
+        )
+        .unwrap();
         writeln!(
             w,
             "        require!(access != Some(false), PflowError::{});",
@@ -1084,8 +1146,13 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
     if !a.clauses.is_empty() {
         for (n, c) in a.clauses.iter().enumerate() {
             writeln!(w, "        // guard clause {}: {}", n + 1, c.src).unwrap();
-            writeln!(w, "        let g{}: Option<bool> = {};", n + 1, bexpr(plan, a, &c.expr))
-                .unwrap();
+            writeln!(
+                w,
+                "        let g{}: Option<bool> = {};",
+                n + 1,
+                bexpr(plan, a, &c.expr)
+            )
+            .unwrap();
         }
         let any_false: Vec<String> = (1..=a.clauses.len())
             .map(|n| format!("g{n} == Some(false)"))
@@ -1171,7 +1238,11 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
     let has_batch = a.has_batch();
     if has_batch {
         writeln!(w, "        let mut cursor: usize = 0;").unwrap();
-        writeln!(w, "        let mut touched: Vec<&AccountInfo<'info>> = Vec::new();").unwrap();
+        writeln!(
+            w,
+            "        let mut touched: Vec<&AccountInfo<'info>> = Vec::new();"
+        )
+        .unwrap();
     }
     for op in &a.ops {
         match op {
@@ -1181,10 +1252,9 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
                 value,
             } => {
                 let (ty, place) = match target {
-                    Target::Scalar(s) => (
-                        plan.states[*s].ty.value_ty(),
-                        plan.states[*s].id.clone(),
-                    ),
+                    Target::Scalar(s) => {
+                        (plan.states[*s].ty.value_ty(), plan.states[*s].id.clone())
+                    }
                     Target::Slot(s) => (
                         plan.states[a.slots[*s].state].ty.value_ty(),
                         slot_src(plan, a, *s),
@@ -1207,7 +1277,11 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
                 arrays,
             } => {
                 let st = &plan.states[*state];
-                let StateTy::Map { keys: kt, value: vt } = &st.ty else {
+                let StateTy::Map {
+                    keys: kt,
+                    value: vt,
+                } = &st.ty
+                else {
                     unreachable!()
                 };
                 writeln!(
@@ -1394,7 +1468,11 @@ fn leaf(plan: &Plan, a: &ActionPlan, e: &RExpr) -> Option<String> {
         RExpr::Marking(s) => format!("ctx.accounts.marking.{}", plan.states[*s].field),
         RExpr::Slot(s) => format!("s_{}", a.slots[*s].field),
         RExpr::Lit(l) => lit_rust(l),
-        RExpr::Field { obj, struct_, field } => {
+        RExpr::Field {
+            obj,
+            struct_,
+            field,
+        } => {
             format!(
                 "{}.{}",
                 leaf(plan, a, obj)?,
@@ -1436,13 +1514,12 @@ pub(crate) fn nexpr(plan: &Plan, a: &ActionPlan, e: &RExpr) -> String {
                 BinOp::Rem => "rem",
                 _ => unreachable!(),
             };
-            format!(
-                "rt::{f}({}, {})",
-                nexpr(plan, a, l),
-                nexpr(plan, a, r)
-            )
+            format!("rt::{f}({}, {})", nexpr(plan, a, l), nexpr(plan, a, r))
         }
-        other => format!("Some({} as i64)", leaf(plan, a, other).expect("an integer leaf")),
+        other => format!(
+            "Some({} as i64)",
+            leaf(plan, a, other).expect("an integer leaf")
+        ),
     }
 }
 

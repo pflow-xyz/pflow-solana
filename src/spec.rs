@@ -98,7 +98,10 @@ fn action_spec(plan: &Plan, a: &ActionPlan) -> Value {
         .iter()
         .filter_map(|op| match op {
             crate::plan::Op::Batch {
-                state, keys, arrays, ..
+                state,
+                keys,
+                arrays,
+                ..
             } => Some(json!({
                 "state": plan.states[*state].id,
                 "keys": keys.iter().map(|k| match k {

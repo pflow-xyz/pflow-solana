@@ -322,7 +322,7 @@
       "name": "gate-negative-tokens",
       "net": "pflow-cel/Gate",
       "transition": "refill",
-      "why": "malformed_marking at ready: in: want a non-negative integer"
+      "why": "marking_in: malformed_marking at ready: in: want a non-negative integer"
     }
   ],
   "suite": "pflow-cel/conformance.json@3",

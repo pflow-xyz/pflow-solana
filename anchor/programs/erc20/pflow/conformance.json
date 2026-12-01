@@ -549,7 +549,7 @@
       "name": "erc20-negative-balance-in",
       "net": "go-pflow/ERC20Token",
       "transition": "transfer",
-      "why": "malformed_marking at balances: in: [0x00000000000000000000000000000000000000a1]: want a non-negative integer"
+      "why": "marking_in: malformed_marking at balances: in: [0x00000000000000000000000000000000000000a1]: want a non-negative integer"
     },
     {
       "agrees": true,

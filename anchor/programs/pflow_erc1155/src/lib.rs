@@ -38,6 +38,7 @@ pub mod pflow_erc1155 {
     /// Creates the marking: the net's initial values, with its genesis parameters.
     pub fn initialize(ctx: Context<Initialize>, default_admin: Pubkey, minter: Pubkey, uri: String) -> Result<()> {
         let program_id = ctx.program_id;
+        let _ = program_id;
         {
             let md = &mut ctx.accounts.metadata;
             md.bump = ctx.bumps.metadata;
@@ -964,6 +965,14 @@ pub struct RoleRevoked {
     pub sender: Pubkey,
 }
 
+/// The standard's `RoleAdminChanged` event.
+#[event]
+pub struct RoleAdminChanged {
+    pub role: [u8; 32],
+    pub previous_admin_role: [u8; 32],
+    pub new_admin_role: [u8; 32],
+}
+
 /// The standard's `TransferSingle` event.
 #[event]
 pub struct TransferSingle {
@@ -990,14 +999,6 @@ pub struct ApprovalForAll {
     pub account: Pubkey,
     pub operator: Pubkey,
     pub approved: bool,
-}
-
-/// The standard's `RoleAdminChanged` event.
-#[event]
-pub struct RoleAdminChanged {
-    pub role: [u8; 32],
-    pub previous_admin_role: [u8; 32],
-    pub new_admin_role: [u8; 32],
 }
 
 #[error_code]

@@ -358,7 +358,7 @@
       "name": "erc721-noncanonical-key",
       "net": "bitwrap/ERC721",
       "transition": "mint",
-      "why": "malformed_marking at owners: in: key \"07\" is not a canonical integer"
+      "why": "marking_in: malformed_marking at owners: in: key \"07\" is not a canonical integer"
     }
   ],
   "suite": "pflow-cel/conformance.json@3",

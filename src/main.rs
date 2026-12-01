@@ -114,12 +114,18 @@ fn main() -> ExitCode {
                     stale.push(format!("{}/{rel}", out.display()));
                 }
             }
-            let want: Vec<String> = workspace::files(&refs).into_iter().map(|(r, _)| r).collect();
+            let want: Vec<String> = workspace::files(&refs)
+                .into_iter()
+                .map(|(r, _)| r)
+                .collect();
             if let Ok(rd) = std::fs::read_dir(out.join("programs")) {
                 for e in rd.flatten() {
                     let n = e.file_name().to_string_lossy().to_string();
                     if !names.contains(&n) {
-                        stale.push(format!("{}/programs/{n} (no net generates it)", out.display()));
+                        stale.push(format!(
+                            "{}/programs/{n} (no net generates it)",
+                            out.display()
+                        ));
                         continue;
                     }
                     let mut stack = vec![e.path()];
@@ -217,7 +223,10 @@ fn write_derived(repo: &Path, programs: &[&Generated]) -> Result<(), String> {
 
 fn print_coverage(generated: &[Generated]) {
     for g in generated {
-        println!("{} ({}, {} steps)", g.plan.crate_name, g.plan.net_id, g.steps);
+        println!(
+            "{} ({}, {} steps)",
+            g.plan.crate_name, g.plan.net_id, g.steps
+        );
         for a in &g.plan.actions {
             let ok = g.coverage.ok.get(&a.id).copied().unwrap_or(0);
             let refused: Vec<String> = g

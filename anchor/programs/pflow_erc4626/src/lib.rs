@@ -34,6 +34,7 @@ pub mod pflow_erc4626 {
     /// Creates the marking: the net's initial values, with its genesis parameters.
     pub fn initialize(ctx: Context<Initialize>, initial_owner: Pubkey, name: String, symbol: String, decimals: u64) -> Result<()> {
         let program_id = ctx.program_id;
+        let _ = program_id;
         {
             let md = &mut ctx.accounts.metadata;
             md.bump = ctx.bumps.metadata;

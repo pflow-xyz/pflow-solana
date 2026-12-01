@@ -43,11 +43,21 @@ pub fn table(programs: &[&Generated]) -> String {
                     .filter(|a| g.lib_rs.contains(&format!("pub fn {}<'info>(", a.fn_name)))
                     .count();
                 let run: Vec<_> = g.cases.iter().filter(|c| c.encodable).collect();
-                let pass = run.iter().filter(|c| c.agrees).count();
+                let agree = run.iter().filter(|c| c.agrees).count();
+                let known = run.len() - agree;
                 let other = g.cases.len() - run.len();
-                let mut cell = format!("{realized}/{total} transitions, {pass}/{} vectors", run.len());
+                let mut cell = format!(
+                    "{realized}/{total} transitions, {agree}/{} vectors agree",
+                    run.len()
+                );
+                if known > 0 {
+                    cell.push_str(&format!(
+                        ", {known} known disagreement{}",
+                        if known == 1 { "" } else { "s" }
+                    ));
+                }
                 if other > 0 {
-                    cell.push_str(&format!(" (+{other} not a call)"));
+                    cell.push_str(&format!(", {other} not a call"));
                 }
                 cell
             }
@@ -70,7 +80,9 @@ pub fn splice(readme: &str, table: &str) -> Result<String, String> {
     let b = readme
         .find(BEGIN)
         .ok_or("README.md has no parity:begin marker")?;
-    let e = readme.find(END).ok_or("README.md has no parity:end marker")?;
+    let e = readme
+        .find(END)
+        .ok_or("README.md has no parity:end marker")?;
     if e < b {
         return Err("README.md: parity markers out of order".into());
     }

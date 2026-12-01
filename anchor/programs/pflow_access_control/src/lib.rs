@@ -28,6 +28,7 @@ pub mod pflow_access_control {
     /// Creates the marking: the net's initial values, with its genesis parameters.
     pub fn initialize(ctx: Context<Initialize>, default_admin: Pubkey) -> Result<()> {
         let program_id = ctx.program_id;
+        let _ = program_id;
         {
             let m = &mut ctx.accounts.marking;
             m.event_sequence = 0;
@@ -286,6 +287,14 @@ pub struct RoleRevoked {
     pub role: [u8; 32],
     pub account: Pubkey,
     pub sender: Pubkey,
+}
+
+/// The standard's `RoleAdminChanged` event.
+#[event]
+pub struct RoleAdminChanged {
+    pub role: [u8; 32],
+    pub previous_admin_role: [u8; 32],
+    pub new_admin_role: [u8; 32],
 }
 
 #[error_code]

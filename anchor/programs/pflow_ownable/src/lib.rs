@@ -24,6 +24,7 @@ pub mod pflow_ownable {
     /// Creates the marking: the net's initial values, with its genesis parameters.
     pub fn initialize(ctx: Context<Initialize>, initial_owner: Pubkey) -> Result<()> {
         let program_id = ctx.program_id;
+        let _ = program_id;
         {
             let m = &mut ctx.accounts.marking;
             m.event_sequence = 0;

@@ -116,7 +116,10 @@ pub fn slot_keys(
             KeyRef::Lit(Lit::Bool(x)) => json!(x),
             KeyRef::Lit(Lit::ZeroAddress) => json!(ZERO),
             KeyRef::Lit(Lit::Bytes32(x)) => {
-                json!(format!("0x{}", x.iter().map(|b| format!("{b:02x}")).collect::<String>()))
+                json!(format!(
+                    "0x{}",
+                    x.iter().map(|b| format!("{b:02x}")).collect::<String>()
+                ))
             }
         };
         out.push(key_string(&v)?);
@@ -125,7 +128,14 @@ pub fn slot_keys(
 }
 
 /// What a view binding comes to over `m`, as the program computes it.
-pub fn view_value(plan: &Plan, ap: &ActionPlan, v: &View, m: &Marking, b: &Bindings, now: i64) -> Option<i64> {
+pub fn view_value(
+    plan: &Plan,
+    ap: &ActionPlan,
+    v: &View,
+    m: &Marking,
+    b: &Bindings,
+    now: i64,
+) -> Option<i64> {
     let slot_val = |s: usize| -> Option<Value> {
         let ks = slot_keys(plan, ap, s, m, b)?;
         Some(read(m, &plan.states[ap.slots[s].state].id, &ks))
@@ -196,10 +206,20 @@ pub struct Realized {
 
 /// Realizes `b` for `ap` over the canonical marking `m`. `clock_hint` is
 /// the clock to use when no binding fixes it.
-pub fn realize(plan: &Plan, ap: &ActionPlan, m: &Marking, b: &Bindings, clock_hint: i64) -> Realized {
+pub fn realize(
+    plan: &Plan,
+    ap: &ActionPlan,
+    m: &Marking,
+    b: &Bindings,
+    clock_hint: i64,
+) -> Realized {
     let mut out = b.clone();
     let mut recomputed = BTreeMap::new();
-    let caller = b.get("caller").and_then(Value::as_str).unwrap_or("").to_string();
+    let caller = b
+        .get("caller")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
     // The clock: `now` when the action declares it; else, for a vesting
     // view, the time at which the proposed vested amount is the real one.
     let mut clock = clock_hint;
@@ -210,7 +230,11 @@ pub fn realize(plan: &Plan, ap: &ActionPlan, m: &Marking, b: &Bindings, clock_hi
             }
         }
     }
-    if !ap.bindings.iter().any(|x| matches!(x.source, BindingSrc::Clock)) {
+    if !ap
+        .bindings
+        .iter()
+        .any(|x| matches!(x.source, BindingSrc::Clock))
+    {
         for bp in &ap.bindings {
             if let BindingSrc::View(View::Vested { schedule }) = &bp.source {
                 let want = b.get(&bp.name).and_then(Value::as_i64);
@@ -366,7 +390,10 @@ pub fn expected_event(
             out.insert("seq".into(), json!(seq));
             out.insert("caller".into(), b["caller"].clone());
             for p in &ap.params {
-                out.insert(p.name.clone(), b.get(&p.name).cloned().unwrap_or(Value::Null));
+                out.insert(
+                    p.name.clone(),
+                    b.get(&p.name).cloned().unwrap_or(Value::Null),
+                );
             }
             json!({ "name": format!("{}Event", ap.camel), "fields": out })
         }
@@ -375,7 +402,12 @@ pub fn expected_event(
 
 /// The events a fired step emits after the declared one (`Action.emits`),
 /// each when its condition holds over the input marking.
-pub fn expected_emits(schema: &Schema, ap: &ActionPlan, m: &Marking, b: &Bindings) -> Result<Value, String> {
+pub fn expected_emits(
+    schema: &Schema,
+    ap: &ActionPlan,
+    m: &Marking,
+    b: &Bindings,
+) -> Result<Value, String> {
     let action = schema.action_by_id(&ap.id).unwrap();
     let mc = firing::canonical(schema, m);
     let eval_text = |src: &str| -> Result<Value, String> {
@@ -406,7 +438,10 @@ pub fn genesis_events(plan: &Plan) -> Value {
         Lit::Int(n) => json!(n),
         Lit::Bool(b) => json!(b),
         Lit::ZeroAddress => json!(ZERO),
-        Lit::Bytes32(x) => json!(format!("0x{}", x.iter().map(|b| format!("{b:02x}")).collect::<String>())),
+        Lit::Bytes32(x) => json!(format!(
+            "0x{}",
+            x.iter().map(|b| format!("{b:02x}")).collect::<String>()
+        )),
     };
     json!(plan
         .genesis_events
@@ -459,7 +494,12 @@ pub fn view_checks(plan: &Plan, inst: &Schema, m: &Marking) -> Result<Value, Str
                 }
                 sets
             }
-            _ => return Err(format!("view {}: only no parameters or one integer id are checked", v.name)),
+            _ => {
+                return Err(format!(
+                    "view {}: only no parameters or one integer id are checked",
+                    v.name
+                ))
+            }
         };
         for b in arg_sets {
             let mut full = b.clone();
@@ -501,7 +541,10 @@ pub fn view_checks(plan: &Plan, inst: &Schema, m: &Marking) -> Result<Value, Str
 }
 
 fn hex4(id: &[u8; 4]) -> String {
-    format!("0x{}", id.iter().map(|b| format!("{b:02x}")).collect::<String>())
+    format!(
+        "0x{}",
+        id.iter().map(|b| format!("{b:02x}")).collect::<String>()
+    )
 }
 
 /// An instantiated view's value (`"Pflow Token"`, `18`,
@@ -518,7 +561,11 @@ fn declared_view_value(text: &str, b: &Bindings) -> Result<Value, String> {
             .get(arg.trim())
             .and_then(Value::as_i64)
             .ok_or_else(|| format!("{t}: no integer {}", arg.trim()))?;
-        return Ok(json!(if base.is_empty() { String::new() } else { format!("{base}{id}") }));
+        return Ok(json!(if base.is_empty() {
+            String::new()
+        } else {
+            format!("{base}{id}")
+        }));
     }
     serde_json::from_str(t).map_err(|e| format!("view value {t}: {e}"))
 }
@@ -535,7 +582,12 @@ pub struct Coverage {
 
 /// Every map key path a marking holds, per place.
 pub fn collect_keys(plan: &Plan, m: &Marking, out: &mut BTreeMap<String, BTreeSet<Vec<String>>>) {
-    fn walk_keys(v: &Value, depth: usize, prefix: &mut Vec<String>, out: &mut BTreeSet<Vec<String>>) {
+    fn walk_keys(
+        v: &Value,
+        depth: usize,
+        prefix: &mut Vec<String>,
+        out: &mut BTreeSet<Vec<String>>,
+    ) {
         if depth == 0 {
             out.insert(prefix.clone());
             return;
@@ -551,7 +603,12 @@ pub fn collect_keys(plan: &Plan, m: &Marking, out: &mut BTreeMap<String, BTreeSe
     for st in &plan.states {
         if let StateTy::Map { keys, .. } = &st.ty {
             if let Some(v) = m.get(&st.id) {
-                walk_keys(v, keys.len(), &mut Vec::new(), out.entry(st.id.clone()).or_default());
+                walk_keys(
+                    v,
+                    keys.len(),
+                    &mut Vec::new(),
+                    out.entry(st.id.clone()).or_default(),
+                );
             }
         }
     }
@@ -620,10 +677,9 @@ fn trace_seed(
         .map_err(|e| format!("instantiate: {e}"))?;
     let mut rt = Runtime::new(inst.clone());
     let capacity: BTreeMap<String, i64> = BTreeMap::new();
-    let seed = plan
-        .net_id
-        .bytes()
-        .fold(0xcbf29ce484222325u64, |h, b| (h ^ b as u64).wrapping_mul(0x100000001b3));
+    let seed = plan.net_id.bytes().fold(0xcbf29ce484222325u64, |h, b| {
+        (h ^ b as u64).wrapping_mul(0x100000001b3)
+    });
     let mut rng = walk::Rng((seed ^ k.wrapping_mul(0x9E37_79B9_7F4A_7C15)) | 1);
     let actions: Vec<String> = inst.actions.iter().map(|a| a.id.clone()).collect();
     let genesis = firing::canonical(&inst, &rt.marking_json());
@@ -664,7 +720,9 @@ fn trace_seed(
             || !a.clauses.is_empty()
             || !a.checks.is_empty()
             || a.ops.iter().any(|op| match op {
-                crate::plan::Op::Data { input, .. } | crate::plan::Op::Batch { input, .. } => *input,
+                crate::plan::Op::Data { input, .. } | crate::plan::Op::Batch { input, .. } => {
+                    *input
+                }
             })
     };
     let done = |cov: &Coverage| {
@@ -698,7 +756,11 @@ fn trace_seed(
         let before = firing::canonical(&inst, &rt.marking_json());
         // A transition never accepted yet gets a few proposals, as a client
         // retries; the first the net accepts is the step.
-        let tries = if cov.ok.get(&t).copied().unwrap_or(0) == 0 { 40 } else { 1 };
+        let tries = if cov.ok.get(&t).copied().unwrap_or(0) == 0 {
+            40
+        } else {
+            1
+        };
         let mut attempt = None;
         for _ in 0..tries {
             // The zero address cannot sign a transaction: a proposal with it
@@ -711,7 +773,9 @@ fn trace_seed(
                 proposed = walk::propose_bindings(&mut rng, &rt, &t);
             }
             if proposed.get("caller").and_then(Value::as_str) == Some(ZERO) {
-                return Err(format!("step {i} ({t}): the walk proposes only the zero address as the caller"));
+                return Err(format!(
+                    "step {i} ({t}): the walk proposes only the zero address as the caller"
+                ));
             }
             let b = complete(plan, ap, &proposed);
             let r = realize(plan, ap, &before, &b, clock);

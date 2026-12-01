@@ -80,10 +80,7 @@ pub fn vectors() -> Result<Value, String> {
 /// The suite, as a realization manifest names it.
 pub fn suite() -> String {
     let v = vectors().ok();
-    let version = v
-        .as_ref()
-        .and_then(|v| v["version"].as_u64())
-        .unwrap_or(1);
+    let version = v.as_ref().and_then(|v| v["version"].as_u64()).unwrap_or(1);
     format!("pflow-cel/conformance.json@{version}")
 }
 
@@ -173,8 +170,8 @@ pub fn net_schema(vectors: &Value, net: &str) -> Result<Schema, String> {
     let n = vectors["nets"]
         .get(net)
         .ok_or_else(|| format!("the vectors have no net {net}"))?;
-    let mut s: Schema = serde_json::from_value(n["schema"].clone())
-        .map_err(|e| format!("net {net}: {e}"))?;
+    let mut s: Schema =
+        serde_json::from_value(n["schema"].clone()).map_err(|e| format!("net {net}: {e}"))?;
     if let Some(cap) = n.get("capacity").and_then(Value::as_object) {
         for st in &mut s.states {
             if let Some(c) = cap.get(&st.id).and_then(Value::as_i64) {
@@ -220,9 +217,17 @@ pub fn program_schema(schema: &Schema) -> Result<Schema, String> {
 fn check_arg(plan: &Plan, t: Ty, v: &Value) -> Result<(), String> {
     let int_ok = |v: &Value| v.as_i64().is_some_and(|n| n >= 0);
     match t {
-        Ty::U64 => int_ok(v).then_some(()).ok_or_else(|| format!("{v} is not a u64 within int64")),
-        Ty::Pubkey => v.as_str().map(|_| ()).ok_or_else(|| format!("{v} is not an address")),
-        Ty::Bool => v.as_bool().map(|_| ()).ok_or_else(|| format!("{v} is not a bool")),
+        Ty::U64 => int_ok(v)
+            .then_some(())
+            .ok_or_else(|| format!("{v} is not a u64 within int64")),
+        Ty::Pubkey => v
+            .as_str()
+            .map(|_| ())
+            .ok_or_else(|| format!("{v} is not an address")),
+        Ty::Bool => v
+            .as_bool()
+            .map(|_| ())
+            .ok_or_else(|| format!("{v} is not a bool")),
         Ty::Bytes32 => v
             .as_str()
             .and_then(parse_bytes32)
@@ -233,7 +238,9 @@ fn check_arg(plan: &Plan, t: Ty, v: &Value) -> Result<(), String> {
             _ => Err(format!("{v} is not an array of u64")),
         },
         Ty::Struct(si) => {
-            let o = v.as_object().ok_or_else(|| format!("{v} is not a struct"))?;
+            let o = v
+                .as_object()
+                .ok_or_else(|| format!("{v} is not a struct"))?;
             for (k, e) in o {
                 let f = plan.structs[si]
                     .fields
@@ -245,7 +252,10 @@ fn check_arg(plan: &Plan, t: Ty, v: &Value) -> Result<(), String> {
             Ok(())
         }
         Ty::Bytes => Ok(()),
-        Ty::Str => v.as_str().map(|_| ()).ok_or_else(|| format!("{v} is not a string")),
+        Ty::Str => v
+            .as_str()
+            .map(|_| ())
+            .ok_or_else(|| format!("{v} is not a string")),
     }
 }
 
@@ -286,17 +296,20 @@ fn as_call(plan: &Plan, schema: &Schema, f: &Value) -> Result<(Marking, Bindings
         .find(|a| a.id == t)
         .ok_or_else(|| format!("no instruction {t}"))?;
     let m: Marking = serde_json::from_value(f["marking_in"].clone())
-        .map_err(|e| format!("marking_in: {e}"))?;
-    firing::check_marking(schema, &m, "in").map_err(|v| v.to_string())?;
+        .map_err(|e| format!("{MARKING_PREFIX}: {e}"))?;
+    firing::check_marking(schema, &m, "in").map_err(|v| format!("{MARKING_PREFIX}: {v}"))?;
     let mc = firing::canonical(schema, &m);
-    check_marking(plan, &mc)?;
-    let b: Bindings = serde_json::from_value(f["bindings"].clone())
-        .map_err(|e| format!("bindings: {e}"))?;
+    check_marking(plan, &mc).map_err(|e| format!("{MARKING_PREFIX}: {e}"))?;
+    let b: Bindings =
+        serde_json::from_value(f["bindings"].clone()).map_err(|e| format!("bindings: {e}"))?;
     for name in b.keys() {
         if name == "caller" {
             continue;
         }
-        let known = ap.params.iter().any(|p| &p.name == name && p.kind == ParamKind::Net)
+        let known = ap
+            .params
+            .iter()
+            .any(|p| &p.name == name && p.kind == ParamKind::Net)
             || ap.bindings.iter().any(|x| &x.name == name);
         if !known {
             return Err(format!("{t} takes no argument {name}"));
@@ -319,14 +332,37 @@ fn as_call(plan: &Plan, schema: &Schema, f: &Value) -> Result<(Marking, Bindings
         out.insert(p.name.clone(), v.clone());
     }
     for x in &ap.bindings {
-        let v = b
-            .get(&x.name)
-            .ok_or_else(|| format!("declared binding {} is missing (the program computes it)", x.name))?;
+        let v = b.get(&x.name).ok_or_else(|| {
+            format!(
+                "declared binding {} is missing (the program computes it)",
+                x.name
+            )
+        })?;
         check_arg(plan, x.ty, v).map_err(|e| format!("binding {}: {e}", x.name))?;
         out.insert(x.name.clone(), v.clone());
     }
     Ok((mc, out))
 }
+
+/// Why a vector is not a call, as a short label (the manifest's
+/// `contract` for a `not_a_contract_call`).
+pub fn not_call_label(why: &str) -> String {
+    let l = if why.contains("cannot sign") {
+        "unsignable_caller"
+    } else if why.contains("is missing") {
+        "missing_binding"
+    } else if why.starts_with("no instruction") {
+        "unknown_transition"
+    } else if why.starts_with(MARKING_PREFIX) {
+        "malformed_marking"
+    } else {
+        "malformed_bindings"
+    };
+    l.to_string()
+}
+
+/// How a `why` that is about `marking_in` starts.
+const MARKING_PREFIX: &str = "marking_in";
 
 /// The violation kind an outcome of the program means.
 fn verdict_of(plan: &Plan, result: &str) -> &'static str {
@@ -430,28 +466,31 @@ pub fn cases(plan: &Plan, schema: &Schema) -> Result<Option<(String, Vec<Case>)>
                 // with that error (an Anchor error code per OZ error name).
                 let want_error = f["expect"]["error"].as_str().unwrap_or("");
                 let error_ok = want_error.is_empty() || result == want_error;
-                let agrees = error_ok && match expect.as_str() {
-                    "valid" => {
-                        got == "valid" && {
-                            let want: Marking = serde_json::from_value(f["marking_out"].clone())
-                                .map_err(|e| format!("vector {name}: {e}"))?;
-                            json!(firing::canonical(&mine, &want)) == marking
+                let agrees = error_ok
+                    && match expect.as_str() {
+                        "valid" => {
+                            got == "valid" && {
+                                let want: Marking =
+                                    serde_json::from_value(f["marking_out"].clone())
+                                        .map_err(|e| format!("vector {name}: {e}"))?;
+                                json!(firing::canonical(&mine, &want)) == marking
+                            }
                         }
-                    }
-                    // A claimed output that is not even a marking of the net
-                    // (the input was checked above): the program's own output
-                    // is a marking of the net, so it differs.
-                    "malformed_marking" => got == "valid",
-                    "marking_mismatch" => {
-                        got == "valid" && {
-                            let want: Marking = serde_json::from_value(f["marking_out"].clone())
-                                .unwrap_or_default();
-                            json!(firing::canonical(&mine, &want)) != marking
+                        // A claimed output that is not even a marking of the net
+                        // (the input was checked above): the program's own output
+                        // is a marking of the net, so it differs.
+                        "malformed_marking" => got == "valid",
+                        "marking_mismatch" => {
+                            got == "valid" && {
+                                let want: Marking =
+                                    serde_json::from_value(f["marking_out"].clone())
+                                        .unwrap_or_default();
+                                json!(firing::canonical(&mine, &want)) != marking
+                            }
                         }
-                    }
-                    "insufficient_tokens" | "inhibited" => got == "not_enabled",
-                    k => got == k,
-                };
+                        "insufficient_tokens" | "inhibited" => got == "not_enabled",
+                        k => got == k,
+                    };
                 let why = if agrees {
                     String::new()
                 } else {
@@ -460,12 +499,17 @@ pub fn cases(plan: &Plan, schema: &Schema) -> Result<Option<(String, Vec<Case>)>
                         .iter()
                         .map(|(k, (a, b))| format!("{k}: vector {a}, chain {b}"))
                         .collect();
-                    let mut w = format!("the program would end {result} ({got}), the vector says {expect}");
+                    let mut w =
+                        format!("the program would end {result} ({got}), the vector says {expect}");
                     if !error_ok {
                         w.push_str(&format!(" with {want_error}"));
                     }
                     if !rc.is_empty() {
-                        w.push_str(&format!(" [recomputed {}; clock {}]", rc.join("; "), r.clock));
+                        w.push_str(&format!(
+                            " [recomputed {}; clock {}]",
+                            rc.join("; "),
+                            r.clock
+                        ));
                     }
                     w
                 };
@@ -492,9 +536,9 @@ pub fn cases(plan: &Plan, schema: &Schema) -> Result<Option<(String, Vec<Case>)>
             .iter()
             .find(|s| s.vector == name && s.category == Category::Disagreement);
         match (agrees, listed) {
-            (false, None) => problems.push(format!(
-                "vector {name} ({net}) disagrees, unlisted: {why}"
-            )),
+            (false, None) => {
+                problems.push(format!("vector {name} ({net}) disagrees, unlisted: {why}"))
+            }
             (true, Some(_)) => problems.push(format!(
                 "vector {name} ({net}) is listed as a disagreement, but the program agrees: \
                  take it out of testdata/conformance-skips.json"
@@ -563,7 +607,10 @@ pub fn audit(programs: &[(&Plan, &Schema)]) -> Result<Audit, String> {
                 a.disagreements.push(c.name.clone());
             }
             if c.encodable {
-                a.run.entry(plan.crate_name.clone()).or_default().push(c.name);
+                a.run
+                    .entry(plan.crate_name.clone())
+                    .or_default()
+                    .push(c.name);
             } else {
                 a.not_encodable
                     .entry(plan.crate_name.clone())

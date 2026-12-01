@@ -12,10 +12,12 @@ cd "$(dirname "$0")/../anchor"
 
 # program | file | text | replacement (first occurrence) | what it breaks
 mutants=(
-  'erc20|programs/erc20/src/lib.rs|(s_balances_from as i128) >= (amount as i128)|(s_balances_from as i128) > (amount as i128)|a guard off by one (>= becomes >)'
-  'erc721|programs/erc721/src/lib.rs|e.value = to;|e.value = caller;|an output arc assigns the wrong value'
-  'erc1155|programs/erc1155/src/lib.rs|require!(ok, PflowError::BurnGuard1);|let _ = ok;|a guard clause is dropped'
+  'pflow_erc20|programs/pflow_erc20/src/lib.rs|rt::ge(Some(s_balances_caller as i64), Some(value as i64))|rt::gt(Some(s_balances_caller as i64), Some(value as i64))|a guard off by one (>= becomes >)'
+  'pflow_erc721|programs/pflow_erc721/src/lib.rs|e.value = to;|e.value = caller;|an output arc assigns the wrong value'
+  'pflow_erc1155|programs/pflow_erc1155/src/lib.rs|require!(g1 == Some(true), PflowError::ERC1155MissingApprovalForAll);|let _ = g1;|a guard clause is dropped'
   'coffeeshop|programs/coffeeshop/src/lib.rs|ctx.accounts.marking.cups < 1|ctx.accounts.marking.cups <= 1|an inhibitor arc is misread'
+  'pflow_erc5192|programs/pflow_erc5192/src/lib.rs|if em0_on {|if true {|a conditional event (EIP-5192 Locked) is emitted unconditionally'
+  'pflow_erc721|programs/pflow_erc721/src/lib.rs|require!(ok == Some(true), PflowError::ERC721NonexistentToken);|let _ = ok;|a view requirement (tokenURI of a missing token) is dropped'
 )
 
 restore() {
@@ -36,11 +38,11 @@ for m in "${mutants[@]}"; do
     exit 1
   fi
   anchor build -p "$prog" --tools-version "$PLATFORM_TOOLS_VERSION" >/dev/null 2>&1
-  if cargo test -q -p "$prog" >/tmp/pflow-solana-mutant.log 2>&1; then
+  if cargo test -q -p pflow_harness --test programs "$prog" -- --exact >/tmp/pflow-solana-mutant.log 2>&1; then
     echo "SURVIVED: $prog: $what -- the parity test did not notice" >&2
     exit 1
   fi
-  echo "killed: $prog: $what ($(grep -m1 -oE 'step [0-9]+[^)]*\)?' /tmp/pflow-solana-mutant.log || echo 'test failed'))"
+  echo "killed: $prog: $what ($(grep -m1 -A1 'panicked at' /tmp/pflow-solana-mutant.log | tail -1 | cut -c1-160))"
   mv "$file.orig" "$file"
   touch "$file" # newer than the mutant's .so, so cargo rebuilds it
   anchor build -p "$prog" --tools-version "$PLATFORM_TOOLS_VERSION" >/dev/null 2>&1

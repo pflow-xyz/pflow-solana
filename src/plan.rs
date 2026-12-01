@@ -698,8 +698,7 @@ impl Plan {
             let ty = if g.typ.trim() == "string" {
                 Ty::Str
             } else {
-                Ty::parse(&g.typ, &struct_names)
-                    .map_err(|e| format!("genesis {}: {e}", g.name))?
+                Ty::parse(&g.typ, &struct_names).map_err(|e| format!("genesis {}: {e}", g.name))?
             };
             if !ty.is_key() && ty != Ty::Str {
                 return Err(format!("genesis {}: {ty} is not supported", g.name));
@@ -726,7 +725,10 @@ impl Plan {
                 return Err(format!("state {}: negative capacity", st.id));
             }
             if st.capacity > 0 && ty != StateTy::Token {
-                return Err(format!("state {}: only a token place has a capacity", st.id));
+                return Err(format!(
+                    "state {}: only a token place has a capacity",
+                    st.id
+                ));
             }
             let si = states.len();
             let initial = match (&ty, &st.initial) {
@@ -744,8 +746,16 @@ impl Plan {
                 }
                 (StateTy::Map { keys, value }, Some(v)) if !v.is_null() => {
                     let mut out = Vec::new();
-                    flatten_initial(v, keys, *value, &mut Vec::new(), &mut out, &genesis_idx, &genesis)
-                        .map_err(|e| format!("state {} initial: {e}", st.id))?;
+                    flatten_initial(
+                        v,
+                        keys,
+                        *value,
+                        &mut Vec::new(),
+                        &mut out,
+                        &genesis_idx,
+                        &genesis,
+                    )
+                    .map_err(|e| format!("state {} initial: {e}", st.id))?;
                     for (ks, val) in out {
                         let n = init_entries
                             .iter()
@@ -852,7 +862,11 @@ impl Plan {
         };
         for a in &plan.actions {
             if let Some(acc) = &a.access {
-                set_kind(&acc.error, ErrorKind::Unauthorized, "caller is not authorized")?;
+                set_kind(
+                    &acc.error,
+                    ErrorKind::Unauthorized,
+                    "caller is not authorized",
+                )?;
             }
             for c in &a.clauses {
                 let msg = if c.src.len() > 80 {
@@ -943,7 +957,8 @@ fn init_val(
     use serde_json::Value;
     if let Value::String(s) = v {
         if let Some(name) = s.strip_prefix('$') {
-            let g = genesis_idx(name).ok_or_else(|| format!("${name} is not a genesis parameter"))?;
+            let g =
+                genesis_idx(name).ok_or_else(|| format!("${name} is not a genesis parameter"))?;
             if genesis[g].ty != t {
                 return Err(format!("${name} is {}, used as {t}", genesis[g].ty));
             }
@@ -951,10 +966,14 @@ fn init_val(
         }
     }
     let lit = match (t, v) {
-        (Ty::U64, Value::Number(n)) => {
-            Lit::Int(n.as_i64().filter(|n| *n >= 0).ok_or("not a non-negative int64")?)
+        (Ty::U64, Value::Number(n)) => Lit::Int(
+            n.as_i64()
+                .filter(|n| *n >= 0)
+                .ok_or("not a non-negative int64")?,
+        ),
+        (Ty::U64, Value::String(s)) => {
+            Lit::Int(s.parse().map_err(|_| format!("{s:?} is not an integer"))?)
         }
-        (Ty::U64, Value::String(s)) => Lit::Int(s.parse().map_err(|_| format!("{s:?} is not an integer"))?),
         (Ty::Bool, Value::Bool(b)) => Lit::Bool(*b),
         (Ty::Bytes32, Value::String(s)) => {
             Lit::Bytes32(parse_bytes32(s).ok_or_else(|| format!("{s:?} is not a bytes32"))?)
@@ -984,7 +1003,9 @@ fn flatten_initial(
         out.push((prefix.clone(), init_val(v, value, genesis_idx, genesis)?));
         return Ok(());
     }
-    let obj = v.as_object().ok_or_else(|| format!("{v} is not an object"))?;
+    let obj = v
+        .as_object()
+        .ok_or_else(|| format!("{v} is not an object"))?;
     for (k, e) in obj {
         let kv = init_val(
             &serde_json::Value::String(k.clone()),
@@ -1139,11 +1160,10 @@ impl<'a> Builder<'a> {
             Expr::Field(obj, field) => match self.infer(obj)? {
                 Some(Ty::Struct(si)) => {
                     let s = &self.plan.structs[si];
-                    let f = s
-                        .fields
-                        .iter()
-                        .find(|f| &f.name == field)
-                        .ok_or_else(|| format!("{e}: struct {} has no field {field}", s.name))?;
+                    let f =
+                        s.fields.iter().find(|f| &f.name == field).ok_or_else(|| {
+                            format!("{e}: struct {} has no field {field}", s.name)
+                        })?;
                     Some(f.ty)
                 }
                 Some(t) => return Err(format!("{e}: {t} has no fields")),
@@ -1308,7 +1328,8 @@ fn plan_action(
         if plan.state(&b.name).is_some() {
             return Err(format!("binding {} has the name of a state", b.name));
         }
-        let ty = Ty::parse(&b.typ, &struct_names).map_err(|e| format!("binding {}: {e}", b.name))?;
+        let ty =
+            Ty::parse(&b.typ, &struct_names).map_err(|e| format!("binding {}: {e}", b.name))?;
         if btypes.insert(b.name.clone(), ty).is_some() {
             return Err(format!("binding {} declared twice", b.name));
         }
@@ -1441,7 +1462,9 @@ fn plan_action(
     // The hook's `data` and the verifier's `proof` travel as bytes.
     for d in &action.bindings {
         match d.source {
-            BindingSource::Callback if d.call.contains("data") && !params.iter().any(|p| p.name == "data") => {
+            BindingSource::Callback
+                if d.call.contains("data") && !params.iter().any(|p| p.name == "data") =>
+            {
                 params.push(Param {
                     name: "data".into(),
                     field: "data".into(),
@@ -1555,10 +1578,11 @@ fn plan_action(
                         return Err(format!("read/inhibitor arc on data state {id}"));
                     }
                     let value = arc_val(&ap, arc, input, *t);
-                    let is_batch = arc.batch
-                        && (arc.keys.iter().any(|k| {
-                            ap.param(k).is_some_and(|p| ap.params[p].ty == Ty::VecU64)
-                        }) || matches!(value, ArcVal::Elem(_)));
+                    let is_batch =
+                        arc.batch
+                            && (arc.keys.iter().any(|k| {
+                                ap.param(k).is_some_and(|p| ap.params[p].ty == Ty::VecU64)
+                            }) || matches!(value, ArcVal::Elem(_)));
                     if is_batch {
                         let mut arrays = Vec::new();
                         let keys = arc
@@ -1653,15 +1677,15 @@ fn plan_action(
                 .iter()
                 .find(|e| e.clause == n + 1)
                 .map(|e| e.error.clone())
-                .or_else(|| element_refs
-                .get(&key)
-                .and_then(|iris| {
-                    iris.iter().find_map(|iri| {
-                        let frag = iri.split_once('#')?.1;
-                        let name = frag.split('-').nth(1)?;
-                        declared_errors.iter().find(|d| *d == name).cloned()
+                .or_else(|| {
+                    element_refs.get(&key).and_then(|iris| {
+                        iris.iter().find_map(|iri| {
+                            let frag = iri.split_once('#')?.1;
+                            let name = frag.split('-').nth(1)?;
+                            declared_errors.iter().find(|d| *d == name).cloned()
+                        })
                     })
-                }))
+                })
                 .unwrap_or_else(|| format!("{}Guard{}", ap.camel, n + 1));
             ap.clauses.push(Clause { src, expr, error });
         }
@@ -1723,7 +1747,10 @@ fn plan_action(
                 let r = resolve_text(&mut ap, plan, schema, src)?;
                 let t = type_of(&ap, plan, &r);
                 if t != ty {
-                    return Err(format!("emits {}.{} is {ty}, bound to {src} ({t})", ev.id, p.name));
+                    return Err(format!(
+                        "emits {}.{} is {ty}, bound to {src} ({t})",
+                        ev.id, p.name
+                    ));
                 }
                 fields.push((p.name.clone(), snake(&p.name), ty, r));
             }
@@ -1750,7 +1777,12 @@ fn plan_action(
 
 /// A guard expression's text (an event binding, a condition, a view's
 /// requirement), resolved against `ap`.
-pub fn resolve_text(ap: &mut ActionPlan, plan: &Plan, schema: &Schema, src: &str) -> Result<RExpr, String> {
+pub fn resolve_text(
+    ap: &mut ActionPlan,
+    plan: &Plan,
+    schema: &Schema,
+    src: &str,
+) -> Result<RExpr, String> {
     let node = pflow_tokenmodel::guard::compile(src)
         .map_err(|e| format!("{src}: {e}"))?
         .ok_or_else(|| format!("{src:?} is empty"))?;
@@ -1796,7 +1828,8 @@ fn plan_surface(plan: &mut Plan, schema: &Schema) -> Result<(), String> {
     for v in &schema.views {
         let mut params = Vec::new();
         for p in &v.params {
-            let ty = Ty::parse(&p.typ, &struct_names).map_err(|e| format!("view {}: {e}", v.name))?;
+            let ty =
+                Ty::parse(&p.typ, &struct_names).map_err(|e| format!("view {}: {e}", v.name))?;
             if !ty.is_key() {
                 return Err(format!("view {}: parameter {} is {ty}", v.name, p.name));
             }
@@ -1811,7 +1844,10 @@ fn plan_surface(plan: &mut Plan, schema: &Schema) -> Result<(), String> {
         let text = v.value.trim();
         let value = if let Some(g) = text.strip_prefix('$') {
             ViewValue::Genesis(genesis_idx(plan, g)?)
-        } else if let Some(inner) = text.strip_prefix("concat(").and_then(|r| r.strip_suffix(')')) {
+        } else if let Some(inner) = text
+            .strip_prefix("concat(")
+            .and_then(|r| r.strip_suffix(')'))
+        {
             let (a, b) = inner
                 .split_once(',')
                 .ok_or_else(|| format!("view {}: {text} is not concat(base, id)", v.name))?;
@@ -1820,7 +1856,10 @@ fn plan_surface(plan: &mut Plan, schema: &Schema) -> Result<(), String> {
                 .param(b.trim())
                 .ok_or_else(|| format!("view {}: {} is not a parameter", v.name, b.trim()))?;
             if plan.genesis[base].ty != Ty::Str || ap.params[param].ty != Ty::U64 {
-                return Err(format!("view {}: concat takes a string base and an integer id", v.name));
+                return Err(format!(
+                    "view {}: concat takes a string base and an integer id",
+                    v.name
+                ));
             }
             ViewValue::ConcatId { base, param }
         } else {
@@ -1837,7 +1876,10 @@ fn plan_surface(plan: &mut Plan, schema: &Schema) -> Result<(), String> {
             r => return Err(format!("view {}: returns {r} is not translated", v.name)),
         };
         if want == Ty::Pubkey || plan.genesis[g].ty != want {
-            return Err(format!("view {}: returns {}, the value is {}", v.name, v.returns, plan.genesis[g].ty));
+            return Err(format!(
+                "view {}: returns {}, the value is {}",
+                v.name, v.returns, plan.genesis[g].ty
+            ));
         }
         if !meta.contains(&g) {
             meta.push(g);
@@ -1878,7 +1920,10 @@ fn plan_surface(plan: &mut Plan, schema: &Schema) -> Result<(), String> {
 
     for em in &schema.genesis_events {
         if !em.when.trim().is_empty() {
-            return Err(format!("genesis event {}: a condition is not translated", em.event));
+            return Err(format!(
+                "genesis event {}: a condition is not translated",
+                em.event
+            ));
         }
         let ev = schema
             .event_by_id(&em.event)
@@ -1893,10 +1938,16 @@ fn plan_surface(plan: &mut Plan, schema: &Schema) -> Result<(), String> {
                 .get(&p.name)
                 .ok_or_else(|| format!("genesis event {}: no binding for {}", ev.id, p.name))?;
             let RExpr::Lit(l) = resolve_text(&mut ap, plan, schema, src)? else {
-                return Err(format!("genesis event {}.{}: {src} is not a literal", ev.id, p.name));
+                return Err(format!(
+                    "genesis event {}.{}: {src} is not a literal",
+                    ev.id, p.name
+                ));
             };
             if l.ty() != ty {
-                return Err(format!("genesis event {}.{} is {ty}, bound to {src}", ev.id, p.name));
+                return Err(format!(
+                    "genesis event {}.{} is {ty}, bound to {src}",
+                    ev.id, p.name
+                ));
             }
             fields.push((p.name.clone(), snake(&p.name), ty, l));
         }
@@ -1906,8 +1957,28 @@ fn plan_surface(plan: &mut Plan, schema: &Schema) -> Result<(), String> {
         });
     }
 
-    // Every declared event the program emits.
+    // Every declared event: the standard's own, in its order (one no
+    // transition emits, as AccessControl's RoleAdminChanged without a
+    // granted role, is still declared, as OZ's interface declares it), then
+    // any other the program emits.
     let mut events: Vec<EventDef> = Vec::new();
+    let declared: &[pflow_tokenmodel::schema::Event] = if plan.net_id.starts_with("pflow/") {
+        &schema.events
+    } else {
+        &[]
+    };
+    for ev in declared {
+        let mut fields = Vec::new();
+        for p in &ev.parameters {
+            let ty = Ty::parse(&p.typ, &struct_names)
+                .map_err(|e| format!("event {}.{}: {e}", ev.id, p.name))?;
+            fields.push((p.name.clone(), snake(&p.name), ty));
+        }
+        events.push(EventDef {
+            name: camel(&ev.id),
+            fields,
+        });
+    }
     let mut add = |name: &str, fields: Vec<(String, String, Ty)>| {
         if !name.is_empty() && !events.iter().any(|e| e.name == name) {
             events.push(EventDef {
@@ -1918,14 +1989,32 @@ fn plan_surface(plan: &mut Plan, schema: &Schema) -> Result<(), String> {
     };
     for a in &plan.actions {
         if let EventPlan::Declared { name, fields } = &a.event {
-            add(name, fields.iter().map(|(n, f, t, _)| (n.clone(), f.clone(), *t)).collect());
+            add(
+                name,
+                fields
+                    .iter()
+                    .map(|(n, f, t, _)| (n.clone(), f.clone(), *t))
+                    .collect(),
+            );
         }
         for e in &a.emits {
-            add(&e.name, e.fields.iter().map(|(n, f, t, _)| (n.clone(), f.clone(), *t)).collect());
+            add(
+                &e.name,
+                e.fields
+                    .iter()
+                    .map(|(n, f, t, _)| (n.clone(), f.clone(), *t))
+                    .collect(),
+            );
         }
     }
     for e in &plan.genesis_events {
-        add(&e.name, e.fields.iter().map(|(n, f, t, _)| (n.clone(), f.clone(), *t)).collect());
+        add(
+            &e.name,
+            e.fields
+                .iter()
+                .map(|(n, f, t, _)| (n.clone(), f.clone(), *t))
+                .collect(),
+        );
     }
     plan.events = events;
     Ok(())
@@ -1962,7 +2051,10 @@ fn plan_binding(
         }
         BindingSource::Signature => {
             if !d.call.contains("Permit(") {
-                return Err(format!("signature {:?}: only ERC-2612 Permit is supported", d.call));
+                return Err(format!(
+                    "signature {:?}: only ERC-2612 Permit is supported",
+                    d.call
+                ));
             }
             let owner = param(ap, "owner")?;
             let nonces = plan
@@ -1979,8 +2071,8 @@ fn plan_binding(
         }
         BindingSource::Callback => {
             let (recv, eoa_accepts, method, args) = parse_callback(&d.call)?;
-            let selector = hook_selector(&method)
-                .ok_or_else(|| format!("unknown receiver hook {method}"))?;
+            let selector =
+                hook_selector(&method).ok_or_else(|| format!("unknown receiver hook {method}"))?;
             let receiver = param(ap, &recv)?;
             let mut payload = Vec::new();
             let mut data = None;
@@ -2003,7 +2095,10 @@ fn plan_binding(
                 eoa_accepts,
                 payload,
                 data,
-                field: format!("receiver_{}", ap.params[receiver].field.trim_start_matches("r#")),
+                field: format!(
+                    "receiver_{}",
+                    ap.params[receiver].field.trim_start_matches("r#")
+                ),
             })
         }
         BindingSource::View => {
@@ -2026,7 +2121,9 @@ fn plan_binding(
                         })
                         .and_then(|a| plan.state(&a.source))
                         .ok_or_else(|| {
-                            format!("cannot find the vault's place keyed {keys:?} with value {value}")
+                            format!(
+                                "cannot find the vault's place keyed {keys:?} with value {value}"
+                            )
                         })
                 };
                 let bal_state = find(&[owner], "shares")?;
@@ -2049,8 +2146,10 @@ fn plan_binding(
                         if let Node::Index { object, .. } = n {
                             if let Node::Identifier(root) = object.as_ref() {
                                 if let Some(si) = plan.state(root) {
-                                    if let StateTy::Map { value: Ty::Struct(sti), .. } =
-                                        plan.states[si].ty
+                                    if let StateTy::Map {
+                                        value: Ty::Struct(sti),
+                                        ..
+                                    } = plan.states[si].ty
                                     {
                                         let f: Vec<&str> = plan.structs[sti]
                                             .fields
@@ -2087,7 +2186,10 @@ pub fn slot_for(ap: &mut ActionPlan, plan: &Plan, state: usize, keys: Vec<KeyRef
     {
         return i;
     }
-    let mut field = plan.states[state].field.trim_start_matches("r#").to_string();
+    let mut field = plan.states[state]
+        .field
+        .trim_start_matches("r#")
+        .to_string();
     for k in &keys {
         field.push('_');
         match k {
@@ -2098,7 +2200,7 @@ pub fn slot_for(ap: &mut ActionPlan, plan: &Plan, state: usize, keys: Vec<KeyRef
             KeyRef::Lit(Lit::Int(n)) => field.push_str(&n.to_string()),
             KeyRef::Lit(Lit::Bool(b)) => field.push_str(&b.to_string()),
             KeyRef::Lit(Lit::Bytes32(b)) => {
-                field.push_str("r");
+                field.push('r');
                 for x in &b[..4] {
                     field.push_str(&format!("{x:02x}"));
                 }
@@ -2107,7 +2209,11 @@ pub fn slot_for(ap: &mut ActionPlan, plan: &Plan, state: usize, keys: Vec<KeyRef
     }
     // Keep account names short and unique.
     if field.len() > 60 {
-        field = format!("{}_{}", &plan.states[state].field.trim_start_matches("r#"), ap.slots.len());
+        field = format!(
+            "{}_{}",
+            plan.states[state].field.trim_start_matches("r#"),
+            ap.slots.len()
+        );
     }
     while ap.slots.iter().any(|s| s.field == field) {
         field.push('_');
@@ -2176,7 +2282,9 @@ pub fn resolve(ap: &mut ActionPlan, plan: &Plan, e: &Expr) -> Result<RExpr, Stri
                 RExpr::Marking(si)
             }
             ("len", [Expr::Ident(n)]) => {
-                let p = ap.param(n).ok_or_else(|| format!("len({n}): unknown argument"))?;
+                let p = ap
+                    .param(n)
+                    .ok_or_else(|| format!("len({n}): unknown argument"))?;
                 if ap.params[p].ty != Ty::VecU64 {
                     return Err(format!("len({n}): not an array"));
                 }

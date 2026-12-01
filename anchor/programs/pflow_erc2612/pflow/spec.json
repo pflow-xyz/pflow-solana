@@ -737,6 +737,23 @@
     {
       "fields": [
         [
+          "role",
+          "bytes32"
+        ],
+        [
+          "previousAdminRole",
+          "bytes32"
+        ],
+        [
+          "newAdminRole",
+          "bytes32"
+        ]
+      ],
+      "name": "RoleAdminChanged"
+    },
+    {
+      "fields": [
+        [
           "from",
           "address"
         ],
@@ -767,23 +784,6 @@
         ]
       ],
       "name": "Approval"
-    },
-    {
-      "fields": [
-        [
-          "role",
-          "bytes32"
-        ],
-        [
-          "previousAdminRole",
-          "bytes32"
-        ],
-        [
-          "newAdminRole",
-          "bytes32"
-        ]
-      ],
-      "name": "RoleAdminChanged"
     }
   ],
   "genesis": [

@@ -330,12 +330,24 @@ pub fn files(programs: &[&Generated]) -> Vec<(String, String)> {
     let mut out = vec![
         ("Anchor.toml".to_string(), anchor_toml(programs)),
         ("Cargo.toml".to_string(), WORKSPACE_CARGO_TOML.to_string()),
-        ("rust-toolchain.toml".to_string(), RUST_TOOLCHAIN_TOML.to_string()),
+        (
+            "rust-toolchain.toml".to_string(),
+            RUST_TOOLCHAIN_TOML.to_string(),
+        ),
         (".gitignore".to_string(), GITIGNORE.to_string()),
-        ("harness/Cargo.toml".to_string(), HARNESS_CARGO_TOML.to_string()),
+        (
+            "harness/Cargo.toml".to_string(),
+            HARNESS_CARGO_TOML.to_string(),
+        ),
         ("harness/src/lib.rs".to_string(), HARNESS_LIB.to_string()),
-        ("harness/tests/programs.rs".to_string(), harness_tests(programs)),
-        ("receiver/Cargo.toml".to_string(), RECEIVER_CARGO_TOML.to_string()),
+        (
+            "harness/tests/programs.rs".to_string(),
+            harness_tests(programs),
+        ),
+        (
+            "receiver/Cargo.toml".to_string(),
+            RECEIVER_CARGO_TOML.to_string(),
+        ),
         ("receiver/src/lib.rs".to_string(), RECEIVER_LIB.to_string()),
     ];
     for g in programs {
@@ -355,7 +367,10 @@ pub fn files(programs: &[&Generated]) -> Vec<(String, String)> {
 /// Writes the whole workspace under `root` (the repo's `anchor/`), and
 /// removes program directories no net generates any more.
 pub fn write_workspace(root: &Path, programs: &[&Generated]) -> Result<(), String> {
-    let names: Vec<&str> = programs.iter().map(|g| g.plan.crate_name.as_str()).collect();
+    let names: Vec<&str> = programs
+        .iter()
+        .map(|g| g.plan.crate_name.as_str())
+        .collect();
     if let Ok(rd) = fs::read_dir(root.join("programs")) {
         for e in rd.flatten() {
             let n = e.file_name().to_string_lossy().to_string();
@@ -385,27 +400,6 @@ pub fn write_keypairs(root: &Path, names: &[String]) -> Result<(), String> {
         )?;
     }
     Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn program_ids_are_stable() {
-        assert_eq!(program_id("erc20"), program_id("erc20"));
-        assert_ne!(program_id("erc20"), program_id("erc721"));
-        let kp: Vec<u8> = serde_json::from_str(&keypair_json("erc20")).unwrap();
-        assert_eq!(kp.len(), 64);
-        assert_eq!(bs58::encode(&kp[32..]).into_string(), program_id("erc20"));
-    }
-
-    #[test]
-    fn toolchain_env_matches() {
-        let env = include_str!("../toolchain.env");
-        assert!(env.contains(&format!("ANCHOR_VERSION={ANCHOR_VERSION}")));
-        assert!(env.contains(&format!("SOLANA_VERSION={SOLANA_VERSION}")));
-    }
 }
 
 /// Canonical JSON: keys sorted bytewise at every level, two-space indent,
@@ -454,4 +448,25 @@ pub fn pretty_canonical(v: &Value) -> String {
     w(&mut out, v, 0);
     out.push('\n');
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn program_ids_are_stable() {
+        assert_eq!(program_id("erc20"), program_id("erc20"));
+        assert_ne!(program_id("erc20"), program_id("erc721"));
+        let kp: Vec<u8> = serde_json::from_str(&keypair_json("erc20")).unwrap();
+        assert_eq!(kp.len(), 64);
+        assert_eq!(bs58::encode(&kp[32..]).into_string(), program_id("erc20"));
+    }
+
+    #[test]
+    fn toolchain_env_matches() {
+        let env = include_str!("../toolchain.env");
+        assert!(env.contains(&format!("ANCHOR_VERSION={ANCHOR_VERSION}")));
+        assert!(env.contains(&format!("SOLANA_VERSION={SOLANA_VERSION}")));
+    }
 }
