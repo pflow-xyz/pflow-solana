@@ -21,7 +21,8 @@ keys:
 
 ## anchor build: compile every generated program
 build: keys
-	. ./toolchain.env && cd anchor && anchor build --tools-version $$PLATFORM_TOOLS_VERSION
+	. ./toolchain.env && cd anchor && anchor build --tools-version $$PLATFORM_TOOLS_VERSION \
+	  && cargo build-sbf --manifest-path receiver/Cargo.toml --tools-version $$PLATFORM_TOOLS_VERSION --sbf-out-dir target/deploy
 
 ## replay each net's trace against its compiled program (LiteSVM)
 parity: build

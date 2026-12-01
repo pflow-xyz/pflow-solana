@@ -34,6 +34,8 @@ cargo run --quiet -- keys --out anchor
 # stale .so in target/deploy.
 touch anchor/programs/*/src/*.rs
 (cd anchor && anchor build --tools-version "${PLATFORM_TOOLS_VERSION}")
+# The mock receiver hook is not under programs/, so anchor build skips it.
+(cd anchor && cargo build-sbf --manifest-path receiver/Cargo.toml --tools-version "${PLATFORM_TOOLS_VERSION}" --sbf-out-dir target/deploy)
 
 step "parity and conformance: each program against its net and pflow-cel's vectors, in LiteSVM"
 mkdir -p target
