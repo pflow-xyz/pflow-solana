@@ -1218,8 +1218,8 @@
       "bindings": {
         "caller": "0x00000000000000000000000000000000000000a2",
         "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000a1",
-        "tokenId": 0
+        "to": "0x00000000000000000000000000000000000000c3",
+        "tokenId": 1
       },
       "clock": 0,
       "disagreement": null,
@@ -1232,15 +1232,15 @@
       },
       "marking_in": {
         "balances": {
-          "0x00000000000000000000000000000000000000c3": 1
+          "0x00000000000000000000000000000000000000b0": 1
         },
         "operatorApprovals": {
-          "0x00000000000000000000000000000000000000b0": {
-            "0x00000000000000000000000000000000000000a1": true
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000c3": true
           }
         },
         "owners": {
-          "0": "0x00000000000000000000000000000000000000c3"
+          "1": "0x00000000000000000000000000000000000000b0"
         },
         "roleAdmin": {},
         "roles": {
@@ -1263,26 +1263,50 @@
     },
     {
       "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "to": "0x00000000000000000000000000000000000000c3",
+        "tokenId": 2
+      },
+      "clock": 0,
       "disagreement": null,
-      "encodable": false,
+      "encodable": true,
       "expect": {
         "at": "approve",
         "error": "ERC721NonexistentToken",
         "valid": false,
         "violation": "guard_false"
       },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000c3": true
+          }
+        },
+        "owners": {},
+        "roleAdmin": {},
+        "roles": {},
+        "tokenApprovals": {}
+      },
       "name": "ERC721/approve/guard_false-ERC721NonexistentToken",
       "net": "pflow/ERC721",
-      "transition": "approve",
-      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721NonexistentToken"
+      },
+      "recomputed": {},
+      "transition": "approve"
     },
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x00000000000000000000000000000000000000b0",
         "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000a1",
-        "tokenId": 5
+        "to": "0x00000000000000000000000000000000000000c3",
+        "tokenId": 3
       },
       "clock": 0,
       "disagreement": null,
@@ -1296,8 +1320,8 @@
       "marking_in": {
         "balances": {},
         "operatorApprovals": {
-          "0x00000000000000000000000000000000000000c3": {
-            "0x00000000000000000000000000000000000000a2": true
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000c3": true
           }
         },
         "owners": {},
@@ -1315,8 +1339,489 @@
       },
       "recomputed": {},
       "transition": "safeMint"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "callerConfirmation": "0x00000000000000000000000000000000000000b0",
+        "role": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "renounceRole",
+        "error": "AccessControlBadConfirmation",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "owners": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenApprovals": {}
+      },
+      "name": "ERC721/renounceRole/clause-1-AccessControlBadConfirmation",
+      "net": "pflow/ERC721",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "AccessControlBadConfirmation"
+      },
+      "recomputed": {},
+      "transition": "renounceRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x0000000000000000000000000000000000000000",
+        "to": "0x0000000000000000000000000000000000000000",
+        "tokenId": 3
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFrom",
+        "error": "ERC721InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "owners": {},
+        "roleAdmin": {},
+        "roles": {},
+        "tokenApprovals": {}
+      },
+      "name": "ERC721/transferFrom/clause-1-ERC721InvalidReceiver",
+      "net": "pflow/ERC721",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x0000000000000000000000000000000000000000",
+        "to": "0x00000000000000000000000000000000000000a2",
+        "tokenId": 2
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFrom",
+        "error": "ERC721NonexistentToken",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "owners": {},
+        "roleAdmin": {},
+        "roles": {},
+        "tokenApprovals": {}
+      },
+      "name": "ERC721/transferFrom/clause-2-ERC721NonexistentToken",
+      "net": "pflow/ERC721",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721NonexistentToken"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x00000000000000000000000000000000000000c3",
+        "to": "0x00000000000000000000000000000000000000a2",
+        "tokenId": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFrom",
+        "error": "ERC721InsufficientApproval",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000c3": 1
+        },
+        "operatorApprovals": {},
+        "owners": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenApprovals": {}
+      },
+      "name": "ERC721/transferFrom/clause-3-ERC721InsufficientApproval",
+      "net": "pflow/ERC721",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721InsufficientApproval"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "from": "0x00000000000000000000000000000000000000a2",
+        "to": "0x00000000000000000000000000000000000000a1",
+        "tokenId": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFrom",
+        "error": "ERC721IncorrectOwner",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 1
+        },
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a1": true,
+            "0x00000000000000000000000000000000000000a2": true,
+            "0x00000000000000000000000000000000000000c3": true
+          }
+        },
+        "owners": {
+          "0": "0x00000000000000000000000000000000000000a1"
+        },
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenApprovals": {}
+      },
+      "name": "ERC721/transferFrom/clause-4-ERC721IncorrectOwner",
+      "net": "pflow/ERC721",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721IncorrectOwner"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x0000000000000000000000000000000000000000",
+        "receiverAccepted": true,
+        "to": "0x0000000000000000000000000000000000000000",
+        "tokenId": 100
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeTransferFrom",
+        "error": "ERC721InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "owners": {},
+        "roleAdmin": {},
+        "roles": {},
+        "tokenApprovals": {}
+      },
+      "name": "ERC721/safeTransferFrom/clause-1-ERC721InvalidReceiver",
+      "net": "pflow/ERC721",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "safeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "from": "0x0000000000000000000000000000000000000000",
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000a2",
+        "tokenId": 5
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeTransferFrom",
+        "error": "ERC721NonexistentToken",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {},
+        "owners": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenApprovals": {}
+      },
+      "name": "ERC721/safeTransferFrom/clause-2-ERC721NonexistentToken",
+      "net": "pflow/ERC721",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721NonexistentToken"
+      },
+      "recomputed": {},
+      "transition": "safeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x00000000000000000000000000000000000000b0",
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000c3",
+        "tokenId": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeTransferFrom",
+        "error": "ERC721InsufficientApproval",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000b0": 1
+        },
+        "operatorApprovals": {},
+        "owners": {
+          "0": "0x00000000000000000000000000000000000000b0"
+        },
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenApprovals": {}
+      },
+      "name": "ERC721/safeTransferFrom/clause-3-ERC721InsufficientApproval",
+      "net": "pflow/ERC721",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721InsufficientApproval"
+      },
+      "recomputed": {},
+      "transition": "safeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x0000000000000000000000000000000000000000",
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000b0",
+        "tokenId": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeTransferFrom",
+        "error": "ERC721IncorrectOwner",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000c3": 1
+        },
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a1": true,
+            "0x00000000000000000000000000000000000000a2": true,
+            "0x00000000000000000000000000000000000000c3": true
+          }
+        },
+        "owners": {
+          "0": "0x00000000000000000000000000000000000000c3"
+        },
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenApprovals": {}
+      },
+      "name": "ERC721/safeTransferFrom/clause-4-ERC721IncorrectOwner",
+      "net": "pflow/ERC721",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721IncorrectOwner"
+      },
+      "recomputed": {},
+      "transition": "safeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "receiverAccepted": true,
+        "to": "0x0000000000000000000000000000000000000000",
+        "tokenId": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeMint",
+        "error": "ERC721InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {
+          "0x00000000000000000000000000000000000000b0": 1
+        },
+        "operatorApprovals": {},
+        "owners": {
+          "0": "0x00000000000000000000000000000000000000b0"
+        },
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenApprovals": {}
+      },
+      "name": "ERC721/safeMint/clause-1-ERC721InvalidReceiver",
+      "net": "pflow/ERC721",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "safeMint"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "from": "0x0000000000000000000000000000000000000000",
+        "tokenId": 5
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "burn",
+        "error": "ERC721NonexistentToken",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "owners": {},
+        "roleAdmin": {},
+        "roles": {},
+        "tokenApprovals": {}
+      },
+      "name": "ERC721/burn/clause-1-ERC721NonexistentToken",
+      "net": "pflow/ERC721",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC721NonexistentToken"
+      },
+      "recomputed": {},
+      "transition": "burn"
     }
   ],
-  "suite": "pflow-cel/conformance.json@3",
-  "vectors_sha256": "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418"
+  "suite": "pflow-cel/conformance.json@4",
+  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
 }

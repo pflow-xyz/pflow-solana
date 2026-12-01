@@ -685,10 +685,10 @@
       "agrees": true,
       "bindings": {
         "caller": "0x00000000000000000000000000000000000000a2",
-        "id": 1,
+        "id": 3,
         "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000a1",
-        "value": 2
+        "to": "0x00000000000000000000000000000000000000c3",
+        "value": 1
       },
       "clock": 0,
       "disagreement": null,
@@ -698,7 +698,11 @@
       },
       "marking_in": {
         "balances": {},
-        "operatorApprovals": {},
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
         "roleAdmin": {},
         "roles": {
           "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
@@ -714,20 +718,24 @@
         "event": {
           "fields": {
             "from": "0x0000000000000000000000000000000000000000",
-            "id": 1,
+            "id": 3,
             "operator": "0x00000000000000000000000000000000000000a2",
-            "to": "0x00000000000000000000000000000000000000a1",
-            "value": 2
+            "to": "0x00000000000000000000000000000000000000c3",
+            "value": 1
           },
           "name": "TransferSingle"
         },
         "marking": {
           "balances": {
-            "1": {
-              "0x00000000000000000000000000000000000000a1": 2
+            "3": {
+              "0x00000000000000000000000000000000000000c3": 1
             }
           },
-          "operatorApprovals": {},
+          "operatorApprovals": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000a2": true
+            }
+          },
           "roleAdmin": {},
           "roles": {
             "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
@@ -735,7 +743,7 @@
             }
           },
           "tokenSupply": {
-            "1": 2
+            "3": 1
           }
         },
         "result": "ok"
@@ -747,10 +755,10 @@
       "agrees": true,
       "bindings": {
         "caller": "0x000000000000000000000000000000000000dead",
-        "id": 1,
+        "id": 3,
         "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000a1",
-        "value": 2
+        "to": "0x00000000000000000000000000000000000000c3",
+        "value": 1
       },
       "clock": 0,
       "disagreement": null,
@@ -763,7 +771,11 @@
       },
       "marking_in": {
         "balances": {},
-        "operatorApprovals": {},
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
         "roleAdmin": {},
         "roles": {
           "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
@@ -787,10 +799,10 @@
       "agrees": true,
       "bindings": {
         "caller": "0x00000000000000000000000000000000000000a1",
-        "id": 1,
+        "id": 3,
         "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000a1",
-        "value": 2
+        "to": "0x00000000000000000000000000000000000000c3",
+        "value": 1
       },
       "clock": 0,
       "disagreement": null,
@@ -803,7 +815,11 @@
       },
       "marking_in": {
         "balances": {},
-        "operatorApprovals": {},
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
         "roleAdmin": {},
         "roles": {
           "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
@@ -841,10 +857,10 @@
       "agrees": true,
       "bindings": {
         "caller": "0x00000000000000000000000000000000000000a2",
-        "id": 1,
+        "id": 3,
         "receiverAccepted": false,
-        "to": "0x00000000000000000000000000000000000000a1",
-        "value": 2
+        "to": "0x00000000000000000000000000000000000000c3",
+        "value": 1
       },
       "clock": 0,
       "disagreement": null,
@@ -857,7 +873,11 @@
       },
       "marking_in": {
         "balances": {},
-        "operatorApprovals": {},
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
         "roleAdmin": {},
         "roles": {
           "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
@@ -1489,8 +1509,489 @@
       },
       "recomputed": {},
       "transition": "burnBatch"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "callerConfirmation": "0x00000000000000000000000000000000000000a2",
+        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "renounceRole",
+        "error": "AccessControlBadConfirmation",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenSupply": {}
+      },
+      "name": "ERC1155/renounceRole/clause-1-AccessControlBadConfirmation",
+      "net": "pflow/ERC1155",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "AccessControlBadConfirmation"
+      },
+      "recomputed": {},
+      "transition": "renounceRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "from": "0x00000000000000000000000000000000000000c3",
+        "id": 0,
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000a2",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeTransferFrom",
+        "error": "ERC1155MissingApprovalForAll",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenSupply": {}
+      },
+      "name": "ERC1155/safeTransferFrom/clause-1-ERC1155MissingApprovalForAll",
+      "net": "pflow/ERC1155",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC1155MissingApprovalForAll"
+      },
+      "recomputed": {},
+      "transition": "safeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x00000000000000000000000000000000000000a2",
+        "id": 1,
+        "receiverAccepted": true,
+        "to": "0x0000000000000000000000000000000000000000",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeTransferFrom",
+        "error": "ERC1155InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "tokenSupply": {}
+      },
+      "name": "ERC1155/safeTransferFrom/clause-2-ERC1155InvalidReceiver",
+      "net": "pflow/ERC1155",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC1155InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "safeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x00000000000000000000000000000000000000a2",
+        "id": 1,
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000b0",
+        "value": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeTransferFrom",
+        "error": "ERC1155InsufficientBalance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "tokenSupply": {}
+      },
+      "name": "ERC1155/safeTransferFrom/clause-4-ERC1155InsufficientBalance",
+      "net": "pflow/ERC1155",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC1155InsufficientBalance"
+      },
+      "recomputed": {},
+      "transition": "safeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "ids": [
+          5,
+          10
+        ],
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000c3",
+        "values": [
+          0
+        ]
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeBatchTransferFrom",
+        "error": "ERC1155MissingApprovalForAll",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "tokenSupply": {}
+      },
+      "name": "ERC1155/safeBatchTransferFrom/clause-1-ERC1155MissingApprovalForAll",
+      "net": "pflow/ERC1155",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC1155MissingApprovalForAll"
+      },
+      "recomputed": {},
+      "transition": "safeBatchTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x00000000000000000000000000000000000000a2",
+        "ids": [
+          100,
+          3
+        ],
+        "receiverAccepted": true,
+        "to": "0x0000000000000000000000000000000000000000",
+        "values": [
+          0,
+          10
+        ]
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeBatchTransferFrom",
+        "error": "ERC1155InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000b0": true
+          }
+        },
+        "roleAdmin": {},
+        "roles": {},
+        "tokenSupply": {}
+      },
+      "name": "ERC1155/safeBatchTransferFrom/clause-2-ERC1155InvalidReceiver",
+      "net": "pflow/ERC1155",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC1155InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "safeBatchTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000c3",
+        "ids": [],
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000a1",
+        "values": [
+          1
+        ]
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeBatchTransferFrom",
+        "error": "ERC1155InvalidArrayLength",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000b0": true
+          }
+        },
+        "roleAdmin": {},
+        "roles": {},
+        "tokenSupply": {}
+      },
+      "name": "ERC1155/safeBatchTransferFrom/clause-4-ERC1155InvalidArrayLength",
+      "net": "pflow/ERC1155",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC1155InvalidArrayLength"
+      },
+      "recomputed": {},
+      "transition": "safeBatchTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "ids": [
+          100
+        ],
+        "receiverAccepted": true,
+        "to": "0x0000000000000000000000000000000000000000",
+        "values": []
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "mintBatch",
+        "error": "ERC1155InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenSupply": {}
+      },
+      "name": "ERC1155/mintBatch/clause-1-ERC1155InvalidReceiver",
+      "net": "pflow/ERC1155",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC1155InvalidReceiver"
+      },
+      "recomputed": {
+        "receiverAccepted": {
+          "chain": true,
+          "vector": false
+        }
+      },
+      "transition": "mintBatch"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "ids": [],
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000c3",
+        "values": [
+          5
+        ]
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "mintBatch",
+        "error": "ERC1155InvalidArrayLength",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenSupply": {}
+      },
+      "name": "ERC1155/mintBatch/clause-2-ERC1155InvalidArrayLength",
+      "net": "pflow/ERC1155",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC1155InvalidArrayLength"
+      },
+      "recomputed": {},
+      "transition": "mintBatch"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "id": 1,
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "burn",
+        "error": "ERC1155MissingApprovalForAll",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenSupply": {}
+      },
+      "name": "ERC1155/burn/clause-1-ERC1155MissingApprovalForAll",
+      "net": "pflow/ERC1155",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC1155MissingApprovalForAll"
+      },
+      "recomputed": {},
+      "transition": "burn"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "ids": [],
+        "values": [
+          5,
+          0
+        ]
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "burnBatch",
+        "error": "ERC1155MissingApprovalForAll",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {},
+        "operatorApprovals": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "tokenSupply": {}
+      },
+      "name": "ERC1155/burnBatch/clause-1-ERC1155MissingApprovalForAll",
+      "net": "pflow/ERC1155",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC1155MissingApprovalForAll"
+      },
+      "recomputed": {},
+      "transition": "burnBatch"
     }
   ],
-  "suite": "pflow-cel/conformance.json@3",
-  "vectors_sha256": "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418"
+  "suite": "pflow-cel/conformance.json@4",
+  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
 }

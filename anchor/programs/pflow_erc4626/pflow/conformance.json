@@ -1108,18 +1108,43 @@
     },
     {
       "agrees": true,
+      "bindings": {
+        "allowanceSpent": 0,
+        "assets": 8,
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "maxRedeem": 0,
+        "receiver": "0x0000000000000000000000000000000000000000",
+        "shareOwner": "0x00000000000000000000000000000000000000b0",
+        "shares": 2
+      },
+      "clock": 0,
       "disagreement": null,
-      "encodable": false,
+      "encodable": true,
       "expect": {
         "at": "redeem",
         "error": "ERC4626ExceededMaxRedeem",
         "valid": false,
         "violation": "guard_false"
       },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 3,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 3,
+        "totalSupply": 0
+      },
       "name": "ERC4626/redeem/guard_false-ERC4626ExceededMaxRedeem",
       "net": "pflow/ERC4626",
-      "transition": "redeem",
-      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC4626ExceededMaxRedeem"
+      },
+      "recomputed": {},
+      "transition": "redeem"
     },
     {
       "agrees": true,
@@ -1269,6 +1294,339 @@
     {
       "agrees": true,
       "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x0000000000000000000000000000000000000000",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFrom",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/transferFrom/clause-3-ERC20InvalidReceiver",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000c3",
+        "value": 5
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFrom",
+        "error": "ERC20InsufficientBalance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a1": 5,
+            "0x00000000000000000000000000000000000000a2": 100
+          }
+        },
+        "assetBalances": {},
+        "assetSupply": 3,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a2",
+        "totalAssets": 3,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/transferFrom/clause-4-ERC20InsufficientBalance",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC20InsufficientBalance"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "assets": 3,
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "receiver": "0x0000000000000000000000000000000000000000",
+        "shares": 3
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "deposit",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/deposit/clause-1-ERC20InvalidReceiver",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "deposit"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "assets": 2,
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "receiver": "0x0000000000000000000000000000000000000000",
+        "shares": 2
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "mint",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/mint/clause-1-ERC20InvalidReceiver",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "mint"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "allowanceSpent": 0,
+        "assets": 64,
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "maxWithdraw": 64,
+        "receiver": "0x0000000000000000000000000000000000000000",
+        "shareOwner": "0x00000000000000000000000000000000000000b0",
+        "shares": 10
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "withdraw",
+        "error": "ERC20InsufficientAllowance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a2": 5
+          }
+        },
+        "assetBalances": {
+          "0x00000000000000000000000000000000000000b0": 85
+        },
+        "assetSupply": 270,
+        "balances": {
+          "0x00000000000000000000000000000000000000a2": 5,
+          "0x00000000000000000000000000000000000000b0": 10,
+          "0x00000000000000000000000000000000000000c3": 13
+        },
+        "owner": "0x0000000000000000000000000000000000000000",
+        "totalAssets": 185,
+        "totalSupply": 28
+      },
+      "name": "ERC4626/withdraw/clause-3-ERC20InsufficientAllowance",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC20InsufficientAllowance"
+      },
+      "recomputed": {},
+      "transition": "withdraw"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "allowanceSpent": 0,
+        "assets": 0,
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "maxWithdraw": 0,
+        "receiver": "0x0000000000000000000000000000000000000000",
+        "shareOwner": "0x00000000000000000000000000000000000000a1",
+        "shares": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "withdraw",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/withdraw/clause-5-ERC20InvalidReceiver",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "withdraw"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "allowanceSpent": 0,
+        "assets": 5,
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "maxRedeem": 5,
+        "receiver": "0x0000000000000000000000000000000000000000",
+        "shareOwner": "0x00000000000000000000000000000000000000a2",
+        "shares": 5
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "redeem",
+        "error": "ERC20InsufficientAllowance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a2": 5
+          }
+        },
+        "assetBalances": {
+          "0x00000000000000000000000000000000000000a2": 85,
+          "0x00000000000000000000000000000000000000b0": 85
+        },
+        "assetSupply": 185,
+        "balances": {
+          "0x00000000000000000000000000000000000000a2": 5,
+          "0x00000000000000000000000000000000000000b0": 10
+        },
+        "owner": "0x00000000000000000000000000000000000000b0",
+        "totalAssets": 15,
+        "totalSupply": 15
+      },
+      "name": "ERC4626/redeem/clause-3-ERC20InsufficientAllowance",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC20InsufficientAllowance"
+      },
+      "recomputed": {},
+      "transition": "redeem"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "allowanceSpent": 0,
+        "assets": 0,
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "maxRedeem": 0,
+        "receiver": "0x0000000000000000000000000000000000000000",
+        "shareOwner": "0x00000000000000000000000000000000000000a2",
+        "shares": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "redeem",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/redeem/clause-5-ERC20InvalidReceiver",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "redeem"
+    },
+    {
+      "agrees": true,
+      "bindings": {
         "assets": 4611686018427387904,
         "caller": "0x00000000000000000000000000000000000000b0",
         "receiver": "0x00000000000000000000000000000000000000b0",
@@ -1366,6 +1724,6 @@
       "transition": "deposit"
     }
   ],
-  "suite": "pflow-cel/conformance.json@3",
-  "vectors_sha256": "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418"
+  "suite": "pflow-cel/conformance.json@4",
+  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
 }
