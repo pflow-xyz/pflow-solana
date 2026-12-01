@@ -578,6 +578,53 @@ pub struct Coverage {
     pub refused: BTreeMap<String, BTreeMap<String, usize>>,
     /// constraint id -> (expr, markings checked, steps that broke it, why unchecked)
     pub constraints: BTreeMap<String, (String, usize, Vec<usize>, Option<String>)>,
+    /// action -> the address arguments an output arc writes that some
+    /// accepted step bound to an address other than the caller's.
+    pub distinct: BTreeMap<String, BTreeSet<String>>,
+}
+
+/// The address arguments an output arc writes (`to` into `owners`): a step
+/// that writes the caller instead could pass unnoticed unless some accepted
+/// step binds them to someone else.
+pub fn written_addresses(ap: &ActionPlan) -> Vec<String> {
+    use crate::plan::{ArcVal, Op};
+    let mut out: Vec<String> = Vec::new();
+    for op in &ap.ops {
+        if let Op::Data {
+            input: false,
+            value: ArcVal::Param(p),
+            ..
+        } = op
+        {
+            let prm = &ap.params[*p];
+            if prm.ty == Ty::Pubkey && !out.contains(&prm.name) {
+                out.push(prm.name.clone());
+            }
+        }
+    }
+    out
+}
+
+/// The written address arguments of `ap` no accepted step has yet bound
+/// apart from the caller.
+fn distinct_needs(ap: &ActionPlan, cov: &Coverage) -> Vec<String> {
+    let seen = cov.distinct.get(&ap.id);
+    written_addresses(ap)
+        .into_iter()
+        .filter(|n| seen.is_none_or(|s| !s.contains(n)))
+        .collect()
+}
+
+/// The written address arguments `b` binds apart from its caller.
+fn distinct_in(ap: &ActionPlan, b: &Bindings) -> Vec<String> {
+    let caller = b.get("caller");
+    written_addresses(ap)
+        .into_iter()
+        .filter(|n| {
+            b.get(n)
+                .is_some_and(|v| Some(v) != caller && v.as_str() != Some(ZERO))
+        })
+        .collect()
 }
 
 /// Every map key path a marking holds, per place.
@@ -725,11 +772,22 @@ fn trace_seed(
                 }
             })
     };
-    let done = |cov: &Coverage| {
+    // Every transition accepted and, where it can be, refused: a seed that
+    // misses one is tried again with the next.
+    let basic = |cov: &Coverage| {
         plan.actions.iter().all(|a| {
             cov.ok.get(&a.id).copied().unwrap_or(0) > 0
                 && (!refusable(a) || cov.refused.contains_key(&a.id))
         })
+    };
+    // And each written address bound apart from the caller, which only
+    // lengthens the walk (some are rare: a revoke that moves a member).
+    let done = |cov: &Coverage| {
+        basic(cov)
+            && plan
+                .actions
+                .iter()
+                .all(|a| distinct_needs(a, cov).is_empty())
     };
 
     let mut steps = Vec::new();
@@ -745,7 +803,12 @@ fn trace_seed(
         if i >= min_steps && rng.chance(50) {
             let missing: Vec<String> = actions
                 .iter()
-                .filter(|a| cov.ok.get(*a).copied().unwrap_or(0) == 0)
+                .filter(|a| {
+                    cov.ok.get(*a).copied().unwrap_or(0) == 0 || {
+                        let ap = plan.actions.iter().find(|x| &x.id == *a).unwrap();
+                        !distinct_needs(ap, &cov).is_empty()
+                    }
+                })
                 .cloned()
                 .collect();
             if !missing.is_empty() {
@@ -756,12 +819,15 @@ fn trace_seed(
         let before = firing::canonical(&inst, &rt.marking_json());
         // A transition never accepted yet gets a few proposals, as a client
         // retries; the first the net accepts is the step.
-        let tries = if cov.ok.get(&t).copied().unwrap_or(0) == 0 {
+        // So does one whose written addresses were only ever the caller's.
+        let needs = distinct_needs(ap, &cov);
+        let tries = if cov.ok.get(&t).copied().unwrap_or(0) == 0 || !needs.is_empty() {
             40
         } else {
             1
         };
         let mut attempt = None;
+        let mut accepted = None;
         for _ in 0..tries {
             // The zero address cannot sign a transaction: a proposal with it
             // as the caller is proposed again (the walk's pool includes it).
@@ -781,12 +847,22 @@ fn trace_seed(
             let r = realize(plan, ap, &before, &b, clock);
             let out = firing::propose(&inst, &capacity, &before, &t, &r.bindings, &Native);
             let ok = out.is_ok();
-            attempt = Some((r, out));
-            if ok {
+            let covers = needs.is_empty()
+                || distinct_in(ap, &r.bindings)
+                    .iter()
+                    .any(|n| needs.contains(n));
+            if ok && covers {
+                attempt = Some((r, out));
+                accepted = None;
                 break;
             }
+            if ok && accepted.is_none() {
+                accepted = Some((r, out));
+            } else {
+                attempt = Some((r, out));
+            }
         }
-        let (r, out) = attempt.unwrap();
+        let (r, out) = accepted.or(attempt).unwrap();
         clock = r.clock;
         let bindings = r.bindings;
         let mut emitted = json!([]);
@@ -797,6 +873,9 @@ fn trace_seed(
                 emitted = expected_emits(&inst, ap, &before, &bindings)?;
                 rt.set_marking_json(&next);
                 *cov.ok.entry(t.clone()).or_default() += 1;
+                for n in distinct_in(ap, &bindings) {
+                    cov.distinct.entry(t.clone()).or_default().insert(n);
+                }
                 check(&next, Some(i), &mut cov);
                 ("ok".to_string(), ev, next)
             }
@@ -844,6 +923,6 @@ fn trace_seed(
         "views": checks["views"],
         "interfaces": checks["interfaces"],
     });
-    let complete = done(&cov);
+    let complete = basic(&cov);
     Ok((trace, cov, complete))
 }
