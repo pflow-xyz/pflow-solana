@@ -41,6 +41,7 @@
           },
           "name": "RoleGranted"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -100,6 +101,7 @@
           },
           "name": "RoleGranted"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -155,6 +157,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -196,6 +211,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -241,6 +269,7 @@
           },
           "name": "RoleRevoked"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -292,6 +321,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -333,6 +375,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -378,6 +433,7 @@
           },
           "name": "RoleRevoked"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -430,6 +486,7 @@
           },
           "name": "Transfer"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -483,6 +540,7 @@
           },
           "name": "Approval"
         },
+        "log": null,
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000c3": {
@@ -544,6 +602,7 @@
           },
           "name": "Transfer"
         },
+        "log": null,
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000a2": {
@@ -603,6 +662,7 @@
           },
           "name": "Transfer"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {
@@ -659,6 +719,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -700,6 +773,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -741,6 +827,7 @@
           },
           "name": "Transfer"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -798,6 +885,7 @@
           },
           "name": "Transfer"
         },
+        "log": null,
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000a1": {
@@ -829,8 +917,9 @@
       },
       "name": "ERC1363/transferAndCall/without-receiverAccepted",
       "net": "pflow/ERC1363",
+      "not_a_call": "missing_binding",
       "transition": "transferAndCall",
-      "why": "declared binding receiverAccepted is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -869,6 +958,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ]
+          ],
+          "error": "ERC1363InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC1363InvalidReceiver"
       },
@@ -917,6 +1015,7 @@
           },
           "name": "Transfer"
         },
+        "log": null,
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000a2": {
@@ -948,8 +1047,9 @@
       },
       "name": "ERC1363/transferFromAndCall/without-receiverAccepted",
       "net": "pflow/ERC1363",
+      "not_a_call": "missing_binding",
       "transition": "transferFromAndCall",
-      "why": "declared binding receiverAccepted is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -989,6 +1089,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ]
+          ],
+          "error": "ERC1363InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC1363InvalidReceiver"
       },
@@ -996,24 +1105,24 @@
       "transition": "transferFromAndCall"
     },
     {
-      "agrees": false,
+      "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000b0",
+        "caller": "0x00000000000000000000000000000000000000a1",
         "current": 0,
-        "spender": "0x00000000000000000000000000000000000000b0",
-        "spenderAccepted": false,
-        "value": 2
+        "spender": "0x00000000000000000000000000000000000000a2",
+        "spenderAccepted": true,
+        "value": 1
       },
       "clock": 0,
-      "disagreement": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain.",
+      "disagreement": null,
       "encodable": true,
       "expect": {
         "valid": true
       },
       "marking_in": {
         "allowances": {
-          "0x00000000000000000000000000000000000000a2": {
-            "0x00000000000000000000000000000000000000c3": 3
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000b0": 3
           }
         },
         "balances": {},
@@ -1029,16 +1138,36 @@
       "net": "pflow/ERC1363",
       "predicted": {
         "emitted": [],
-        "event": null,
-        "marking": null,
-        "result": "ERC1363InvalidSpender"
+        "event": {
+          "fields": {
+            "owner": "0x00000000000000000000000000000000000000a1",
+            "spender": "0x00000000000000000000000000000000000000a2",
+            "value": 1
+          },
+          "name": "Approval"
+        },
+        "log": null,
+        "marking": {
+          "allowances": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000a2": 1
+            },
+            "0x00000000000000000000000000000000000000b0": {
+              "0x00000000000000000000000000000000000000b0": 3
+            }
+          },
+          "balances": {},
+          "roleAdmin": {},
+          "roles": {
+            "0x0000000000000000000000000000000000000000000000000000000000000000": {
+              "0x00000000000000000000000000000000000000a1": true
+            }
+          },
+          "totalSupply": 0
+        },
+        "result": "ok"
       },
-      "recomputed": {
-        "spenderAccepted": {
-          "chain": false,
-          "vector": true
-        }
-      },
+      "recomputed": {},
       "transition": "approveAndCall"
     },
     {
@@ -1052,17 +1181,18 @@
       },
       "name": "ERC1363/approveAndCall/without-spenderAccepted",
       "net": "pflow/ERC1363",
+      "not_a_call": "missing_binding",
       "transition": "approveAndCall",
-      "why": "declared binding spenderAccepted is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000b0",
+        "caller": "0x00000000000000000000000000000000000000a1",
         "current": 0,
-        "spender": "0x00000000000000000000000000000000000000b0",
+        "spender": "0x00000000000000000000000000000000000000a2",
         "spenderAccepted": false,
-        "value": 2
+        "value": 1
       },
       "clock": 0,
       "disagreement": null,
@@ -1075,8 +1205,8 @@
       },
       "marking_in": {
         "allowances": {
-          "0x00000000000000000000000000000000000000a2": {
-            "0x00000000000000000000000000000000000000c3": 3
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000b0": 3
           }
         },
         "balances": {},
@@ -1093,6 +1223,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ]
+          ],
+          "error": "ERC1363InvalidSpender"
+        },
         "marking": null,
         "result": "ERC1363InvalidSpender"
       },
@@ -1134,8 +1273,17 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
         "marking": null,
-        "result": "RevokeRoleGuard1"
+        "result": "PflowGuardFalse"
       },
       "recomputed": {},
       "transition": "revokeRole"
@@ -1176,6 +1324,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ]
+          ],
+          "error": "ERC1363InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC1363InvalidReceiver"
       },
@@ -1220,6 +1377,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ]
+          ],
+          "error": "ERC1363InvalidSpender"
+        },
         "marking": null,
         "result": "ERC1363InvalidSpender"
       },
@@ -1263,6 +1429,23 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              100
+            ]
+          ],
+          "error": "ERC20InsufficientAllowance"
+        },
         "marking": null,
         "result": "ERC20InsufficientAllowance"
       },
@@ -1302,6 +1485,23 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "ERC20InsufficientBalance"
+        },
         "marking": null,
         "result": "ERC20InsufficientBalance"
       },
@@ -1344,6 +1544,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidApprover"
+        },
         "marking": null,
         "result": "ERC20InvalidApprover"
       },
@@ -1386,6 +1595,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC20InvalidReceiver"
       },
@@ -1429,6 +1647,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidSpender"
+        },
         "marking": null,
         "result": "ERC20InvalidSpender"
       },
@@ -1467,13 +1694,708 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
       "recomputed": {},
       "transition": "grantRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "callerConfirmation": "0x00000000000000000000000000000000000000c3",
+        "role": "0x1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "renounceRole",
+        "error": "AccessControlBadConfirmation",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/renounceRole/clause-1-AccessControlBadConfirmation",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [],
+          "error": "AccessControlBadConfirmation"
+        },
+        "marking": null,
+        "result": "AccessControlBadConfirmation"
+      },
+      "recomputed": {},
+      "transition": "renounceRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "to": "0x00000000000000000000000000000000000000a2",
+        "value": 10
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transfer",
+        "error": "ERC20InsufficientBalance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000c3": 3
+          }
+        },
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/transfer/clause-2-ERC20InsufficientBalance",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              10
+            ]
+          ],
+          "error": "ERC20InsufficientBalance"
+        },
+        "marking": null,
+        "result": "ERC20InsufficientBalance"
+      },
+      "recomputed": {},
+      "transition": "transfer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "from": "0x00000000000000000000000000000000000000a2",
+        "to": "0x0000000000000000000000000000000000000000",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFrom",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/transferFrom/clause-3-ERC20InvalidReceiver",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000a2",
+        "to": "0x00000000000000000000000000000000000000a2",
+        "value": 10
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFrom",
+        "error": "ERC20InsufficientBalance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a1": 1,
+            "0x00000000000000000000000000000000000000b0": 5
+          },
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a1": 2,
+            "0x00000000000000000000000000000000000000a2": 2,
+            "0x00000000000000000000000000000000000000c3": 100
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": 3
+          }
+        },
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/transferFrom/clause-4-ERC20InsufficientBalance",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              10
+            ]
+          ],
+          "error": "ERC20InsufficientBalance"
+        },
+        "marking": null,
+        "result": "ERC20InsufficientBalance"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 2,
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "to": "0x0000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "mint",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/mint/clause-1-ERC20InvalidReceiver",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "mint"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "value": 2
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "burn",
+        "error": "ERC20InsufficientBalance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a1": 100
+          }
+        },
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/burn/clause-1-ERC20InsufficientBalance",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              2
+            ]
+          ],
+          "error": "ERC20InsufficientBalance"
+        },
+        "marking": null,
+        "result": "ERC20InsufficientBalance"
+      },
+      "recomputed": {},
+      "transition": "burn"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "receiverAccepted": false,
+        "to": "0x0000000000000000000000000000000000000000",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferAndCall",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000c3": 3
+          }
+        },
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/transferAndCall/clause-1-ERC20InvalidReceiver",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {
+        "receiverAccepted": {
+          "chain": false,
+          "vector": true
+        }
+      },
+      "transition": "transferAndCall"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "from": "0x0000000000000000000000000000000000000000",
+        "receiverAccepted": false,
+        "to": "0x00000000000000000000000000000000000000a2",
+        "value": 2
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFromAndCall",
+        "error": "ERC20InsufficientAllowance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000c3": 3
+          }
+        },
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/transferFromAndCall/clause-1-ERC20InsufficientAllowance",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              2
+            ]
+          ],
+          "error": "ERC20InsufficientAllowance"
+        },
+        "marking": null,
+        "result": "ERC20InsufficientAllowance"
+      },
+      "recomputed": {},
+      "transition": "transferFromAndCall"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "from": "0x0000000000000000000000000000000000000000",
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000a2",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFromAndCall",
+        "error": "ERC20InvalidApprover",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/transferFromAndCall/clause-2-ERC20InvalidApprover",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidApprover"
+        },
+        "marking": null,
+        "result": "ERC20InvalidApprover"
+      },
+      "recomputed": {},
+      "transition": "transferFromAndCall"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000c3",
+        "receiverAccepted": false,
+        "to": "0x0000000000000000000000000000000000000000",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFromAndCall",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a1": 100
+          }
+        },
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/transferFromAndCall/clause-3-ERC20InvalidReceiver",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {
+        "receiverAccepted": {
+          "chain": false,
+          "vector": true
+        }
+      },
+      "transition": "transferFromAndCall"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000b0",
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000a1",
+        "value": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFromAndCall",
+        "error": "ERC20InsufficientBalance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000c3": 3
+          }
+        },
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/transferFromAndCall/clause-4-ERC20InsufficientBalance",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "ERC20InsufficientBalance"
+        },
+        "marking": null,
+        "result": "ERC20InsufficientBalance"
+      },
+      "recomputed": {},
+      "transition": "transferFromAndCall"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "current": 0,
+        "spender": "0x0000000000000000000000000000000000000000",
+        "spenderAccepted": false,
+        "value": 5
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "approveAndCall",
+        "error": "ERC20InvalidSpender",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000c3": 3
+          }
+        },
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC1363/approveAndCall/clause-1-ERC20InvalidSpender",
+      "net": "pflow/ERC1363",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidSpender"
+        },
+        "marking": null,
+        "result": "ERC20InvalidSpender"
+      },
+      "recomputed": {
+        "spenderAccepted": {
+          "chain": false,
+          "vector": true
+        }
+      },
+      "transition": "approveAndCall"
     }
   ],
-  "suite": "pflow-cel/conformance.json@3",
-  "vectors_sha256": "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418"
+  "suite": "pflow-cel/conformance.json@4",
+  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
 }

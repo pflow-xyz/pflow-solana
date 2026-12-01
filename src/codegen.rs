@@ -552,7 +552,7 @@ fn view_handler(w: &mut String, plan: &Plan, v: &ViewPlan) {
         if p.ty == Ty::U64 {
             writeln!(
                 w,
-                "        require!({} <= rt::MAX, PflowError::MalformedBindings);",
+                "        require!({} <= rt::MAX, PflowError::PflowMalformedBindings);",
                 p.field
             )
             .unwrap();
@@ -561,7 +561,12 @@ fn view_handler(w: &mut String, plan: &Plan, v: &ViewPlan) {
     load_slots(w, plan, a, "        ");
     if let Some((_, r, e)) = &v.require {
         writeln!(w, "        let ok: Option<bool> = {};", bexpr(plan, a, r)).unwrap();
-        writeln!(w, "        require!(ok == Some(true), PflowError::{e});").unwrap();
+        writeln!(
+            w,
+            "        {}",
+            fail(plan, a, "ok != Some(true)", e, &v.require_args)
+        )
+        .unwrap();
     }
     let value = match &v.value {
         ViewValue::Genesis(g) => {
@@ -708,7 +713,7 @@ fn initialize(w: &mut String, plan: &Plan) {
                 }) {
                     writeln!(
                         w,
-                        "            require!({} <= u8::MAX as u64, PflowError::MalformedBindings);",
+                        "            require!({} <= u8::MAX as u64, PflowError::PflowMalformedBindings);",
                         p.field
                     )
                     .unwrap();
@@ -848,13 +853,13 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
         match p.ty {
             Ty::U64 => writeln!(
                 w,
-                "        require!({} <= rt::MAX, PflowError::MalformedBindings);",
+                "        require!({} <= rt::MAX, PflowError::PflowMalformedBindings);",
                 p.field
             )
             .unwrap(),
             Ty::VecU64 => writeln!(
                 w,
-                "        require!({}.iter().all(|x| *x <= rt::MAX), PflowError::MalformedBindings);",
+                "        require!({}.iter().all(|x| *x <= rt::MAX), PflowError::PflowMalformedBindings);",
                 p.field
             )
             .unwrap(),
@@ -863,7 +868,7 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
                     if f.ty == Ty::U64 {
                         writeln!(
                             w,
-                            "        require!({}.{} <= rt::MAX, PflowError::MalformedBindings);",
+                            "        require!({}.{} <= rt::MAX, PflowError::PflowMalformedBindings);",
                             p.field, f.field
                         )
                         .unwrap();
@@ -879,9 +884,15 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
     let mut read: Vec<usize> = Vec::new();
     if let Some(acc) = &a.access {
         slots_in(a, &acc.expr, &mut read);
+        for (e, _) in &acc.args {
+            slots_in(a, e, &mut read);
+        }
     }
     for c in &a.clauses {
         slots_in(a, &c.expr, &mut read);
+        for (e, _) in &c.args {
+            slots_in(a, e, &mut read);
+        }
     }
     if let EventPlan::Declared { fields, .. } = &a.event {
         for (_, _, _, e) in fields {
@@ -990,14 +1001,18 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
             plan.states[c.state].id, c.weight
         )
         .unwrap();
-        writeln!(w, "        require!({cond}, PflowError::NotEnabled);").unwrap();
+        let err = match c.kind {
+            TokenCheckKind::Inhibit => "PflowInhibited",
+            _ => "PflowInsufficientTokens",
+        };
+        writeln!(w, "        require!({cond}, PflowError::{err});").unwrap();
     }
     for (s, d) in &a.token_delta {
         let st = &plan.states[*s];
         if st.capacity > 0 && *d > 0 {
             writeln!(
                 w,
-                "        require!((ctx.accounts.marking.{} as i128) + {d} <= {}, PflowError::CapacityExceeded);",
+                "        require!((ctx.accounts.marking.{} as i128) + {d} <= {}, PflowError::PflowCapacityExceeded);",
                 st.field, st.capacity
             )
             .unwrap();
@@ -1015,20 +1030,22 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
         .unwrap();
         writeln!(
             w,
-            "        require!(access != Some(false), PflowError::{});",
-            acc.error
+            "        {}",
+            fail(plan, a, "access == Some(false)", &acc.error, &acc.args)
         )
         .unwrap();
         writeln!(
             w,
-            "        require!(access.is_some(), PflowError::GuardError);"
+            "        require!(access.is_some(), PflowError::PflowGuardError);"
         )
         .unwrap();
     }
 
     // The declared bindings, as this program computes them.
     for b in &a.bindings {
-        writeln!(w, "        // binding {}: {}", b.name, b.call).unwrap();
+        if !matches!(b.source, BindingSrc::Callback(_)) {
+            writeln!(w, "        // binding {}: {}", b.name, b.call).unwrap();
+        }
         match &b.source {
             BindingSrc::Clock => {
                 writeln!(w, "        let {}: i64 = rt::now()?;", b.field).unwrap();
@@ -1099,36 +1116,8 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
                 )
                 .unwrap();
             }
-            BindingSrc::Callback(c) => {
-                writeln!(w, "        let {}: bool = {{", b.field).unwrap();
-                writeln!(w, "            let mut payload: Vec<u8> = Vec::new();").unwrap();
-                for e in &c.payload {
-                    writeln!(
-                        w,
-                        "            rt::push(&mut payload, &{});",
-                        vexpr(plan, a, e)
-                    )
-                    .unwrap();
-                }
-                if let Some(d) = c.data {
-                    writeln!(
-                        w,
-                        "            rt::push(&mut payload, &{});",
-                        a.params[d].field
-                    )
-                    .unwrap();
-                }
-                writeln!(
-                    w,
-                    "            rt::receiver_accepts(&ctx.accounts.{}, &{}, {}, {}, payload)?",
-                    c.field,
-                    a.params[c.receiver].field,
-                    c.eoa_accepts,
-                    bytes_lit(&c.selector)
-                )
-                .unwrap();
-                writeln!(w, "        }};").unwrap();
-            }
+            // The receiver hook is called after the effect (below).
+            BindingSrc::Callback(_) => {}
             BindingSrc::Verifier { proof } => {
                 writeln!(
                     w,
@@ -1142,41 +1131,77 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
 
     // 4. (b) the guard: every clause, in order. A false guard fails with
     // the error of its first clause that does not hold (OpenZeppelin's
-    // check order, `firing::failing_clause`).
-    if !a.clauses.is_empty() {
-        for (n, c) in a.clauses.iter().enumerate() {
-            writeln!(w, "        // guard clause {}: {}", n + 1, c.src).unwrap();
-            writeln!(
-                w,
-                "        let g{}: Option<bool> = {};",
-                n + 1,
-                bexpr(plan, a, &c.expr)
-            )
-            .unwrap();
-        }
-        let any_false: Vec<String> = (1..=a.clauses.len())
-            .map(|n| format!("g{n} == Some(false)"))
-            .collect();
-        writeln!(w, "        if {} {{", any_false.join(" || ")).unwrap();
-        for (n, c) in a.clauses.iter().enumerate() {
-            writeln!(
-                w,
-                "            require!(g{} == Some(true), PflowError::{});",
-                n + 1,
-                c.error
-            )
-            .unwrap();
-        }
-        writeln!(w, "        }}").unwrap();
-        let all: Vec<String> = (1..=a.clauses.len())
-            .map(|n| format!("g{n}.is_some()"))
-            .collect();
+    // check order, `firing::failing_clause`), logged with its arguments.
+    // A clause that reads a receiver hook's answer is deferred: the hook is
+    // called after the effect, as OpenZeppelin calls it after its writes.
+    let deferred: Vec<usize> = (0..a.clauses.len())
+        .filter(|n| a.clauses[*n].deferred)
+        .collect();
+    let early: Vec<usize> = (0..a.clauses.len())
+        .filter(|n| !a.clauses[*n].deferred)
+        .collect();
+    for n in &early {
+        let c = &a.clauses[*n];
+        writeln!(w, "        // guard clause {}: {}", n + 1, c.src).unwrap();
         writeln!(
             w,
-            "        require!({}, PflowError::GuardError);",
-            all.join(" && ")
+            "        let g{}: Option<bool> = {};",
+            n + 1,
+            bexpr(plan, a, &c.expr)
         )
         .unwrap();
+    }
+    if deferred.is_empty() {
+        if !a.clauses.is_empty() {
+            let all: Vec<usize> = (0..a.clauses.len()).collect();
+            guard_chain(w, plan, a, &all, "        ", true);
+        }
+    } else if !early.is_empty() {
+        // Before the effect, every clause that does not read the hook must
+        // hold. If one does not, the guard is refused whatever the hook
+        // answers; the hook is asked first (and the transaction reverts in
+        // any case) only when its answer decides which clause fails first.
+        let first_def = deferred[0];
+        let before: Vec<usize> = early.iter().copied().filter(|n| *n < first_def).collect();
+        let pre_true: Vec<String> = early
+            .iter()
+            .map(|n| format!("g{} == Some(true)", n + 1))
+            .collect();
+        writeln!(w, "        if !({}) {{", pre_true.join(" && ")).unwrap();
+        if !before.is_empty() {
+            let any_false: Vec<String> = early
+                .iter()
+                .map(|n| format!("g{} == Some(false)", n + 1))
+                .collect();
+            let any_before: Vec<String> = before
+                .iter()
+                .map(|n| format!("g{} != Some(true)", n + 1))
+                .collect();
+            writeln!(
+                w,
+                "            if ({}) && ({}) {{",
+                any_false.join(" || "),
+                any_before.join(" || ")
+            )
+            .unwrap();
+            for n in &before {
+                let c = &a.clauses[*n];
+                let cond = format!("g{} != Some(true)", n + 1);
+                writeln!(
+                    w,
+                    "                {}",
+                    fail(plan, a, &cond, &c.error, &c.args)
+                )
+                .unwrap();
+            }
+            writeln!(w, "            }}").unwrap();
+        }
+        hooks(w, plan, a, "            ");
+        deferred_clauses(w, plan, a, &deferred, "            ");
+        let all: Vec<usize> = (0..a.clauses.len()).collect();
+        guard_chain(w, plan, a, &all, "            ", false);
+        writeln!(w, "            return err!(PflowError::PflowGuardError);").unwrap();
+        writeln!(w, "        }}").unwrap();
     }
 
     // The event's values, read before the effect changes anything.
@@ -1218,6 +1243,18 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
     }
 
     // 5. (c) the effect: tokens, then data arcs, inputs before outputs.
+    // With a receiver hook, the effect runs in a closure: the net checks
+    // the whole guard before the effect, so when the effect fails (an
+    // underflow) and the hook refuses, the hook's clause is the error.
+    let hooked = a.clauses.iter().any(|c| c.deferred);
+    if hooked {
+        writeln!(
+            w,
+            "        // the effect; its failure is named after the hook's answer (below)"
+        )
+        .unwrap();
+        writeln!(w, "        let effect: Result<()> = (|| -> Result<()> {{").unwrap();
+    }
     for (s, d) in &a.token_delta {
         let f = &plan.states[*s].field;
         if *d > 0 {
@@ -1297,7 +1334,7 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
                 for x in &arrays[1..] {
                     writeln!(
                         w,
-                        "            require!({}.len() == n, PflowError::MalformedBindings);",
+                        "            require!({}.len() == n, PflowError::PflowMalformedBindings);",
                         a.params[*x].field
                     )
                     .unwrap();
@@ -1371,8 +1408,26 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
         .unwrap();
         writeln!(w, "        }}").unwrap();
     }
+    if hooked {
+        writeln!(w, "        Ok(())").unwrap();
+        writeln!(w, "        }})();").unwrap();
+        writeln!(w, "        if let Err(err) = effect {{").unwrap();
+        writeln!(
+            w,
+            "            // The net refuses a guard the hook fails before any effect: ask the hook (the transaction reverts either way)."
+        )
+        .unwrap();
+        hooks(w, plan, a, "            ");
+        let deferred: Vec<usize> = (0..a.clauses.len())
+            .filter(|n| a.clauses[*n].deferred)
+            .collect();
+        deferred_clauses(w, plan, a, &deferred, "            ");
+        guard_chain(w, plan, a, &deferred, "            ", false);
+        writeln!(w, "            return Err(err);").unwrap();
+        writeln!(w, "        }}").unwrap();
+    }
 
-    writeln!(w, "        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;").unwrap();
+    writeln!(w, "        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;").unwrap();
     match &a.event {
         EventPlan::Declared { name, fields } => {
             if !name.is_empty() {
@@ -1402,9 +1457,145 @@ fn handler(w: &mut String, plan: &Plan, a: &ActionPlan) -> Result<(), String> {
         writeln!(w, "            emit!({} {{ {} }});", em.name, fs.join(", ")).unwrap();
         writeln!(w, "        }}").unwrap();
     }
+    // The receiver hooks, after every write and event, as OpenZeppelin's
+    // `_checkOnERC721Received` follows `_update`; then the clauses that
+    // read their answers (a refusal reverts the whole transaction).
+    if a.callbacks().next().is_some() {
+        hooks(w, plan, a, "        ");
+        let deferred: Vec<usize> = (0..a.clauses.len())
+            .filter(|n| a.clauses[*n].deferred)
+            .collect();
+        if !deferred.is_empty() {
+            deferred_clauses(w, plan, a, &deferred, "        ");
+            guard_chain(w, plan, a, &deferred, "        ", true);
+        }
+    }
     writeln!(w, "        Ok(())").unwrap();
     writeln!(w, "    }}").unwrap();
     Ok(())
+}
+
+/// `if <cond> { msg!("<Error>(<args>)"); return err!(PflowError::<Error>); }`:
+/// a failure, logged with its arguments first so a client can read them
+/// (OpenZeppelin's error arguments; `PflowGuardFalse`'s clause index).
+fn fail(plan: &Plan, a: &ActionPlan, cond: &str, error: &str, args: &[(RExpr, Ty)]) -> String {
+    let holes: Vec<&str> = args.iter().map(|_| "{}").collect();
+    let mut vals = Vec::new();
+    for (e, t) in args {
+        vals.push(match (t, e) {
+            (Ty::Bytes32, _) => format!("rt::hex(&{})", vexpr(plan, a, e)),
+            (_, RExpr::Lit(Lit::Int(n))) => n.to_string(),
+            (_, RExpr::Len(p)) => format!("{}.len()", a.params[*p].field),
+            (Ty::Pubkey, _) => vexpr(plan, a, e),
+            (_, RExpr::Bin { .. } | RExpr::Not(_)) => plain(plan, a, e, *t),
+            _ => leaf(plan, a, e).unwrap_or_else(|| plain(plan, a, e, *t)),
+        });
+    }
+    let fmt = format!("\"{error}({})\"", holes.join(", "));
+    let msg = if vals.is_empty() {
+        format!("msg!({fmt});")
+    } else {
+        format!("msg!({fmt}, {});", vals.join(", "))
+    };
+    format!("if {cond} {{ {msg} return err!(PflowError::{error}); }}")
+}
+
+/// The guard's verdict over `clauses` (indices, in order), every one bound
+/// to `g<n>`: when one is false, the first that does not hold fails; when
+/// none is false but one has no value, `PflowGuardError` (unless the caller
+/// returns it itself: `require_some` false).
+fn guard_chain(
+    w: &mut String,
+    plan: &Plan,
+    a: &ActionPlan,
+    clauses: &[usize],
+    ind: &str,
+    require_some: bool,
+) {
+    let any_false: Vec<String> = clauses
+        .iter()
+        .map(|n| format!("g{} == Some(false)", n + 1))
+        .collect();
+    writeln!(w, "{ind}if {} {{", any_false.join(" || ")).unwrap();
+    for n in clauses {
+        let c = &a.clauses[*n];
+        let cond = format!("g{} != Some(true)", n + 1);
+        writeln!(w, "{ind}    {}", fail(plan, a, &cond, &c.error, &c.args)).unwrap();
+    }
+    writeln!(w, "{ind}}}").unwrap();
+    if !require_some {
+        return;
+    }
+    let all: Vec<String> = clauses
+        .iter()
+        .map(|n| format!("g{}.is_some()", n + 1))
+        .collect();
+    writeln!(
+        w,
+        "{ind}require!({}, PflowError::PflowGuardError);",
+        all.join(" && ")
+    )
+    .unwrap();
+}
+
+/// The clauses that read a hook's answer, bound to `g<n>`.
+fn deferred_clauses(w: &mut String, plan: &Plan, a: &ActionPlan, clauses: &[usize], ind: &str) {
+    for n in clauses {
+        let c = &a.clauses[*n];
+        writeln!(
+            w,
+            "{ind}// guard clause {} (the hook's answer): {}",
+            n + 1,
+            c.src
+        )
+        .unwrap();
+        writeln!(
+            w,
+            "{ind}let g{}: Option<bool> = {};",
+            n + 1,
+            bexpr(plan, a, &c.expr)
+        )
+        .unwrap();
+    }
+}
+
+/// Each receiver hook (source: callback): a CPI to the receiver program,
+/// its answer bound to the binding's name.
+fn hooks(w: &mut String, plan: &Plan, a: &ActionPlan, ind: &str) {
+    for b in &a.bindings {
+        let BindingSrc::Callback(c) = &b.source else {
+            continue;
+        };
+        writeln!(w, "{ind}// binding {}: {}", b.name, b.call).unwrap();
+        writeln!(w, "{ind}let {}: bool = {{", b.field).unwrap();
+        writeln!(w, "{ind}    let mut payload: Vec<u8> = Vec::new();").unwrap();
+        for e in &c.payload {
+            writeln!(
+                w,
+                "{ind}    rt::push(&mut payload, &{});",
+                vexpr(plan, a, e)
+            )
+            .unwrap();
+        }
+        if let Some(d) = c.data {
+            writeln!(
+                w,
+                "{ind}    rt::push(&mut payload, &{});",
+                a.params[d].field
+            )
+            .unwrap();
+        }
+        writeln!(
+            w,
+            "{ind}    rt::receiver_accepts(&ctx.accounts.{}, &{}, {}, {}, payload)?",
+            c.field,
+            a.params[c.receiver].field,
+            c.eoa_accepts,
+            bytes_lit(&c.selector)
+        )
+        .unwrap();
+        writeln!(w, "{ind}}};").unwrap();
+    }
 }
 
 /// The new value of an arc's place: `cur` is its current value.
@@ -1579,6 +1770,15 @@ use crate::PflowError;
 /// keep it.
 pub const MAX: u64 = i64::MAX as u64;
 
+/// `0x` and lowercase hex, for a bytes32 in a logged error.
+pub fn hex(b: &[u8]) -> String {
+    let mut s = String::from("0x");
+    for x in b {
+        s.push_str(&format!("{x:02x}"));
+    }
+    s
+}
+
 /// Checks `info` is the canonical PDA of `seeds`; returns its bump.
 pub fn check_pda(info: &AccountInfo, seeds: &[&[u8]], program_id: &Pubkey) -> Result<u8> {
     let (expected, bump) = Pubkey::find_program_address(seeds, program_id);
@@ -1654,7 +1854,7 @@ pub fn close_if_zero<'info>(
     **payee.try_borrow_mut_lamports()? = payee
         .lamports()
         .checked_add(lamports)
-        .ok_or(PflowError::Overflow)?;
+        .ok_or(PflowError::PflowOverflow)?;
     **info.try_borrow_mut_lamports()? = 0;
     info.resize(0)?;
     info.assign(&anchor_lang::system_program::ID);
@@ -1673,14 +1873,14 @@ pub fn next_account<'c, 'info>(
 
 /// Adds to a place: past int64 is an overflow.
 pub fn credit(cur: u64, amount: u64) -> Result<u64> {
-    let r = cur.checked_add(amount).ok_or(PflowError::Overflow)?;
-    require!(r <= MAX, PflowError::Overflow);
+    let r = cur.checked_add(amount).ok_or(PflowError::PflowOverflow)?;
+    require!(r <= MAX, PflowError::PflowOverflow);
     Ok(r)
 }
 
 /// Takes from a place: below zero is an underflow.
 pub fn debit(cur: u64, amount: u64) -> Result<u64> {
-    Ok(cur.checked_sub(amount).ok_or(PflowError::Underflow)?)
+    Ok(cur.checked_sub(amount).ok_or(PflowError::PflowUnderflow)?)
 }
 
 // CEL's guard semantics: `None` is an evaluation error. `&&` and `||` are

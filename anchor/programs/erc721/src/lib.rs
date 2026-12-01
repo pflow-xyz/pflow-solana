@@ -46,8 +46,8 @@ pub mod erc721 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(token_id <= rt::MAX, PflowError::MalformedBindings);
-        require!(amount <= rt::MAX, PflowError::MalformedBindings);
+        require!(token_id <= rt::MAX, PflowError::PflowMalformedBindings);
+        require!(amount <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_owners_token_id_0 = (token_id).to_le_bytes();
         // entry 0: owners[tokenId]
         let bump_owners_token_id = rt::check_pda(&ctx.accounts.owners_token_id, &[OWNERS_SEED, kb_owners_token_id_0.as_ref()], program_id)?;
@@ -76,10 +76,10 @@ pub mod erc721 {
         // guard clause 2: (((caller == from) || (approved[tokenId] == caller)) || operators[from][caller])
         let g2: Option<bool> = rt::or(rt::or(Some(caller == from), Some(s_approved_token_id == caller)), Some(s_operators_from_caller));
         if g1 == Some(false) || g2 == Some(false) {
-            require!(g1 == Some(true), PflowError::TransferFromGuard1);
-            require!(g2 == Some(true), PflowError::TransferFromGuard2);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
+            if g2 != Some(true) { msg!("PflowGuardFalse({})", 2); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
+        require!(g1.is_some() && g2.is_some(), PflowError::PflowGuardError);
         // input arc owners[tokenId]
         {
             let mut e = rt::load::<OwnersEntry>(&ctx.accounts.owners_token_id, program_id)?;
@@ -114,7 +114,7 @@ pub mod erc721 {
         rt::close_if_zero(&ctx.accounts.approved_token_id, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.balances_from, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.balances_to, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(TransferFromEvent { seq: ctx.accounts.marking.event_sequence, caller, from, to, token_id, amount });
         Ok(())
     }
@@ -124,7 +124,7 @@ pub mod erc721 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(token_id <= rt::MAX, PflowError::MalformedBindings);
+        require!(token_id <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_approved_token_id_0 = (token_id).to_le_bytes();
         // entry 0: approved[tokenId]
         let bump_approved_token_id = rt::check_pda(&ctx.accounts.approved_token_id, &[APPROVED_SEED, kb_approved_token_id_0.as_ref()], program_id)?;
@@ -141,9 +141,9 @@ pub mod erc721 {
         // guard clause 1: ((owners[tokenId] == caller) || operators[owners[tokenId]][caller])
         let g1: Option<bool> = rt::or(Some(s_owners_token_id == caller), Some(s_operators_owners_token_id_caller));
         if g1 == Some(false) {
-            require!(g1 == Some(true), PflowError::ApproveGuard1);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some(), PflowError::GuardError);
+        require!(g1.is_some(), PflowError::PflowGuardError);
         // output arc approved[tokenId]
         {
             let mut e = rt::load::<ApprovedEntry>(&ctx.accounts.approved_token_id, program_id)?;
@@ -151,7 +151,7 @@ pub mod erc721 {
             rt::store(&ctx.accounts.approved_token_id, &e, seeds_approved_token_id, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.approved_token_id, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(ApproveEvent { seq: ctx.accounts.marking.event_sequence, caller, to, token_id });
         Ok(())
     }
@@ -173,7 +173,7 @@ pub mod erc721 {
             rt::store(&ctx.accounts.operators_owner_operator, &e, seeds_operators_owner_operator, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.operators_owner_operator, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(SetApprovalForAllEvent { seq: ctx.accounts.marking.event_sequence, caller, owner, operator, is_approved });
         Ok(())
     }
@@ -183,8 +183,8 @@ pub mod erc721 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(token_id <= rt::MAX, PflowError::MalformedBindings);
-        require!(amount <= rt::MAX, PflowError::MalformedBindings);
+        require!(token_id <= rt::MAX, PflowError::PflowMalformedBindings);
+        require!(amount <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_owners_token_id_0 = (token_id).to_le_bytes();
         // entry 0: owners[tokenId]
         let bump_owners_token_id = rt::check_pda(&ctx.accounts.owners_token_id, &[OWNERS_SEED, kb_owners_token_id_0.as_ref()], program_id)?;
@@ -197,9 +197,9 @@ pub mod erc721 {
         // guard clause 1: (owners[tokenId] == address(0))
         let g1: Option<bool> = Some(s_owners_token_id == Pubkey::default());
         if g1 == Some(false) {
-            require!(g1 == Some(true), PflowError::MintGuard1);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some(), PflowError::GuardError);
+        require!(g1.is_some(), PflowError::PflowGuardError);
         // output arc owners[tokenId]
         {
             let mut e = rt::load::<OwnersEntry>(&ctx.accounts.owners_token_id, program_id)?;
@@ -214,7 +214,7 @@ pub mod erc721 {
         }
         rt::close_if_zero(&ctx.accounts.owners_token_id, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.balances_to, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(MintEvent { seq: ctx.accounts.marking.event_sequence, caller, to, token_id, amount });
         Ok(())
     }
@@ -224,8 +224,8 @@ pub mod erc721 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(token_id <= rt::MAX, PflowError::MalformedBindings);
-        require!(amount <= rt::MAX, PflowError::MalformedBindings);
+        require!(token_id <= rt::MAX, PflowError::PflowMalformedBindings);
+        require!(amount <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_owners_token_id_0 = (token_id).to_le_bytes();
         // entry 0: owners[tokenId]
         let bump_owners_token_id = rt::check_pda(&ctx.accounts.owners_token_id, &[OWNERS_SEED, kb_owners_token_id_0.as_ref()], program_id)?;
@@ -247,9 +247,9 @@ pub mod erc721 {
         // guard clause 1: (((owners[tokenId] == caller) || (approved[tokenId] == caller)) || operators[owners[tokenId]][caller])
         let g1: Option<bool> = rt::or(rt::or(Some(s_owners_token_id == caller), Some(s_approved_token_id == caller)), Some(s_operators_owners_token_id_caller));
         if g1 == Some(false) {
-            require!(g1 == Some(true), PflowError::BurnGuard1);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some(), PflowError::GuardError);
+        require!(g1.is_some(), PflowError::PflowGuardError);
         // input arc owners[tokenId]
         {
             let mut e = rt::load::<OwnersEntry>(&ctx.accounts.owners_token_id, program_id)?;
@@ -264,7 +264,7 @@ pub mod erc721 {
         }
         rt::close_if_zero(&ctx.accounts.owners_token_id, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.balances_from, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(BurnEvent { seq: ctx.accounts.marking.event_sequence, caller, from, token_id, amount });
         Ok(())
     }
@@ -473,30 +473,24 @@ pub struct BurnEvent {
 
 #[error_code]
 pub enum PflowError {
-    #[msg("transition not enabled by the marking")]
-    NotEnabled,
+    #[msg("an input or read arc's place holds fewer tokens than its weight")]
+    PflowInsufficientTokens,
+    #[msg("an inhibitor arc's place holds its weight or more")]
+    PflowInhibited,
     #[msg("a token place would exceed its capacity")]
-    CapacityExceeded,
+    PflowCapacityExceeded,
     #[msg("a place would go below zero")]
-    Underflow,
+    PflowUnderflow,
     #[msg("a place would exceed int64")]
-    Overflow,
+    PflowOverflow,
     #[msg("account does not match its PDA seeds, owner or argument")]
     WrongAccount,
     #[msg("an argument is outside int64, or batch arrays differ in length")]
-    MalformedBindings,
+    PflowMalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
-    GuardError,
+    PflowGuardError,
+    #[msg("a guard clause the standard names no error for is false (the program logs PflowGuardFalse(<clause>))")]
+    PflowGuardFalse,
     #[msg("a genesis string is longer than the Metadata account holds")]
     StringTooLong,
-    #[msg("(owners[tokenId] == from)")]
-    TransferFromGuard1,
-    #[msg("(((caller == from) || (approved[tokenId] == caller)) || operators[from][caller])")]
-    TransferFromGuard2,
-    #[msg("((owners[tokenId] == caller) || operators[owners[tokenId]][caller])")]
-    ApproveGuard1,
-    #[msg("(owners[tokenId] == address(0))")]
-    MintGuard1,
-    #[msg("guard of burn failed")]
-    BurnGuard1,
 }

@@ -42,21 +42,21 @@ pub mod pflow_ownable {
         let _ = (caller, program_id);
         // access: onlyOwner ((caller == owner))
         let access: Option<bool> = Some(caller == ctx.accounts.marking.owner);
-        require!(access != Some(false), PflowError::OwnableUnauthorizedAccount);
-        require!(access.is_some(), PflowError::GuardError);
+        if access == Some(false) { msg!("OwnableUnauthorizedAccount({})", caller); return err!(PflowError::OwnableUnauthorizedAccount); }
+        require!(access.is_some(), PflowError::PflowGuardError);
         // guard clause 1: (newOwner != address(0))
         let g1: Option<bool> = rt::not(Some(new_owner == Pubkey::default()));
         if g1 == Some(false) {
-            require!(g1 == Some(true), PflowError::OwnableInvalidOwner);
+            if g1 != Some(true) { msg!("OwnableInvalidOwner({})", Pubkey::default()); return err!(PflowError::OwnableInvalidOwner); }
         }
-        require!(g1.is_some(), PflowError::GuardError);
+        require!(g1.is_some(), PflowError::PflowGuardError);
         let ev_previous_owner: Pubkey = caller;
         let ev_new_owner: Pubkey = new_owner;
         // input arc owner
         ctx.accounts.marking.owner = Pubkey::default();
         // output arc owner
         ctx.accounts.marking.owner = new_owner;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(OwnershipTransferred { previous_owner: ev_previous_owner, new_owner: ev_new_owner });
         Ok(())
     }
@@ -69,13 +69,13 @@ pub mod pflow_ownable {
         let _ = (caller, program_id);
         // access: onlyOwner ((caller == owner))
         let access: Option<bool> = Some(caller == ctx.accounts.marking.owner);
-        require!(access != Some(false), PflowError::OwnableUnauthorizedAccount);
-        require!(access.is_some(), PflowError::GuardError);
+        if access == Some(false) { msg!("OwnableUnauthorizedAccount({})", caller); return err!(PflowError::OwnableUnauthorizedAccount); }
+        require!(access.is_some(), PflowError::PflowGuardError);
         let ev_previous_owner: Pubkey = caller;
         let ev_new_owner: Pubkey = Pubkey::default();
         // input arc owner
         ctx.accounts.marking.owner = Pubkey::default();
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(OwnershipTransferred { previous_owner: ev_previous_owner, new_owner: ev_new_owner });
         Ok(())
     }
@@ -128,20 +128,24 @@ pub struct OwnershipTransferred {
 
 #[error_code]
 pub enum PflowError {
-    #[msg("transition not enabled by the marking")]
-    NotEnabled,
+    #[msg("an input or read arc's place holds fewer tokens than its weight")]
+    PflowInsufficientTokens,
+    #[msg("an inhibitor arc's place holds its weight or more")]
+    PflowInhibited,
     #[msg("a token place would exceed its capacity")]
-    CapacityExceeded,
+    PflowCapacityExceeded,
     #[msg("a place would go below zero")]
-    Underflow,
+    PflowUnderflow,
     #[msg("a place would exceed int64")]
-    Overflow,
+    PflowOverflow,
     #[msg("account does not match its PDA seeds, owner or argument")]
     WrongAccount,
     #[msg("an argument is outside int64, or batch arrays differ in length")]
-    MalformedBindings,
+    PflowMalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
-    GuardError,
+    PflowGuardError,
+    #[msg("a guard clause the standard names no error for is false (the program logs PflowGuardFalse(<clause>))")]
+    PflowGuardFalse,
     #[msg("a genesis string is longer than the Metadata account holds")]
     StringTooLong,
     #[msg("OwnableUnauthorizedAccount(address)")]

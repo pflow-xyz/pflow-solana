@@ -32,6 +32,7 @@
           },
           "name": "MintEvent"
         },
+        "log": null,
         "marking": {
           "approved": {},
           "balances": {
@@ -77,8 +78,17 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
         "marking": null,
-        "result": "MintGuard1"
+        "result": "PflowGuardFalse"
       },
       "recomputed": {},
       "transition": "mint"
@@ -121,6 +131,7 @@
           },
           "name": "TransferFromEvent"
         },
+        "log": null,
         "marking": {
           "approved": {},
           "balances": {
@@ -176,6 +187,7 @@
           },
           "name": "TransferFromEvent"
         },
+        "log": null,
         "marking": {
           "approved": {},
           "balances": {
@@ -233,6 +245,7 @@
           },
           "name": "TransferFromEvent"
         },
+        "log": null,
         "marking": {
           "approved": {},
           "balances": {
@@ -290,6 +303,7 @@
           },
           "name": "TransferFromEvent"
         },
+        "log": null,
         "marking": {
           "approved": {},
           "balances": {
@@ -340,8 +354,17 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              2
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
         "marking": null,
-        "result": "TransferFromGuard2"
+        "result": "PflowGuardFalse"
       },
       "recomputed": {},
       "transition": "transferFrom"
@@ -357,10 +380,11 @@
       },
       "name": "erc721-noncanonical-key",
       "net": "bitwrap/ERC721",
+      "not_a_call": "malformed_marking",
       "transition": "mint",
-      "why": "marking_in: malformed_marking at owners: in: key \"07\" is not a canonical integer"
+      "why": "not a call: malformed_marking"
     }
   ],
-  "suite": "pflow-cel/conformance.json@3",
-  "vectors_sha256": "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418"
+  "suite": "pflow-cel/conformance.json@4",
+  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
 }

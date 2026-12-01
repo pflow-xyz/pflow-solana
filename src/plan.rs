@@ -23,7 +23,8 @@
 //!    an overflow or a division by zero is an error, and `&&`/`||` are
 //!    commutative over errors (`error && false` is `false`). A false clause
 //!    fails with its own error; a guard that is only erroneous fails with
-//!    `GuardError`;
+//!    `PflowGuardError`. A clause that reads a receiver hook's answer is
+//!    checked after the effect and the hook (OpenZeppelin's order);
 //! 5. (c) the effect, inputs then outputs, each in arc order: a numeric
 //!    place adds (output) or subtracts (input) the arc's value, refusing to
 //!    leave `0..=i64::MAX`; any other place is assigned (output) or cleared
@@ -269,8 +270,16 @@ pub struct Clause {
     pub src: String,
     pub expr: RExpr,
     /// Its error variant: an OpenZeppelin error the standard names for it,
-    /// else `{Action}Guard{n}`.
+    /// else `PflowGuardFalse` (logged with the clause's index).
     pub error: String,
+    /// The error's arguments (OpenZeppelin's, as the standard maps them; the
+    /// clause's 1-based index for `PflowGuardFalse`), logged before the
+    /// program returns the error.
+    pub args: Vec<(RExpr, Ty)>,
+    /// Whether the clause reads a receiver hook's answer: it is checked
+    /// after the effect and the hook's CPI, as OpenZeppelin calls the hook
+    /// after its writes.
+    pub deferred: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -280,6 +289,8 @@ pub struct AccessPlan {
     pub src: String,
     pub expr: RExpr,
     pub error: String,
+    /// The error's arguments: the caller, and for `onlyRole` the role.
+    pub args: Vec<(RExpr, Ty)>,
 }
 
 /// A view a program computes over its own accounts.
@@ -403,6 +414,8 @@ pub struct ViewPlan {
     pub value: ViewValue,
     /// `require`, and the error it fails with.
     pub require: Option<(String, RExpr, String)>,
+    /// The error's arguments, logged before it is returned.
+    pub require_args: Vec<(RExpr, Ty)>,
 }
 
 impl ViewPlan {
@@ -508,7 +521,10 @@ impl ActionPlan {
 /// What an error variant means, for the conformance verdicts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ErrorKind {
-    NotEnabled,
+    /// An input or read arc lacks its tokens.
+    InsufficientTokens,
+    /// An inhibitor arc holds its weight.
+    Inhibited,
     CapacityExceeded,
     Underflow,
     Overflow,
@@ -526,7 +542,8 @@ pub enum ErrorKind {
 impl ErrorKind {
     pub fn as_str(self) -> &'static str {
         match self {
-            ErrorKind::NotEnabled => "not_enabled",
+            ErrorKind::InsufficientTokens => "insufficient_tokens",
+            ErrorKind::Inhibited => "inhibited",
             ErrorKind::CapacityExceeded => "capacity_exceeded",
             ErrorKind::Underflow => "underflow",
             ErrorKind::Overflow => "overflow",
@@ -574,25 +591,32 @@ pub struct Plan {
 }
 
 /// The fixed error variants, first; their order is their Anchor error code
-/// (6000 + index).
+/// (6000 + index). The `Pflow*` names are the pflow firing-rule kinds every
+/// backend reports under the same name (pflow-solidity's custom errors);
+/// `WrongAccount` and `StringTooLong` are this backend's own.
 pub const BASE_ERRORS: &[(&str, &str, ErrorKind)] = &[
     (
-        "NotEnabled",
-        "transition not enabled by the marking",
-        ErrorKind::NotEnabled,
+        "PflowInsufficientTokens",
+        "an input or read arc's place holds fewer tokens than its weight",
+        ErrorKind::InsufficientTokens,
     ),
     (
-        "CapacityExceeded",
+        "PflowInhibited",
+        "an inhibitor arc's place holds its weight or more",
+        ErrorKind::Inhibited,
+    ),
+    (
+        "PflowCapacityExceeded",
         "a token place would exceed its capacity",
         ErrorKind::CapacityExceeded,
     ),
     (
-        "Underflow",
+        "PflowUnderflow",
         "a place would go below zero",
         ErrorKind::Underflow,
     ),
     (
-        "Overflow",
+        "PflowOverflow",
         "a place would exceed int64",
         ErrorKind::Overflow,
     ),
@@ -602,14 +626,19 @@ pub const BASE_ERRORS: &[(&str, &str, ErrorKind)] = &[
         ErrorKind::WrongAccount,
     ),
     (
-        "MalformedBindings",
+        "PflowMalformedBindings",
         "an argument is outside int64, or batch arrays differ in length",
         ErrorKind::MalformedBindings,
     ),
     (
-        "GuardError",
+        "PflowGuardError",
         "the guard has no value: an int64 overflow or a division by zero",
         ErrorKind::GuardError,
+    ),
+    (
+        "PflowGuardFalse",
+        "a guard clause the standard names no error for is false (the program logs PflowGuardFalse(<clause>))",
+        ErrorKind::GuardFalse,
     ),
     (
         "StringTooLong",
@@ -617,6 +646,9 @@ pub const BASE_ERRORS: &[(&str, &str, ErrorKind)] = &[
         ErrorKind::MalformedBindings,
     ),
 ];
+
+/// The error of a false clause the standard names no error for.
+pub const GUARD_FALSE: &str = "PflowGuardFalse";
 
 impl Plan {
     pub fn state(&self, id: &str) -> Option<usize> {
@@ -1651,13 +1683,25 @@ fn plan_action(
         let error = if declared_errors.iter().any(|d| d == oz) {
             oz.to_string()
         } else {
-            "Unauthorized".to_string()
+            "PflowUnauthorized".to_string()
         };
+        // OZ's arguments: the account, and for onlyRole the role it lacks.
+        let mut args = vec![(RExpr::Caller, Ty::Pubkey)];
+        if let acl::Access::OnlyRole(r) = &parsed {
+            let role = acl::desugar(r, schema)
+                .map_err(acl_err)
+                .and_then(|n| expr::lower(&n))
+                .and_then(|e| resolve(&mut ap, plan, &e))?;
+            if type_of(&ap, plan, &role) == Ty::Bytes32 {
+                args.push((role, Ty::Bytes32));
+            }
+        }
         ap.access = Some(AccessPlan {
             modifier,
             src: node.to_string(),
             expr,
             error,
+            args,
         });
     }
     if let (Some(node), Some(g)) = (&guard_node, &guard_expr) {
@@ -1672,10 +1716,8 @@ fn plan_action(
                 return Err(format!("guard clause {c} is not boolean"));
             }
             let key = format!("{net_id}#clause:{}/{}", action.id, n + 1);
-            let error = action
-                .errors
-                .iter()
-                .find(|e| e.clause == n + 1)
+            let mapped = action.errors.iter().find(|e| e.clause == n + 1);
+            let error = mapped
                 .map(|e| e.error.clone())
                 .or_else(|| {
                     element_refs.get(&key).and_then(|iris| {
@@ -1686,8 +1728,20 @@ fn plan_action(
                         })
                     })
                 })
-                .unwrap_or_else(|| format!("{}Guard{}", ap.camel, n + 1));
-            ap.clauses.push(Clause { src, expr, error });
+                .unwrap_or_else(|| GUARD_FALSE.to_string());
+            let args = if error == GUARD_FALSE {
+                vec![(RExpr::Lit(Lit::Int(n as i64 + 1)), Ty::U64)]
+            } else {
+                error_args(&mut ap, plan, schema, mapped.map(|e| e.args.as_slice()))?
+            };
+            let deferred = reads_callback(&ap, &expr);
+            ap.clauses.push(Clause {
+                src,
+                expr,
+                error,
+                args,
+                deferred,
+            });
         }
     }
 
@@ -1789,6 +1843,38 @@ pub fn resolve_text(
     let node = acl::desugar(&node, schema).map_err(|e| e.to_string())?;
     let e = expr::lower(&node)?;
     resolve(ap, plan, &e)
+}
+
+/// A custom error's arguments (guard expressions over the input marking and
+/// the bindings), resolved and typed, for the line the program logs.
+fn error_args(
+    ap: &mut ActionPlan,
+    plan: &Plan,
+    schema: &Schema,
+    args: Option<&[String]>,
+) -> Result<Vec<(RExpr, Ty)>, String> {
+    let mut out = Vec::new();
+    for a in args.unwrap_or_default() {
+        let r =
+            resolve_text(ap, plan, schema, a).map_err(|e| format!("error argument {a}: {e}"))?;
+        let t = type_of(ap, plan, &r);
+        if !matches!(t, Ty::U64 | Ty::Pubkey | Ty::Bool | Ty::Bytes32) {
+            return Err(format!("error argument {a} is {t}, not a scalar"));
+        }
+        out.push((r, t));
+    }
+    Ok(out)
+}
+
+/// Whether `e` reads a receiver hook's answer (a `callback` binding).
+fn reads_callback(ap: &ActionPlan, e: &RExpr) -> bool {
+    match e {
+        RExpr::Binding(b) => matches!(ap.bindings[*b].source, BindingSrc::Callback(_)),
+        RExpr::Bin { l, r, .. } => reads_callback(ap, l) || reads_callback(ap, r),
+        RExpr::Not(x) => reads_callback(ap, x),
+        RExpr::Field { obj, .. } => reads_callback(ap, obj),
+        _ => false,
+    }
 }
 
 /// A bare action with only parameters: the context a view's requirement or
@@ -1895,8 +1981,13 @@ fn plan_surface(plan: &mut Plan, schema: &Schema) -> Result<(), String> {
                 .error
                 .as_ref()
                 .map(|e| e.error.clone())
-                .unwrap_or_else(|| format!("{}Require", camel(&v.name)));
+                .unwrap_or_else(|| GUARD_FALSE.to_string());
             Some((v.require.clone(), r, e))
+        };
+        let require_args = match (&require, &v.error) {
+            (None, _) => Vec::new(),
+            (Some(_), None) => vec![(RExpr::Lit(Lit::Int(1)), Ty::U64)],
+            (Some(_), Some(e)) => error_args(&mut ap, plan, schema, Some(e.args.as_slice()))?,
         };
         plan.views.push(ViewPlan {
             name: v.name.clone(),
@@ -1904,6 +1995,7 @@ fn plan_surface(plan: &mut Plan, schema: &Schema) -> Result<(), String> {
             returns: v.returns.clone(),
             value,
             require,
+            require_args,
         });
     }
     meta.sort();

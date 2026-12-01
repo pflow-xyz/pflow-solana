@@ -57,6 +57,7 @@
           },
           "name": "RoleGranted"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -150,6 +151,7 @@
           },
           "name": "RoleGranted"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -239,6 +241,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -296,6 +311,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -357,6 +385,7 @@
           },
           "name": "RoleRevoked"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -440,6 +469,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -497,6 +539,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "bytes32",
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -573,6 +628,7 @@
           },
           "name": "RoleRevoked"
         },
+        "log": null,
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000c3": {
@@ -672,6 +728,7 @@
           },
           "name": "Transfer"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -761,6 +818,7 @@
           },
           "name": "Approval"
         },
+        "log": null,
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000c3": {
@@ -857,6 +915,7 @@
           },
           "name": "Transfer"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -947,6 +1006,7 @@
           },
           "name": "Transfer"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {
@@ -1035,6 +1095,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -1092,6 +1165,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -1153,6 +1239,7 @@
           },
           "name": "Transfer"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -1249,6 +1336,7 @@
           },
           "name": "TokenTransferSingle"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -1295,8 +1383,9 @@
       },
       "name": "Combined/tokenSafeTransferFrom/without-receiverAccepted",
       "net": "pflow/Combined",
+      "not_a_call": "missing_binding",
       "transition": "tokenSafeTransferFrom",
-      "why": "declared binding receiverAccepted is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -1352,6 +1441,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ]
+          ],
+          "error": "ERC1155InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC1155InvalidReceiver"
       },
@@ -1422,6 +1520,7 @@
           },
           "name": "TokenTransferBatch"
         },
+        "log": null,
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000b0": {
@@ -1472,8 +1571,9 @@
       },
       "name": "Combined/tokenSafeBatchTransferFrom/without-receiverAccepted",
       "net": "pflow/Combined",
+      "not_a_call": "missing_binding",
       "transition": "tokenSafeBatchTransferFrom",
-      "why": "declared binding receiverAccepted is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -1533,6 +1633,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ]
+          ],
+          "error": "ERC1155InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC1155InvalidReceiver"
       },
@@ -1594,6 +1703,7 @@
           },
           "name": "TokenApprovalForAll"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -1692,6 +1802,7 @@
           },
           "name": "TokenTransferSingle"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -1786,6 +1897,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -1845,6 +1969,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -1862,8 +1999,9 @@
       },
       "name": "Combined/tokenMint/without-receiverAccepted",
       "net": "pflow/Combined",
+      "not_a_call": "missing_binding",
       "transition": "tokenMint",
-      "why": "declared binding receiverAccepted is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -1918,6 +2056,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ]
+          ],
+          "error": "ERC1155InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC1155InvalidReceiver"
       },
@@ -1928,14 +2075,10 @@
       "agrees": true,
       "bindings": {
         "caller": "0x00000000000000000000000000000000000000a2",
-        "ids": [
-          3
-        ],
+        "ids": [],
         "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000a1",
-        "values": [
-          2
-        ]
+        "to": "0x00000000000000000000000000000000000000b0",
+        "values": []
       },
       "clock": 0,
       "disagreement": null,
@@ -1945,7 +2088,9 @@
       },
       "marking_in": {
         "allowances": {},
-        "balances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 3
+        },
         "roleAdmin": {},
         "roles": {
           "0x0000000000000000000000000000000000000000000000000000000000000000": {
@@ -1958,7 +2103,7 @@
         "tokenBalances": {},
         "tokenOperatorApprovals": {},
         "tokenSupply": {},
-        "totalSupply": 0,
+        "totalSupply": 3,
         "vaultAllowances": {},
         "vaultBalances": {},
         "vaultTotalAssets": 0,
@@ -1980,20 +2125,19 @@
         "event": {
           "fields": {
             "from": "0x0000000000000000000000000000000000000000",
-            "ids": [
-              3
-            ],
+            "ids": [],
             "operator": "0x00000000000000000000000000000000000000a2",
-            "to": "0x00000000000000000000000000000000000000a1",
-            "values": [
-              2
-            ]
+            "to": "0x00000000000000000000000000000000000000b0",
+            "values": []
           },
           "name": "TokenTransferBatch"
         },
+        "log": null,
         "marking": {
           "allowances": {},
-          "balances": {},
+          "balances": {
+            "0x00000000000000000000000000000000000000a1": 3
+          },
           "roleAdmin": {},
           "roles": {
             "0x0000000000000000000000000000000000000000000000000000000000000000": {
@@ -2003,16 +2147,10 @@
               "0x00000000000000000000000000000000000000a2": true
             }
           },
-          "tokenBalances": {
-            "3": {
-              "0x00000000000000000000000000000000000000a1": 2
-            }
-          },
+          "tokenBalances": {},
           "tokenOperatorApprovals": {},
-          "tokenSupply": {
-            "3": 2
-          },
-          "totalSupply": 0,
+          "tokenSupply": {},
+          "totalSupply": 3,
           "vaultAllowances": {},
           "vaultBalances": {},
           "vaultTotalAssets": 0,
@@ -2036,14 +2174,10 @@
       "agrees": true,
       "bindings": {
         "caller": "0x000000000000000000000000000000000000dead",
-        "ids": [
-          3
-        ],
+        "ids": [],
         "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000a1",
-        "values": [
-          2
-        ]
+        "to": "0x00000000000000000000000000000000000000b0",
+        "values": []
       },
       "clock": 0,
       "disagreement": null,
@@ -2056,7 +2190,9 @@
       },
       "marking_in": {
         "allowances": {},
-        "balances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 3
+        },
         "roleAdmin": {},
         "roles": {
           "0x0000000000000000000000000000000000000000000000000000000000000000": {
@@ -2069,7 +2205,7 @@
         "tokenBalances": {},
         "tokenOperatorApprovals": {},
         "tokenSupply": {},
-        "totalSupply": 0,
+        "totalSupply": 3,
         "vaultAllowances": {},
         "vaultBalances": {},
         "vaultTotalAssets": 0,
@@ -2089,6 +2225,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -2099,14 +2248,10 @@
       "agrees": true,
       "bindings": {
         "caller": "0x00000000000000000000000000000000000000a1",
-        "ids": [
-          3
-        ],
+        "ids": [],
         "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000a1",
-        "values": [
-          2
-        ]
+        "to": "0x00000000000000000000000000000000000000b0",
+        "values": []
       },
       "clock": 0,
       "disagreement": null,
@@ -2119,7 +2264,9 @@
       },
       "marking_in": {
         "allowances": {},
-        "balances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 3
+        },
         "roleAdmin": {},
         "roles": {
           "0x0000000000000000000000000000000000000000000000000000000000000000": {
@@ -2132,7 +2279,7 @@
         "tokenBalances": {},
         "tokenOperatorApprovals": {},
         "tokenSupply": {},
-        "totalSupply": 0,
+        "totalSupply": 3,
         "vaultAllowances": {},
         "vaultBalances": {},
         "vaultTotalAssets": 0,
@@ -2152,6 +2299,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -2169,21 +2329,18 @@
       },
       "name": "Combined/tokenMintBatch/without-receiverAccepted",
       "net": "pflow/Combined",
+      "not_a_call": "missing_binding",
       "transition": "tokenMintBatch",
-      "why": "declared binding receiverAccepted is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
       "bindings": {
         "caller": "0x00000000000000000000000000000000000000a2",
-        "ids": [
-          3
-        ],
+        "ids": [],
         "receiverAccepted": false,
-        "to": "0x00000000000000000000000000000000000000a1",
-        "values": [
-          2
-        ]
+        "to": "0x00000000000000000000000000000000000000b0",
+        "values": []
       },
       "clock": 0,
       "disagreement": null,
@@ -2196,7 +2353,9 @@
       },
       "marking_in": {
         "allowances": {},
-        "balances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 3
+        },
         "roleAdmin": {},
         "roles": {
           "0x0000000000000000000000000000000000000000000000000000000000000000": {
@@ -2209,7 +2368,7 @@
         "tokenBalances": {},
         "tokenOperatorApprovals": {},
         "tokenSupply": {},
-        "totalSupply": 0,
+        "totalSupply": 3,
         "vaultAllowances": {},
         "vaultBalances": {},
         "vaultTotalAssets": 0,
@@ -2229,6 +2388,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ]
+          ],
+          "error": "ERC1155InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC1155InvalidReceiver"
       },
@@ -2293,6 +2461,7 @@
           },
           "name": "TokenTransferSingle"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -2386,6 +2555,7 @@
           },
           "name": "TokenTransferBatch"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -2476,6 +2646,7 @@
           },
           "name": "VaultTransfer"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -2564,6 +2735,7 @@
           },
           "name": "VaultApproval"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -2656,6 +2828,7 @@
           },
           "name": "VaultTransfer"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -2748,6 +2921,7 @@
           },
           "name": "VaultDeposit"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -2840,6 +3014,7 @@
           },
           "name": "VaultDeposit"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -2936,6 +3111,7 @@
           },
           "name": "VaultWithdraw"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -2982,8 +3158,9 @@
       },
       "name": "Combined/vaultWithdraw/without-maxWithdraw",
       "net": "pflow/Combined",
+      "not_a_call": "missing_binding",
       "transition": "vaultWithdraw",
-      "why": "declared binding maxWithdraw is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -3043,6 +3220,7 @@
           },
           "name": "VaultWithdraw"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -3086,8 +3264,9 @@
       },
       "name": "Combined/vaultRedeem/without-maxRedeem",
       "net": "pflow/Combined",
+      "not_a_call": "missing_binding",
       "transition": "vaultRedeem",
-      "why": "declared binding maxRedeem is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -3136,6 +3315,7 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -3221,6 +3401,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -3277,6 +3470,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -3369,6 +3575,7 @@
           },
           "name": "VestTransfer"
         },
+        "log": null,
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000a2": {
@@ -3437,10 +3644,10 @@
     {
       "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000c3",
-        "from": "0x00000000000000000000000000000000000000c3",
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x00000000000000000000000000000000000000a2",
         "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000c3",
+        "to": "0x00000000000000000000000000000000000000a1",
         "tokenId": 1
       },
       "clock": 0,
@@ -3459,7 +3666,8 @@
         "roleAdmin": {},
         "roles": {
           "0x0000000000000000000000000000000000000000000000000000000000000000": {
-            "0x00000000000000000000000000000000000000a1": true
+            "0x00000000000000000000000000000000000000a1": true,
+            "0x00000000000000000000000000000000000000b0": true
           },
           "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
             "0x00000000000000000000000000000000000000a2": true
@@ -3473,7 +3681,12 @@
             "0x00000000000000000000000000000000000000a2": 1
           }
         },
-        "tokenOperatorApprovals": {},
+        "tokenOperatorApprovals": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a1": true,
+            "0x00000000000000000000000000000000000000c3": true
+          }
+        },
         "tokenSupply": {
           "10": 5,
           "101": 1
@@ -3494,7 +3707,7 @@
         "vaultTotalAssets": 1,
         "vaultTotalSupply": 0,
         "vestBalances": {
-          "0x00000000000000000000000000000000000000c3": 1
+          "0x00000000000000000000000000000000000000a2": 1
         },
         "vestClaimed": {},
         "vestCreators": {
@@ -3502,12 +3715,15 @@
         },
         "vestNextTokenId": 2,
         "vestOperatorApprovals": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": true
+          },
           "0x00000000000000000000000000000000000000b0": {
             "0x00000000000000000000000000000000000000a1": true
           }
         },
         "vestOwners": {
-          "1": "0x00000000000000000000000000000000000000c3"
+          "1": "0x00000000000000000000000000000000000000a2"
         },
         "vestSchedules": {
           "1": {
@@ -3516,7 +3732,9 @@
             "total": 100
           }
         },
-        "vestTokenApprovals": {},
+        "vestTokenApprovals": {
+          "1": "0x00000000000000000000000000000000000000a2"
+        },
         "vestTotalLocked": 100
       },
       "name": "Combined/vestSafeTransferFrom/valid",
@@ -3525,12 +3743,13 @@
         "emitted": [],
         "event": {
           "fields": {
-            "from": "0x00000000000000000000000000000000000000c3",
-            "to": "0x00000000000000000000000000000000000000c3",
+            "from": "0x00000000000000000000000000000000000000a2",
+            "to": "0x00000000000000000000000000000000000000a1",
             "tokenId": 1
           },
           "name": "VestTransfer"
         },
+        "log": null,
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000c3": {
@@ -3541,7 +3760,8 @@
           "roleAdmin": {},
           "roles": {
             "0x0000000000000000000000000000000000000000000000000000000000000000": {
-              "0x00000000000000000000000000000000000000a1": true
+              "0x00000000000000000000000000000000000000a1": true,
+              "0x00000000000000000000000000000000000000b0": true
             },
             "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
               "0x00000000000000000000000000000000000000a2": true
@@ -3555,7 +3775,12 @@
               "0x00000000000000000000000000000000000000a2": 1
             }
           },
-          "tokenOperatorApprovals": {},
+          "tokenOperatorApprovals": {
+            "0x00000000000000000000000000000000000000a2": {
+              "0x00000000000000000000000000000000000000a1": true,
+              "0x00000000000000000000000000000000000000c3": true
+            }
+          },
           "tokenSupply": {
             "10": 5,
             "101": 1
@@ -3576,7 +3801,7 @@
           "vaultTotalAssets": 1,
           "vaultTotalSupply": 0,
           "vestBalances": {
-            "0x00000000000000000000000000000000000000c3": 1
+            "0x00000000000000000000000000000000000000a1": 1
           },
           "vestClaimed": {},
           "vestCreators": {
@@ -3584,12 +3809,15 @@
           },
           "vestNextTokenId": 2,
           "vestOperatorApprovals": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000a2": true
+            },
             "0x00000000000000000000000000000000000000b0": {
               "0x00000000000000000000000000000000000000a1": true
             }
           },
           "vestOwners": {
-            "1": "0x00000000000000000000000000000000000000c3"
+            "1": "0x00000000000000000000000000000000000000a1"
           },
           "vestSchedules": {
             "1": {
@@ -3617,20 +3845,21 @@
       },
       "name": "Combined/vestSafeTransferFrom/without-receiverAccepted",
       "net": "pflow/Combined",
+      "not_a_call": "missing_binding",
       "transition": "vestSafeTransferFrom",
-      "why": "declared binding receiverAccepted is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
-      "agrees": false,
+      "agrees": true,
       "bindings": {
-        "caller": "0x00000000000000000000000000000000000000c3",
-        "from": "0x00000000000000000000000000000000000000c3",
-        "receiverAccepted": true,
-        "to": "0x00000000000000000000000000000000000000c3",
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x00000000000000000000000000000000000000a2",
+        "receiverAccepted": false,
+        "to": "0x00000000000000000000000000000000000000a1",
         "tokenId": 1
       },
       "clock": 0,
-      "disagreement": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain.",
+      "disagreement": null,
       "encodable": true,
       "expect": {
         "at": "vestSafeTransferFrom",
@@ -3648,7 +3877,8 @@
         "roleAdmin": {},
         "roles": {
           "0x0000000000000000000000000000000000000000000000000000000000000000": {
-            "0x00000000000000000000000000000000000000a1": true
+            "0x00000000000000000000000000000000000000a1": true,
+            "0x00000000000000000000000000000000000000b0": true
           },
           "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
             "0x00000000000000000000000000000000000000a2": true
@@ -3662,7 +3892,12 @@
             "0x00000000000000000000000000000000000000a2": 1
           }
         },
-        "tokenOperatorApprovals": {},
+        "tokenOperatorApprovals": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a1": true,
+            "0x00000000000000000000000000000000000000c3": true
+          }
+        },
         "tokenSupply": {
           "10": 5,
           "101": 1
@@ -3683,7 +3918,7 @@
         "vaultTotalAssets": 1,
         "vaultTotalSupply": 0,
         "vestBalances": {
-          "0x00000000000000000000000000000000000000c3": 1
+          "0x00000000000000000000000000000000000000a2": 1
         },
         "vestClaimed": {},
         "vestCreators": {
@@ -3691,12 +3926,15 @@
         },
         "vestNextTokenId": 2,
         "vestOperatorApprovals": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": true
+          },
           "0x00000000000000000000000000000000000000b0": {
             "0x00000000000000000000000000000000000000a1": true
           }
         },
         "vestOwners": {
-          "1": "0x00000000000000000000000000000000000000c3"
+          "1": "0x00000000000000000000000000000000000000a2"
         },
         "vestSchedules": {
           "1": {
@@ -3705,99 +3943,29 @@
             "total": 100
           }
         },
-        "vestTokenApprovals": {},
+        "vestTokenApprovals": {
+          "1": "0x00000000000000000000000000000000000000a2"
+        },
         "vestTotalLocked": 100
       },
       "name": "Combined/vestSafeTransferFrom/receiverAccepted-false",
       "net": "pflow/Combined",
       "predicted": {
         "emitted": [],
-        "event": {
-          "fields": {
-            "from": "0x00000000000000000000000000000000000000c3",
-            "to": "0x00000000000000000000000000000000000000c3",
-            "tokenId": 1
-          },
-          "name": "VestTransfer"
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ]
+          ],
+          "error": "ERC721InvalidReceiver"
         },
-        "marking": {
-          "allowances": {
-            "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000a1": 10
-            }
-          },
-          "balances": {},
-          "roleAdmin": {},
-          "roles": {
-            "0x0000000000000000000000000000000000000000000000000000000000000000": {
-              "0x00000000000000000000000000000000000000a1": true
-            },
-            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
-              "0x00000000000000000000000000000000000000a2": true
-            }
-          },
-          "tokenBalances": {
-            "10": {
-              "0x00000000000000000000000000000000000000a2": 5
-            },
-            "101": {
-              "0x00000000000000000000000000000000000000a2": 1
-            }
-          },
-          "tokenOperatorApprovals": {},
-          "tokenSupply": {
-            "10": 5,
-            "101": 1
-          },
-          "totalSupply": 101,
-          "vaultAllowances": {
-            "0x00000000000000000000000000000000000000a1": {
-              "0x00000000000000000000000000000000000000a1": 100
-            },
-            "0x00000000000000000000000000000000000000b0": {
-              "0x00000000000000000000000000000000000000a1": 10
-            },
-            "0x00000000000000000000000000000000000000c3": {
-              "0x00000000000000000000000000000000000000c3": 10
-            }
-          },
-          "vaultBalances": {},
-          "vaultTotalAssets": 1,
-          "vaultTotalSupply": 0,
-          "vestBalances": {
-            "0x00000000000000000000000000000000000000c3": 1
-          },
-          "vestClaimed": {},
-          "vestCreators": {
-            "1": "0x00000000000000000000000000000000000000c3"
-          },
-          "vestNextTokenId": 2,
-          "vestOperatorApprovals": {
-            "0x00000000000000000000000000000000000000b0": {
-              "0x00000000000000000000000000000000000000a1": true
-            }
-          },
-          "vestOwners": {
-            "1": "0x00000000000000000000000000000000000000c3"
-          },
-          "vestSchedules": {
-            "1": {
-              "end": 101,
-              "start": 1,
-              "total": 100
-            }
-          },
-          "vestTokenApprovals": {},
-          "vestTotalLocked": 100
-        },
-        "result": "ok"
+        "marking": null,
+        "result": "ERC721InvalidReceiver"
       },
-      "recomputed": {
-        "receiverAccepted": {
-          "chain": true,
-          "vector": false
-        }
-      },
+      "recomputed": {},
       "transition": "vestSafeTransferFrom"
     },
     {
@@ -3894,6 +4062,7 @@
           },
           "name": "VestApproval"
         },
+        "log": null,
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000a2": {
@@ -4025,6 +4194,7 @@
           },
           "name": "VestApprovalForAll"
         },
+        "log": null,
         "marking": {
           "allowances": {},
           "balances": {},
@@ -4137,6 +4307,7 @@
           },
           "name": "VestTransfer"
         },
+        "log": null,
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000b0": {
@@ -4299,6 +4470,7 @@
           },
           "name": "VestPayoutClaimed"
         },
+        "log": null,
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000a2": {
@@ -4397,8 +4569,9 @@
       },
       "name": "Combined/vestClaim/without-vestedAmount",
       "net": "pflow/Combined",
+      "not_a_call": "missing_binding",
       "transition": "vestClaim",
-      "why": "declared binding vestedAmount is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -4505,6 +4678,7 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": null,
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000a1": {
@@ -4598,8 +4772,9 @@
       },
       "name": "Combined/vestRevoke/without-now",
       "net": "pflow/Combined",
+      "not_a_call": "missing_binding",
       "transition": "vestRevoke",
-      "why": "declared binding now is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -4708,8 +4883,17 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              7
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
         "marking": null,
-        "result": "VestRevokeGuard7"
+        "result": "PflowGuardFalse"
       },
       "recomputed": {
         "vestedAmount": {
@@ -4730,8 +4914,9 @@
       },
       "name": "Combined/vestRevoke/without-vestedAmount",
       "net": "pflow/Combined",
+      "not_a_call": "missing_binding",
       "transition": "vestRevoke",
-      "why": "declared binding vestedAmount is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -4843,6 +5028,7 @@
           },
           "name": "VestTransfer"
         },
+        "log": null,
         "marking": {
           "allowances": {
             "0x00000000000000000000000000000000000000a1": {
@@ -4971,8 +5157,17 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
         "marking": null,
-        "result": "VestClaimGuard1"
+        "result": "PflowGuardFalse"
       },
       "recomputed": {},
       "transition": "vestClaim"
@@ -5030,6 +5225,27 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              2
+            ],
+            [
+              "u64",
+              5
+            ]
+          ],
+          "error": "ERC1155InsufficientBalance"
+        },
         "marking": null,
         "result": "ERC1155InsufficientBalance"
       },
@@ -5090,6 +5306,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              1
+            ],
+            [
+              "u64",
+              0
+            ]
+          ],
+          "error": "ERC1155InvalidArrayLength"
+        },
         "marking": null,
         "result": "ERC1155InvalidArrayLength"
       },
@@ -5144,6 +5373,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC1155InvalidOperator"
+        },
         "marking": null,
         "result": "ERC1155InvalidOperator"
       },
@@ -5201,6 +5439,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC1155InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC1155InvalidReceiver"
       },
@@ -5219,8 +5466,9 @@
       },
       "name": "Combined/tokenBurn/guard_false-ERC1155InvalidSender",
       "net": "pflow/Combined",
+      "not_a_call": "zero_caller",
       "transition": "tokenBurn",
-      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+      "why": "not a call: zero_caller"
     },
     {
       "agrees": true,
@@ -5275,6 +5523,23 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              100
+            ]
+          ],
+          "error": "ERC20InsufficientAllowance"
+        },
         "marking": null,
         "result": "ERC20InsufficientAllowance"
       },
@@ -5328,6 +5593,23 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              100
+            ]
+          ],
+          "error": "ERC20InsufficientBalance"
+        },
         "marking": null,
         "result": "ERC20InsufficientBalance"
       },
@@ -5383,6 +5665,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidApprover"
+        },
         "marking": null,
         "result": "ERC20InvalidApprover"
       },
@@ -5441,6 +5732,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
         "marking": null,
         "result": "ERC20InvalidReceiver"
       },
@@ -5500,6 +5800,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidSpender"
+        },
         "marking": null,
         "result": "ERC20InvalidSpender"
       },
@@ -5562,6 +5871,23 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ],
+            [
+              "u64",
+              2
+            ],
+            [
+              "u64",
+              0
+            ]
+          ],
+          "error": "ERC4626ExceededMaxRedeem"
+        },
         "marking": null,
         "result": "ERC4626ExceededMaxRedeem"
       },
@@ -5623,6 +5949,23 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ],
+            [
+              "u64",
+              3
+            ],
+            [
+              "u64",
+              0
+            ]
+          ],
+          "error": "ERC4626ExceededMaxWithdraw"
+        },
         "marking": null,
         "result": "ERC4626ExceededMaxWithdraw"
       },
@@ -5720,6 +6063,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "ERC721InsufficientApproval"
+        },
         "marking": null,
         "result": "ERC721InsufficientApproval"
       },
@@ -5807,6 +6163,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ]
+          ],
+          "error": "ERC721InvalidApprover"
+        },
         "marking": null,
         "result": "ERC721InvalidApprover"
       },
@@ -5864,6 +6229,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC721InvalidOperator"
+        },
         "marking": null,
         "result": "ERC721InvalidOperator"
       },
@@ -5872,33 +6246,136 @@
     },
     {
       "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x0000000000000000000000000000000000000000",
+        "to": "0x0000000000000000000000000000000000000000",
+        "tokenId": 3
+      },
+      "clock": 0,
       "disagreement": null,
-      "encodable": false,
+      "encodable": true,
       "expect": {
         "at": "vestTransferFrom",
         "error": "ERC721InvalidReceiver",
         "valid": false,
         "violation": "guard_false"
       },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
       "name": "Combined/vestTransferFrom/guard_false-ERC721InvalidReceiver",
       "net": "pflow/Combined",
-      "transition": "vestTransferFrom",
-      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC721InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC721InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "vestTransferFrom"
     },
     {
       "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000a2",
+        "tokenId": 0
+      },
+      "clock": 0,
       "disagreement": null,
-      "encodable": false,
+      "encodable": true,
       "expect": {
-        "at": "vestSafeTransferFrom",
+        "at": "vestApprove",
         "error": "ERC721NonexistentToken",
         "valid": false,
         "violation": "guard_false"
       },
-      "name": "Combined/vestSafeTransferFrom/guard_false-ERC721NonexistentToken",
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vestApprove/guard_false-ERC721NonexistentToken",
       "net": "pflow/Combined",
-      "transition": "vestSafeTransferFrom",
-      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              0
+            ]
+          ],
+          "error": "ERC721NonexistentToken"
+        },
+        "marking": null,
+        "result": "ERC721NonexistentToken"
+      },
+      "recomputed": {},
+      "transition": "vestApprove"
     },
     {
       "agrees": true,
@@ -5953,6 +6430,19 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "bytes32",
+              "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            ]
+          ],
+          "error": "AccessControlUnauthorizedAccount"
+        },
         "marking": null,
         "result": "AccessControlUnauthorizedAccount"
       },
@@ -6007,13 +6497,2723 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": null,
         "marking": null,
-        "result": "Underflow"
+        "result": "PflowUnderflow"
       },
       "recomputed": {},
       "transition": "vaultMint"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "callerConfirmation": "0x00000000000000000000000000000000000000a2",
+        "role": "0x1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "renounceRole",
+        "error": "AccessControlBadConfirmation",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/renounceRole/clause-1-AccessControlBadConfirmation",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [],
+          "error": "AccessControlBadConfirmation"
+        },
+        "marking": null,
+        "result": "AccessControlBadConfirmation"
+      },
+      "recomputed": {},
+      "transition": "renounceRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "to": "0x0000000000000000000000000000000000000000",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transfer",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/transfer/clause-1-ERC20InvalidReceiver",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "transfer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "to": "0x00000000000000000000000000000000000000c3",
+        "value": 5
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transfer",
+        "error": "ERC20InsufficientBalance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/transfer/clause-2-ERC20InsufficientBalance",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              5
+            ]
+          ],
+          "error": "ERC20InsufficientBalance"
+        },
+        "marking": null,
+        "result": "ERC20InsufficientBalance"
+      },
+      "recomputed": {},
+      "transition": "transfer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "from": "0x00000000000000000000000000000000000000a2",
+        "to": "0x0000000000000000000000000000000000000000",
+        "value": 2
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFrom",
+        "error": "ERC20InsufficientAllowance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/transferFrom/clause-1-ERC20InsufficientAllowance",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              2
+            ]
+          ],
+          "error": "ERC20InsufficientAllowance"
+        },
+        "marking": null,
+        "result": "ERC20InsufficientAllowance"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "from": "0x00000000000000000000000000000000000000b0",
+        "to": "0x0000000000000000000000000000000000000000",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFrom",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": 10
+          }
+        },
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/transferFrom/clause-3-ERC20InvalidReceiver",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "from": "0x00000000000000000000000000000000000000b0",
+        "to": "0x00000000000000000000000000000000000000a1",
+        "value": 5
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferFrom",
+        "error": "ERC20InsufficientBalance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": 10
+          }
+        },
+        "balances": {
+          "0x00000000000000000000000000000000000000a2": 1
+        },
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 5,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": 3
+          }
+        },
+        "vaultBalances": {},
+        "vaultTotalAssets": 4,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/transferFrom/clause-4-ERC20InsufficientBalance",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              5
+            ]
+          ],
+          "error": "ERC20InsufficientBalance"
+        },
+        "marking": null,
+        "result": "ERC20InsufficientBalance"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "id": 100,
+        "receiverAccepted": true,
+        "to": "0x0000000000000000000000000000000000000000",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "tokenSafeTransferFrom",
+        "error": "ERC1155MissingApprovalForAll",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/tokenSafeTransferFrom/clause-1-ERC1155MissingApprovalForAll",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ]
+          ],
+          "error": "ERC1155MissingApprovalForAll"
+        },
+        "marking": null,
+        "result": "ERC1155MissingApprovalForAll"
+      },
+      "recomputed": {},
+      "transition": "tokenSafeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x00000000000000000000000000000000000000a2",
+        "id": 1,
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000a1",
+        "value": 3
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "tokenSafeTransferFrom",
+        "error": "ERC1155InsufficientBalance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/tokenSafeTransferFrom/clause-4-ERC1155InsufficientBalance",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              3
+            ],
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "ERC1155InsufficientBalance"
+        },
+        "marking": null,
+        "result": "ERC1155InsufficientBalance"
+      },
+      "recomputed": {},
+      "transition": "tokenSafeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "from": "0x00000000000000000000000000000000000000b0",
+        "ids": [
+          5
+        ],
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000c3",
+        "values": []
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "tokenSafeBatchTransferFrom",
+        "error": "ERC1155MissingApprovalForAll",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/tokenSafeBatchTransferFrom/clause-1-ERC1155MissingApprovalForAll",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ]
+          ],
+          "error": "ERC1155MissingApprovalForAll"
+        },
+        "marking": null,
+        "result": "ERC1155MissingApprovalForAll"
+      },
+      "recomputed": {},
+      "transition": "tokenSafeBatchTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000c3",
+        "ids": [
+          2
+        ],
+        "receiverAccepted": true,
+        "to": "0x0000000000000000000000000000000000000000",
+        "values": [
+          1,
+          5
+        ]
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "tokenSafeBatchTransferFrom",
+        "error": "ERC1155InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/tokenSafeBatchTransferFrom/clause-2-ERC1155InvalidReceiver",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC1155InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC1155InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "tokenSafeBatchTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "from": "0x00000000000000000000000000000000000000b0",
+        "ids": [
+          5
+        ],
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000a2",
+        "values": [
+          2,
+          10
+        ]
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "tokenSafeBatchTransferFrom",
+        "error": "ERC1155InvalidArrayLength",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a1": 100
+          }
+        },
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/tokenSafeBatchTransferFrom/clause-4-ERC1155InvalidArrayLength",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              1
+            ],
+            [
+              "u64",
+              2
+            ]
+          ],
+          "error": "ERC1155InvalidArrayLength"
+        },
+        "marking": null,
+        "result": "ERC1155InvalidArrayLength"
+      },
+      "recomputed": {},
+      "transition": "tokenSafeBatchTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "id": 1,
+        "receiverAccepted": true,
+        "to": "0x0000000000000000000000000000000000000000",
+        "value": 5
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "tokenMint",
+        "error": "ERC1155InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 100
+        },
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 102,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 2,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/tokenMint/clause-1-ERC1155InvalidReceiver",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC1155InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC1155InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "tokenMint"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "ids": [],
+        "receiverAccepted": true,
+        "to": "0x0000000000000000000000000000000000000000",
+        "values": [
+          10,
+          10
+        ]
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "tokenMintBatch",
+        "error": "ERC1155InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/tokenMintBatch/clause-1-ERC1155InvalidReceiver",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC1155InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC1155InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "tokenMintBatch"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "ids": [
+          1,
+          10
+        ],
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000b0",
+        "values": []
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "tokenMintBatch",
+        "error": "ERC1155InvalidArrayLength",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/tokenMintBatch/clause-2-ERC1155InvalidArrayLength",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              2
+            ],
+            [
+              "u64",
+              0
+            ]
+          ],
+          "error": "ERC1155InvalidArrayLength"
+        },
+        "marking": null,
+        "result": "ERC1155InvalidArrayLength"
+      },
+      "recomputed": {},
+      "transition": "tokenMintBatch"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "id": 3,
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "tokenBurn",
+        "error": "ERC1155MissingApprovalForAll",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/tokenBurn/clause-1-ERC1155MissingApprovalForAll",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ]
+          ],
+          "error": "ERC1155MissingApprovalForAll"
+        },
+        "marking": null,
+        "result": "ERC1155MissingApprovalForAll"
+      },
+      "recomputed": {},
+      "transition": "tokenBurn"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "ids": [
+          2,
+          3
+        ],
+        "values": [
+          0,
+          10
+        ]
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "tokenBurnBatch",
+        "error": "ERC1155MissingApprovalForAll",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": 10
+          }
+        },
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/tokenBurnBatch/clause-1-ERC1155MissingApprovalForAll",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ],
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ]
+          ],
+          "error": "ERC1155MissingApprovalForAll"
+        },
+        "marking": null,
+        "result": "ERC1155MissingApprovalForAll"
+      },
+      "recomputed": {},
+      "transition": "tokenBurnBatch"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "to": "0x0000000000000000000000000000000000000000",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vaultTransfer",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vaultTransfer/clause-1-ERC20InvalidReceiver",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "vaultTransfer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "to": "0x00000000000000000000000000000000000000a1",
+        "value": 3
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vaultTransfer",
+        "error": "ERC20InsufficientBalance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vaultTransfer/clause-2-ERC20InsufficientBalance",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              3
+            ]
+          ],
+          "error": "ERC20InsufficientBalance"
+        },
+        "marking": null,
+        "result": "ERC20InsufficientBalance"
+      },
+      "recomputed": {},
+      "transition": "vaultTransfer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "current": 0,
+        "spender": "0x0000000000000000000000000000000000000000",
+        "value": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vaultApprove",
+        "error": "ERC20InvalidSpender",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": 10
+          }
+        },
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vaultApprove/clause-1-ERC20InvalidSpender",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidSpender"
+        },
+        "marking": null,
+        "result": "ERC20InvalidSpender"
+      },
+      "recomputed": {},
+      "transition": "vaultApprove"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "from": "0x0000000000000000000000000000000000000000",
+        "to": "0x00000000000000000000000000000000000000c3",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vaultTransferFrom",
+        "error": "ERC20InvalidApprover",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a1": 100
+          }
+        },
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vaultTransferFrom/clause-2-ERC20InvalidApprover",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidApprover"
+        },
+        "marking": null,
+        "result": "ERC20InvalidApprover"
+      },
+      "recomputed": {},
+      "transition": "vaultTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x0000000000000000000000000000000000000000",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vaultTransferFrom",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vaultTransferFrom/clause-3-ERC20InvalidReceiver",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "vaultTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000c3",
+        "value": 3
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vaultTransferFrom",
+        "error": "ERC20InsufficientBalance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {
+          "1": {
+            "0x00000000000000000000000000000000000000b0": 3
+          }
+        },
+        "tokenOperatorApprovals": {
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000c3": true
+          }
+        },
+        "tokenSupply": {
+          "1": 3
+        },
+        "totalSupply": 0,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000c3": 3
+          }
+        },
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000b0": true
+          }
+        },
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vaultTransferFrom/clause-4-ERC20InsufficientBalance",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              3
+            ]
+          ],
+          "error": "ERC20InsufficientBalance"
+        },
+        "marking": null,
+        "result": "ERC20InsufficientBalance"
+      },
+      "recomputed": {},
+      "transition": "vaultTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "assets": 1,
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "receiver": "0x0000000000000000000000000000000000000000",
+        "shares": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vaultDeposit",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vaultDeposit/clause-1-ERC20InvalidReceiver",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "vaultDeposit"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "assets": 1,
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "receiver": "0x0000000000000000000000000000000000000000",
+        "shares": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vaultMint",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vaultMint/clause-1-ERC20InvalidReceiver",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "vaultMint"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "allowanceSpent": 0,
+        "assets": 1,
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "maxWithdraw": 8,
+        "receiver": "0x00000000000000000000000000000000000000a2",
+        "shareOwner": "0x00000000000000000000000000000000000000b0",
+        "shares": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vaultWithdraw",
+        "error": "ERC20InsufficientAllowance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000b0": 2
+          },
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a2": 10,
+            "0x00000000000000000000000000000000000000c3": 15
+          }
+        },
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x0000000000000000000000000000000000000000": true,
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": true,
+            "0x00000000000000000000000000000000000000c3": true
+          },
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000b0": true
+          }
+        },
+        "tokenSupply": {},
+        "totalSupply": 15,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": 100
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a2": 10
+          },
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a1": 12,
+            "0x00000000000000000000000000000000000000c3": 1
+          }
+        },
+        "vaultBalances": {
+          "0x00000000000000000000000000000000000000b0": 2
+        },
+        "vaultTotalAssets": 12,
+        "vaultTotalSupply": 2,
+        "vestBalances": {
+          "0x00000000000000000000000000000000000000b0": 1,
+          "0x00000000000000000000000000000000000000c3": 1
+        },
+        "vestClaimed": {},
+        "vestCreators": {
+          "1": "0x00000000000000000000000000000000000000c3",
+          "2": "0x00000000000000000000000000000000000000c3"
+        },
+        "vestNextTokenId": 3,
+        "vestOperatorApprovals": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": true
+          },
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000c3": true
+          }
+        },
+        "vestOwners": {
+          "1": "0x00000000000000000000000000000000000000c3",
+          "2": "0x00000000000000000000000000000000000000b0"
+        },
+        "vestSchedules": {
+          "1": {
+            "end": 12,
+            "revocable": true,
+            "start": 1,
+            "total": 1
+          },
+          "2": {
+            "end": 10,
+            "start": 2,
+            "total": 2
+          }
+        },
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 3
+      },
+      "name": "Combined/vaultWithdraw/clause-3-ERC20InsufficientAllowance",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "ERC20InsufficientAllowance"
+        },
+        "marking": null,
+        "result": "ERC20InsufficientAllowance"
+      },
+      "recomputed": {},
+      "transition": "vaultWithdraw"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "allowanceSpent": 0,
+        "assets": 0,
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "maxWithdraw": 0,
+        "receiver": "0x0000000000000000000000000000000000000000",
+        "shareOwner": "0x00000000000000000000000000000000000000b0",
+        "shares": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vaultWithdraw",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 3,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 3,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vaultWithdraw/clause-5-ERC20InvalidReceiver",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "vaultWithdraw"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "allowanceSpent": 0,
+        "assets": 1,
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "maxRedeem": 1,
+        "receiver": "0x0000000000000000000000000000000000000000",
+        "shareOwner": "0x00000000000000000000000000000000000000c3",
+        "shares": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vaultRedeem",
+        "error": "ERC20InsufficientAllowance",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 2
+        },
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {
+          "5": {
+            "0x00000000000000000000000000000000000000c3": 5
+          }
+        },
+        "tokenOperatorApprovals": {
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "tokenSupply": {
+          "5": 5
+        },
+        "totalSupply": 3,
+        "vaultAllowances": {},
+        "vaultBalances": {
+          "0x00000000000000000000000000000000000000c3": 1
+        },
+        "vaultTotalAssets": 1,
+        "vaultTotalSupply": 1,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vaultRedeem/clause-3-ERC20InsufficientAllowance",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "u64",
+              0
+            ],
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "ERC20InsufficientAllowance"
+        },
+        "marking": null,
+        "result": "ERC20InsufficientAllowance"
+      },
+      "recomputed": {},
+      "transition": "vaultRedeem"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "allowanceSpent": 0,
+        "assets": 0,
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "maxRedeem": 0,
+        "receiver": "0x0000000000000000000000000000000000000000",
+        "shareOwner": "0x00000000000000000000000000000000000000a2",
+        "shares": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vaultRedeem",
+        "error": "ERC20InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vaultRedeem/clause-5-ERC20InvalidReceiver",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC20InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "vaultRedeem"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "from": "0x0000000000000000000000000000000000000000",
+        "to": "0x00000000000000000000000000000000000000b0",
+        "tokenId": 5
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vestTransferFrom",
+        "error": "ERC721NonexistentToken",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": 10
+          }
+        },
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vestTransferFrom/clause-2-ERC721NonexistentToken",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              5
+            ]
+          ],
+          "error": "ERC721NonexistentToken"
+        },
+        "marking": null,
+        "result": "ERC721NonexistentToken"
+      },
+      "recomputed": {},
+      "transition": "vestTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "from": "0x00000000000000000000000000000000000000c3",
+        "to": "0x00000000000000000000000000000000000000a2",
+        "tokenId": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vestTransferFrom",
+        "error": "ERC721InsufficientApproval",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a1": 10
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000b0": 10
+          }
+        },
+        "balances": {
+          "0x00000000000000000000000000000000000000a2": 105
+        },
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {
+          "100": {
+            "0x00000000000000000000000000000000000000b0": 2
+          }
+        },
+        "tokenOperatorApprovals": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000c3": true
+          },
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000c3": true
+          }
+        },
+        "tokenSupply": {
+          "100": 2
+        },
+        "totalSupply": 205,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": 2
+          },
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a1": 3,
+            "0x00000000000000000000000000000000000000a2": 1
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000c3": 2
+          }
+        },
+        "vaultBalances": {},
+        "vaultTotalAssets": 100,
+        "vaultTotalSupply": 0,
+        "vestBalances": {
+          "0x00000000000000000000000000000000000000c3": 1
+        },
+        "vestClaimed": {},
+        "vestCreators": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "vestNextTokenId": 2,
+        "vestOperatorApprovals": {
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": true,
+            "0x00000000000000000000000000000000000000b0": true
+          }
+        },
+        "vestOwners": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "vestSchedules": {
+          "1": {
+            "end": 110,
+            "revokedAt": 5,
+            "start": 10
+          }
+        },
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vestTransferFrom/clause-3-ERC721InsufficientApproval",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "ERC721InsufficientApproval"
+        },
+        "marking": null,
+        "result": "ERC721InsufficientApproval"
+      },
+      "recomputed": {},
+      "transition": "vestTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000c3",
+        "tokenId": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vestTransferFrom",
+        "error": "ERC721IncorrectOwner",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000b0": 2
+          },
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a2": 10,
+            "0x00000000000000000000000000000000000000c3": 100
+          }
+        },
+        "balances": {
+          "0x00000000000000000000000000000000000000c3": 2
+        },
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x0000000000000000000000000000000000000000": true,
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": true,
+            "0x00000000000000000000000000000000000000c3": true
+          },
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000b0": true
+          }
+        },
+        "tokenSupply": {},
+        "totalSupply": 15,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": 100
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a2": 10
+          },
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000c3": 1
+          }
+        },
+        "vaultBalances": {
+          "0x00000000000000000000000000000000000000b0": 2
+        },
+        "vaultTotalAssets": 12,
+        "vaultTotalSupply": 2,
+        "vestBalances": {
+          "0x00000000000000000000000000000000000000c3": 1
+        },
+        "vestClaimed": {},
+        "vestCreators": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "vestNextTokenId": 2,
+        "vestOperatorApprovals": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "vestOwners": {
+          "1": "0x00000000000000000000000000000000000000c3"
+        },
+        "vestSchedules": {
+          "1": {
+            "end": 12,
+            "revocable": true,
+            "start": 1,
+            "total": 1
+          }
+        },
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 1
+      },
+      "name": "Combined/vestTransferFrom/clause-4-ERC721IncorrectOwner",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ],
+            [
+              "u64",
+              1
+            ],
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000c3"
+            ]
+          ],
+          "error": "ERC721IncorrectOwner"
+        },
+        "marking": null,
+        "result": "ERC721IncorrectOwner"
+      },
+      "recomputed": {},
+      "transition": "vestTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "from": "0x0000000000000000000000000000000000000000",
+        "receiverAccepted": true,
+        "to": "0x0000000000000000000000000000000000000000",
+        "tokenId": 2
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vestSafeTransferFrom",
+        "error": "ERC721InvalidReceiver",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vestSafeTransferFrom/clause-1-ERC721InvalidReceiver",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "ERC721InvalidReceiver"
+        },
+        "marking": null,
+        "result": "ERC721InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "vestSafeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x0000000000000000000000000000000000000000",
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000a2",
+        "tokenId": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vestSafeTransferFrom",
+        "error": "ERC721NonexistentToken",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {},
+        "tokenOperatorApprovals": {},
+        "tokenSupply": {},
+        "totalSupply": 0,
+        "vaultAllowances": {},
+        "vaultBalances": {},
+        "vaultTotalAssets": 0,
+        "vaultTotalSupply": 0,
+        "vestBalances": {},
+        "vestClaimed": {},
+        "vestCreators": {},
+        "vestNextTokenId": 1,
+        "vestOperatorApprovals": {},
+        "vestOwners": {},
+        "vestSchedules": {},
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 0
+      },
+      "name": "Combined/vestSafeTransferFrom/clause-2-ERC721NonexistentToken",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              0
+            ]
+          ],
+          "error": "ERC721NonexistentToken"
+        },
+        "marking": null,
+        "result": "ERC721NonexistentToken"
+      },
+      "recomputed": {},
+      "transition": "vestSafeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "from": "0x0000000000000000000000000000000000000000",
+        "receiverAccepted": true,
+        "to": "0x00000000000000000000000000000000000000a2",
+        "tokenId": 2
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "vestSafeTransferFrom",
+        "error": "ERC721IncorrectOwner",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000b0": 2
+          },
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a2": 10,
+            "0x00000000000000000000000000000000000000c3": 15
+          }
+        },
+        "balances": {
+          "0x00000000000000000000000000000000000000a1": 6
+        },
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x0000000000000000000000000000000000000000": true,
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "tokenBalances": {
+          "3": {
+            "0x00000000000000000000000000000000000000c3": 3
+          }
+        },
+        "tokenOperatorApprovals": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a1": true,
+            "0x00000000000000000000000000000000000000c3": true
+          },
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000b0": true
+          }
+        },
+        "tokenSupply": {
+          "3": 3
+        },
+        "totalSupply": 14,
+        "vaultAllowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": 100
+          },
+          "0x00000000000000000000000000000000000000b0": {
+            "0x00000000000000000000000000000000000000a2": 10
+          },
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000a1": 12,
+            "0x00000000000000000000000000000000000000c3": 1
+          }
+        },
+        "vaultBalances": {},
+        "vaultTotalAssets": 5,
+        "vaultTotalSupply": 0,
+        "vestBalances": {
+          "0x00000000000000000000000000000000000000b0": 1,
+          "0x00000000000000000000000000000000000000c3": 1
+        },
+        "vestClaimed": {},
+        "vestCreators": {
+          "1": "0x00000000000000000000000000000000000000c3",
+          "2": "0x00000000000000000000000000000000000000c3"
+        },
+        "vestNextTokenId": 3,
+        "vestOperatorApprovals": {
+          "0x00000000000000000000000000000000000000a2": {
+            "0x00000000000000000000000000000000000000a2": true
+          },
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000c3": true
+          }
+        },
+        "vestOwners": {
+          "1": "0x00000000000000000000000000000000000000c3",
+          "2": "0x00000000000000000000000000000000000000b0"
+        },
+        "vestSchedules": {
+          "1": {
+            "end": 12,
+            "revocable": true,
+            "start": 1,
+            "total": 1
+          },
+          "2": {
+            "end": 10,
+            "start": 2,
+            "total": 2
+          }
+        },
+        "vestTokenApprovals": {},
+        "vestTotalLocked": 3
+      },
+      "name": "Combined/vestSafeTransferFrom/clause-4-ERC721IncorrectOwner",
+      "net": "pflow/Combined",
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ],
+            [
+              "u64",
+              2
+            ],
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ]
+          ],
+          "error": "ERC721IncorrectOwner"
+        },
+        "marking": null,
+        "result": "ERC721IncorrectOwner"
+      },
+      "recomputed": {},
+      "transition": "vestSafeTransferFrom"
     }
   ],
-  "suite": "pflow-cel/conformance.json@3",
-  "vectors_sha256": "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418"
+  "suite": "pflow-cel/conformance.json@4",
+  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
 }

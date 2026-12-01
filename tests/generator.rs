@@ -155,9 +155,9 @@ fn standards_v2_1_surface() {
     assert!(g
         .lib_rs
         .contains("if g1 == Some(false) || g2 == Some(false)"));
-    assert!(g
-        .lib_rs
-        .contains("require!(g1 == Some(true), PflowError::ERC20InvalidReceiver);"));
+    assert!(g.lib_rs.contains(
+        "if g1 != Some(true) { msg!(\"ERC20InvalidReceiver({})\", to); return err!(PflowError::ERC20InvalidReceiver); }"
+    ));
     // Views: name, symbol, decimals from a Metadata account.
     assert!(g
         .lib_rs
@@ -322,10 +322,10 @@ fn manifest_has_no_gaps() {
         m["standards_sha256"].as_str().unwrap(),
         manifest::standards_sha256()
     );
-    // The ontology pins pflow-rs's committed standards.json; this is its sha256 at 80a055f.
+    // The ontology pins pflow-rs's committed standards.json; this is its sha256 at fc8e816.
     assert_eq!(
         manifest::standards_sha256(),
-        "7bf2026829de1da4687435e9bedebd10fd7cfb27bff661a5420c382d44154c1f"
+        "eb5baa428df97c3dece4928ef012768b8742faa10134428225cd9d4bb1005cf1"
     );
     let nets = m["nets"].as_array().unwrap();
     assert_eq!(nets.len(), 14);
@@ -364,4 +364,73 @@ fn committed_manifest_is_fresh() {
         readme
     );
     let _ = BTreeMap::<u8, u8>::new();
+}
+
+/// The reflection pass: the receiver hook after the effect, OZ's error
+/// arguments logged, the converged `Pflow*` names, the not-a-call classes.
+#[test]
+fn reflection_uniformity() {
+    // E4: the clause that reads the hook's answer is deferred, and the hook
+    // is called after the writes and the event.
+    let p = plan("pflow/ERC721");
+    let st = p
+        .actions
+        .iter()
+        .find(|a| a.id == "safeTransferFrom")
+        .unwrap();
+    let deferred: Vec<usize> = (0..st.clauses.len())
+        .filter(|n| st.clauses[*n].deferred)
+        .collect();
+    assert_eq!(deferred, [4]);
+    let g = workspace::generate_program(&source("pflow/ERC721")).unwrap();
+    let body = &g.lib_rs[g.lib_rs.find("pub fn safe_transfer_from<'info>(").unwrap()..];
+    let body = &body[..body.find("\n    }\n").unwrap()];
+    let emit = body.find("emit!(Transfer {").unwrap();
+    let hook = body.rfind("rt::receiver_accepts(").unwrap();
+    let check = body
+        .rfind("if g5 != Some(true) { msg!(\"ERC721InvalidReceiver({})\", to);")
+        .unwrap();
+    assert!(emit < hook && hook < check, "the hook follows the effect");
+    // E1: OZ's arguments, then the error.
+    let g = workspace::generate_program(&source("pflow/ERC20")).unwrap();
+    assert!(g.lib_rs.contains(
+        "msg!(\"ERC20InsufficientBalance({}, {}, {})\", caller, s_balances_caller, value); return err!(PflowError::ERC20InsufficientBalance);"
+    ));
+    assert!(g
+        .lib_rs
+        .contains("msg!(\"AccessControlUnauthorizedAccount({}, {})\", caller, rt::hex("));
+    // N7: the converged names; a clause with no OZ error is PflowGuardFalse
+    // with its index.
+    for n in [
+        "PflowInsufficientTokens",
+        "PflowInhibited",
+        "PflowCapacityExceeded",
+        "PflowUnderflow",
+        "PflowOverflow",
+        "PflowGuardError",
+        "PflowGuardFalse",
+        "WrongAccount",
+        "StringTooLong",
+    ] {
+        assert!(g.lib_rs.contains(&format!("    {n},")), "{n}");
+    }
+    assert!(!g.lib_rs.contains("    NotEnabled,"));
+    let g = workspace::generate_program(&source("coffeeshop")).unwrap();
+    assert!(g.lib_rs.contains("PflowError::PflowInhibited"));
+    assert!(g
+        .lib_rs
+        .contains("msg!(\"PflowGuardFalse({})\", 1); return err!(PflowError::PflowGuardFalse);"));
+    assert!(!g.lib_rs.contains("Guard1"));
+    // B9: a zero caller is not a call, by the vector's own class.
+    let v = conformance::vectors().unwrap();
+    let f = v["firings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|f| f["name"] == "ERC1155/burn/guard_false-ERC1155InvalidSender")
+        .unwrap();
+    assert_eq!(
+        conformance::not_a_call_class(f).as_deref(),
+        Some("zero_caller")
+    );
 }

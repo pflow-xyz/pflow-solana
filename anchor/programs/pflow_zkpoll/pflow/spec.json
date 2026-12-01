@@ -209,98 +209,63 @@
   "errors": [
     {
       "code": 6000,
-      "kind": "not_enabled",
-      "name": "NotEnabled"
+      "kind": "insufficient_tokens",
+      "name": "PflowInsufficientTokens"
     },
     {
       "code": 6001,
-      "kind": "capacity_exceeded",
-      "name": "CapacityExceeded"
+      "kind": "inhibited",
+      "name": "PflowInhibited"
     },
     {
       "code": 6002,
-      "kind": "underflow",
-      "name": "Underflow"
+      "kind": "capacity_exceeded",
+      "name": "PflowCapacityExceeded"
     },
     {
       "code": 6003,
-      "kind": "overflow",
-      "name": "Overflow"
+      "kind": "underflow",
+      "name": "PflowUnderflow"
     },
     {
       "code": 6004,
+      "kind": "overflow",
+      "name": "PflowOverflow"
+    },
+    {
+      "code": 6005,
       "kind": "wrong_account",
       "name": "WrongAccount"
     },
     {
-      "code": 6005,
-      "kind": "malformed_bindings",
-      "name": "MalformedBindings"
-    },
-    {
       "code": 6006,
-      "kind": "guard_error",
-      "name": "GuardError"
+      "kind": "malformed_bindings",
+      "name": "PflowMalformedBindings"
     },
     {
       "code": 6007,
+      "kind": "guard_error",
+      "name": "PflowGuardError"
+    },
+    {
+      "code": 6008,
+      "kind": "guard_false",
+      "name": "PflowGuardFalse"
+    },
+    {
+      "code": 6009,
       "kind": "malformed_bindings",
       "name": "StringTooLong"
     },
     {
-      "code": 6008,
+      "code": 6010,
       "kind": "unauthorized",
       "name": "OwnableUnauthorizedAccount"
     },
     {
-      "code": 6009,
-      "kind": "guard_false",
-      "name": "OwnableInvalidOwner"
-    },
-    {
-      "code": 6010,
-      "kind": "guard_false",
-      "name": "CreatePollGuard1"
-    },
-    {
       "code": 6011,
       "kind": "guard_false",
-      "name": "RegisterVoterGuard1"
-    },
-    {
-      "code": 6012,
-      "kind": "guard_false",
-      "name": "RegisterVoterGuard2"
-    },
-    {
-      "code": 6013,
-      "kind": "guard_false",
-      "name": "RegisterVoterGuard3"
-    },
-    {
-      "code": 6014,
-      "kind": "guard_false",
-      "name": "CastVoteGuard1"
-    },
-    {
-      "code": 6015,
-      "kind": "guard_false",
-      "name": "CastVoteGuard2"
-    },
-    {
-      "code": 6016,
-      "kind": "guard_false",
-      "name": "CastVoteGuard3"
-    },
-    {
-      "code": 6017,
-      "kind": "guard_false",
-      "name": "CastVoteGuard4"
-    },
-    {
-      "code": 6018,
-      "kind": "guard_false",
-      "name": "ClosePollGuard1"
+      "name": "OwnableInvalidOwner"
     }
   ],
   "events": [

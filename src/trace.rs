@@ -328,12 +328,13 @@ pub fn expected_error(
     v: &Violation,
 ) -> Result<String, String> {
     Ok(match v.kind {
-        Kind::InsufficientTokens | Kind::Inhibited => "NotEnabled".into(),
-        Kind::CapacityExceeded => "CapacityExceeded".into(),
-        Kind::Underflow => "Underflow".into(),
-        Kind::Overflow => "Overflow".into(),
-        Kind::MalformedBindings => "MalformedBindings".into(),
-        Kind::GuardError => "GuardError".into(),
+        Kind::InsufficientTokens => "PflowInsufficientTokens".into(),
+        Kind::Inhibited => "PflowInhibited".into(),
+        Kind::CapacityExceeded => "PflowCapacityExceeded".into(),
+        Kind::Underflow => "PflowUnderflow".into(),
+        Kind::Overflow => "PflowOverflow".into(),
+        Kind::MalformedBindings => "PflowMalformedBindings".into(),
+        Kind::GuardError => "PflowGuardError".into(),
         Kind::Unauthorized => ap
             .access
             .as_ref()
@@ -354,6 +355,93 @@ pub fn expected_error(
                 .ok_or("guard_false, but every clause holds")?
         }
         other => return Err(format!("{} has no program error ({v})", other.as_str())),
+    })
+}
+
+/// The line the program logs before it returns a custom error, as the
+/// harness checks it: `{"error": name, "args": [[type, value], ..]}`, the
+/// arguments OpenZeppelin's error carries (over the input marking and the
+/// bindings the program sees), or `PflowGuardFalse`'s clause index. `Null`
+/// for a violation that is no custom error.
+pub fn expected_log(
+    schema: &Schema,
+    ap: &ActionPlan,
+    m: &Marking,
+    b: &Bindings,
+    v: &Violation,
+) -> Result<Value, String> {
+    let action = schema.action_by_id(&ap.id).unwrap();
+    let mc = firing::canonical(schema, m);
+    let ty = |t: Ty| match t {
+        Ty::Pubkey => "pubkey",
+        Ty::Bool => "bool",
+        Ty::Bytes32 => "bytes32",
+        _ => "u64",
+    };
+    let eval_arg = |src: &str, t: Ty| -> Result<Value, String> {
+        let node = pflow_tokenmodel::guard::compile(src)
+            .map_err(|e| format!("error argument {src}: {e}"))?
+            .ok_or("an empty error argument")?;
+        let is_zero_addr = matches!(&node, pflow_tokenmodel::guard::Node::Call { func, args }
+            if func == "address" && matches!(args.first(), Some(pflow_tokenmodel::guard::Node::Number(0))));
+        let v = if is_zero_addr {
+            json!(ZERO)
+        } else {
+            let d = acl::desugar(&node, schema).map_err(|e| e.to_string())?;
+            eval::eval_value(&d, schema, &mc, b).unwrap_or(Value::Null)
+        };
+        Ok(match (v, t) {
+            (Value::Null, Ty::Pubkey) => json!(ZERO),
+            (Value::Null, Ty::Bool) => json!(false),
+            (Value::Null, Ty::Bytes32) => json!(ZERO32),
+            (Value::Null, _) => json!(0),
+            (v, _) => v,
+        })
+    };
+    Ok(match v.kind {
+        Kind::Unauthorized => {
+            let acc = ap
+                .access
+                .as_ref()
+                .ok_or("unauthorized without an access modifier")?;
+            let mut args = vec![json!([
+                "pubkey",
+                b.get("caller").cloned().unwrap_or(json!(ZERO))
+            ])];
+            if acc.args.len() > 1 {
+                if let Ok(acl::Access::OnlyRole(r)) = acl::parse_access(&action.access) {
+                    args.push(json!(["bytes32", eval_arg(&r.to_string(), Ty::Bytes32)?]));
+                }
+            }
+            json!({"error": acc.error, "args": args})
+        }
+        Kind::GuardFalse => {
+            let g = acl::action_guard(schema, action)
+                .map_err(|e| e.to_string())?
+                .ok_or("guard_false without a guard")?;
+            let i = g
+                .conjuncts()
+                .iter()
+                .position(|c| eval::eval_guard(c, schema, &mc, b) != Ok(true))
+                .ok_or("guard_false, but every clause holds")?;
+            let c = &ap.clauses[i];
+            let args: Vec<Value> = if c.error == crate::plan::GUARD_FALSE {
+                vec![json!(["u64", i + 1])]
+            } else {
+                let srcs = action
+                    .errors
+                    .iter()
+                    .find(|e| e.clause == i + 1)
+                    .map(|e| e.args.clone())
+                    .unwrap_or_default();
+                srcs.iter()
+                    .zip(&c.args)
+                    .map(|(src, (_, t))| Ok(json!([ty(*t), eval_arg(src, *t)?])))
+                    .collect::<Result<_, String>>()?
+            };
+            json!({"error": c.error, "args": args})
+        }
+        _ => Value::Null,
     })
 }
 
@@ -1009,6 +1097,7 @@ fn trace_seed(
         clock = r.clock;
         let bindings = r.bindings;
         let mut emitted = json!([]);
+        let mut log = Value::Null;
         let (expect, event, after) = match out {
             Ok(next) => {
                 seq += 1;
@@ -1025,6 +1114,8 @@ fn trace_seed(
             }
             Err(v) => {
                 let e = expected_error(plan, &inst, ap, &before, &bindings, &v)
+                    .map_err(|e| format!("step {i} ({t}): {e}"))?;
+                log = expected_log(&inst, ap, &before, &bindings, &v)
                     .map_err(|e| format!("step {i} ({t}): {e}"))?;
                 if v.kind == Kind::GuardFalse {
                     if let Some(c) = first_failing_clause(&inst, ap, &before, &bindings) {
@@ -1053,6 +1144,7 @@ fn trace_seed(
             "bindings": bindings,
             "clock": clock,
             "expect": expect,
+            "log": log,
             "event": event,
             "emitted": emitted,
             "changes": changes,

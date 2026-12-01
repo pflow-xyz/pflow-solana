@@ -55,23 +55,21 @@ fn account_symbol(g: &Generated, s: &StatePlan) -> String {
     }
 }
 
-/// The lines of the generated handler for one check: its `let` and its
-/// `require!`s.
+/// The lines of the generated handler for one check: its `let` and the
+/// first line that fails with its error (logging the error's arguments).
 fn check_text(lib: &str, fn_name: &str, var: &str) -> Option<String> {
     let start = lib.find(&format!("pub fn {fn_name}<'info>("))?;
     let body = &lib[start..];
     let end = body.find("\n    }\n").unwrap_or(body.len());
-    let body = &body[..end];
-    let lines: Vec<&str> = body
-        .lines()
-        .map(str::trim)
-        .filter(|l| {
-            l.starts_with(&format!("let {var}: Option<bool>"))
-                || l.starts_with(&format!("require!({var} != Some(false)"))
-                || l.starts_with(&format!("require!({var} == Some(true)"))
-        })
-        .collect();
-    (lines.len() == 2).then(|| lines.join("\n"))
+    let lines: Vec<&str> = body[..end].lines().map(str::trim).collect();
+    let def = lines
+        .iter()
+        .find(|l| l.starts_with(&format!("let {var}: Option<bool>")))?;
+    let fail = lines.iter().find(|l| {
+        l.starts_with(&format!("if {var} != Some(true) {{ msg!("))
+            || l.starts_with(&format!("if {var} == Some(false) {{ msg!("))
+    })?;
+    Some(format!("{def}\n{fail}"))
 }
 
 /// The format version the manifest is written in (`"version": 1.2`).
@@ -401,16 +399,15 @@ fn net_entry(g: &Generated) -> Result<Value, String> {
         "one PDA for every token and scalar place, with an event sequence and its bump",
     ));
     for e in &g.plan.errors {
-        if matches!(
-            e.kind,
-            crate::plan::ErrorKind::Unauthorized | crate::plan::ErrorKind::GuardFalse
-        ) {
-            continue;
-        }
-        let note = if e.kind == crate::plan::ErrorKind::Declared {
+        let base = crate::plan::BASE_ERRORS
+            .iter()
+            .any(|(n, _, _)| *n == e.name);
+        let note = if base {
+            "a firing-rule error every program carries"
+        } else if e.kind == crate::plan::ErrorKind::Declared {
             "declared by the standard (OpenZeppelin), raised by no check"
         } else {
-            "a firing-rule error every program carries"
+            continue;
         };
         extras.push(extra(
             net.clone(),
@@ -444,20 +441,28 @@ fn net_entry(g: &Generated) -> Result<Value, String> {
             .map(|_| json!(id("transition", &c.transition)))
             .unwrap_or(Value::Null);
         let (result, contract) = if !c.encodable {
-            ("not_a_contract_call", conformance::not_call_label(&c.why))
+            (
+                "not_a_contract_call",
+                c.not_a_call.clone().unwrap_or_default(),
+            )
         } else if c.agrees {
             ("agree", c.contract.clone())
         } else {
             ("known_disagreement", c.contract.clone())
         };
-        vectors.push(json!({
+        let mut row = json!({
             "id": c.name,
             "suite": conformance::suite(),
             "transition": t,
             "expect": c.expect,
             "result": result,
             "contract": contract,
-        }));
+        });
+        // (1.2, optional) the "not a call" class the vector was skipped for.
+        if let Some(class) = &c.not_a_call {
+            row["not_a_call"] = json!(class);
+        }
+        vectors.push(row);
     }
 
     let key = |v: &Value, ks: &[&str]| -> Vec<String> {

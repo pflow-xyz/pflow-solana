@@ -411,68 +411,53 @@
   "errors": [
     {
       "code": 6000,
-      "kind": "not_enabled",
-      "name": "NotEnabled"
+      "kind": "insufficient_tokens",
+      "name": "PflowInsufficientTokens"
     },
     {
       "code": 6001,
-      "kind": "capacity_exceeded",
-      "name": "CapacityExceeded"
+      "kind": "inhibited",
+      "name": "PflowInhibited"
     },
     {
       "code": 6002,
-      "kind": "underflow",
-      "name": "Underflow"
+      "kind": "capacity_exceeded",
+      "name": "PflowCapacityExceeded"
     },
     {
       "code": 6003,
-      "kind": "overflow",
-      "name": "Overflow"
+      "kind": "underflow",
+      "name": "PflowUnderflow"
     },
     {
       "code": 6004,
+      "kind": "overflow",
+      "name": "PflowOverflow"
+    },
+    {
+      "code": 6005,
       "kind": "wrong_account",
       "name": "WrongAccount"
     },
     {
-      "code": 6005,
-      "kind": "malformed_bindings",
-      "name": "MalformedBindings"
-    },
-    {
       "code": 6006,
-      "kind": "guard_error",
-      "name": "GuardError"
+      "kind": "malformed_bindings",
+      "name": "PflowMalformedBindings"
     },
     {
       "code": 6007,
-      "kind": "malformed_bindings",
-      "name": "StringTooLong"
+      "kind": "guard_error",
+      "name": "PflowGuardError"
     },
     {
       "code": 6008,
       "kind": "guard_false",
-      "name": "TransferFromGuard1"
+      "name": "PflowGuardFalse"
     },
     {
       "code": 6009,
-      "kind": "guard_false",
-      "name": "TransferFromGuard2"
-    },
-    {
-      "code": 6010,
-      "kind": "guard_false",
-      "name": "ApproveGuard1"
-    },
-    {
-      "code": 6011,
-      "kind": "guard_false",
-      "name": "MintGuard1"
-    },
-    {
-      "code": 6012,
-      "kind": "guard_false",
-      "name": "BurnGuard1"
+      "kind": "malformed_bindings",
+      "name": "StringTooLong"
     }
   ],
   "events": [],

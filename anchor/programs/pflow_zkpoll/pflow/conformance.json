@@ -2,35 +2,101 @@
   "cases": [
     {
       "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "newOwner": "0x00000000000000000000000000000000000000a2"
+      },
+      "clock": 0,
       "disagreement": null,
-      "encodable": false,
+      "encodable": true,
       "expect": {
         "at": "owner",
         "valid": false,
         "violation": "marking_mismatch"
       },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x00000000000000000000000000000000000000c3",
+        "pollConfig": 2,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
       "name": "ZKPoll/transferOwnership/tampered-output",
       "net": "pflow/ZKPoll",
-      "transition": "transferOwnership",
-      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "newOwner": "0x00000000000000000000000000000000000000a2",
+            "previousOwner": "0x00000000000000000000000000000000000000c3"
+          },
+          "name": "OwnershipTransferred"
+        },
+        "log": null,
+        "marking": {
+          "nullifiers": {},
+          "owner": "0x00000000000000000000000000000000000000a2",
+          "pollConfig": 2,
+          "registrySlots": 0,
+          "tallies": {},
+          "voterRegistry": {}
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transferOwnership"
     },
     {
       "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "newOwner": "0x00000000000000000000000000000000000000a2"
+      },
+      "clock": 0,
       "disagreement": null,
-      "encodable": false,
+      "encodable": true,
       "expect": {
         "valid": true
       },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x00000000000000000000000000000000000000c3",
+        "pollConfig": 2,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
       "name": "ZKPoll/transferOwnership/valid",
       "net": "pflow/ZKPoll",
-      "transition": "transferOwnership",
-      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {
+            "newOwner": "0x00000000000000000000000000000000000000a2",
+            "previousOwner": "0x00000000000000000000000000000000000000c3"
+          },
+          "name": "OwnershipTransferred"
+        },
+        "log": null,
+        "marking": {
+          "nullifiers": {},
+          "owner": "0x00000000000000000000000000000000000000a2",
+          "pollConfig": 2,
+          "registrySlots": 0,
+          "tallies": {},
+          "voterRegistry": {}
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transferOwnership"
     },
     {
       "agrees": true,
       "bindings": {
         "caller": "0x000000000000000000000000000000000000dead",
-        "newOwner": "0x00000000000000000000000000000000000000c3"
+        "newOwner": "0x00000000000000000000000000000000000000a2"
       },
       "clock": 0,
       "disagreement": null,
@@ -43,7 +109,7 @@
       },
       "marking_in": {
         "nullifiers": {},
-        "owner": "0x0000000000000000000000000000000000000000",
+        "owner": "0x00000000000000000000000000000000000000c3",
         "pollConfig": 2,
         "registrySlots": 0,
         "tallies": {},
@@ -54,6 +120,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -64,7 +139,7 @@
       "agrees": true,
       "bindings": {
         "caller": "0x00000000000000000000000000000000000000a1",
-        "newOwner": "0x00000000000000000000000000000000000000c3"
+        "newOwner": "0x00000000000000000000000000000000000000a2"
       },
       "clock": 0,
       "disagreement": null,
@@ -77,7 +152,7 @@
       },
       "marking_in": {
         "nullifiers": {},
-        "owner": "0x0000000000000000000000000000000000000000",
+        "owner": "0x00000000000000000000000000000000000000c3",
         "pollConfig": 2,
         "registrySlots": 0,
         "tallies": {},
@@ -88,6 +163,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a1"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -98,7 +182,7 @@
       "agrees": true,
       "bindings": {
         "caller": "0x00000000000000000000000000000000000000a2",
-        "newOwner": "0x00000000000000000000000000000000000000c3"
+        "newOwner": "0x00000000000000000000000000000000000000a2"
       },
       "clock": 0,
       "disagreement": null,
@@ -111,7 +195,7 @@
       },
       "marking_in": {
         "nullifiers": {},
-        "owner": "0x0000000000000000000000000000000000000000",
+        "owner": "0x00000000000000000000000000000000000000c3",
         "pollConfig": 2,
         "registrySlots": 0,
         "tallies": {},
@@ -122,6 +206,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -158,6 +251,7 @@
           },
           "name": "OwnershipTransferred"
         },
+        "log": null,
         "marking": {
           "nullifiers": {},
           "owner": "0x0000000000000000000000000000000000000000",
@@ -198,6 +292,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -231,6 +334,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -239,15 +351,44 @@
     },
     {
       "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1"
+      },
+      "clock": 0,
       "disagreement": null,
-      "encodable": false,
+      "encodable": true,
       "expect": {
         "valid": true
       },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "pollConfig": 0,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
       "name": "ZKPoll/createPoll/valid",
       "net": "pflow/ZKPoll",
-      "transition": "createPoll",
-      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {},
+          "name": "PollCreated"
+        },
+        "log": null,
+        "marking": {
+          "nullifiers": {},
+          "owner": "0x00000000000000000000000000000000000000a1",
+          "pollConfig": 1,
+          "registrySlots": 0,
+          "tallies": {},
+          "voterRegistry": {}
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "createPoll"
     },
     {
       "agrees": true,
@@ -265,7 +406,7 @@
       },
       "marking_in": {
         "nullifiers": {},
-        "owner": "0x0000000000000000000000000000000000000000",
+        "owner": "0x00000000000000000000000000000000000000a1",
         "pollConfig": 0,
         "registrySlots": 0,
         "tallies": {},
@@ -276,39 +417,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
-        "marking": null,
-        "result": "OwnableUnauthorizedAccount"
-      },
-      "recomputed": {},
-      "transition": "createPoll"
-    },
-    {
-      "agrees": true,
-      "bindings": {
-        "caller": "0x00000000000000000000000000000000000000a1"
-      },
-      "clock": 0,
-      "disagreement": null,
-      "encodable": true,
-      "expect": {
-        "at": "createPoll",
-        "error": "OwnableUnauthorizedAccount",
-        "valid": false,
-        "violation": "unauthorized"
-      },
-      "marking_in": {
-        "nullifiers": {},
-        "owner": "0x0000000000000000000000000000000000000000",
-        "pollConfig": 0,
-        "registrySlots": 0,
-        "tallies": {},
-        "voterRegistry": {}
-      },
-      "name": "ZKPoll/createPoll/caller-admin",
-      "net": "pflow/ZKPoll",
-      "predicted": {
-        "emitted": [],
-        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -331,7 +448,7 @@
       },
       "marking_in": {
         "nullifiers": {},
-        "owner": "0x0000000000000000000000000000000000000000",
+        "owner": "0x00000000000000000000000000000000000000a1",
         "pollConfig": 0,
         "registrySlots": 0,
         "tallies": {},
@@ -342,6 +459,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -380,6 +506,7 @@
           },
           "name": "VoterRegistered"
         },
+        "log": null,
         "marking": {
           "nullifiers": {},
           "owner": "0x00000000000000000000000000000000000000a1",
@@ -424,6 +551,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -459,6 +595,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -501,6 +646,7 @@
           },
           "name": "VoteCast"
         },
+        "log": null,
         "marking": {
           "nullifiers": {
             "0": true
@@ -531,8 +677,9 @@
       },
       "name": "ZKPoll/castVote/without-proofValid",
       "net": "pflow/ZKPoll",
+      "not_a_call": "missing_binding",
       "transition": "castVote",
-      "why": "declared binding proofValid is missing (the program computes it)"
+      "why": "not a call: missing_binding"
     },
     {
       "agrees": true,
@@ -566,23 +713,61 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              4
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
         "marking": null,
-        "result": "CastVoteGuard4"
+        "result": "PflowGuardFalse"
       },
       "recomputed": {},
       "transition": "castVote"
     },
     {
       "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1"
+      },
+      "clock": 0,
       "disagreement": null,
-      "encodable": false,
+      "encodable": true,
       "expect": {
         "valid": true
       },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "pollConfig": 1,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
       "name": "ZKPoll/closePoll/valid",
       "net": "pflow/ZKPoll",
-      "transition": "closePoll",
-      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+      "predicted": {
+        "emitted": [],
+        "event": {
+          "fields": {},
+          "name": "PollClosed"
+        },
+        "log": null,
+        "marking": {
+          "nullifiers": {},
+          "owner": "0x00000000000000000000000000000000000000a1",
+          "pollConfig": 2,
+          "registrySlots": 0,
+          "tallies": {},
+          "voterRegistry": {}
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "closePoll"
     },
     {
       "agrees": true,
@@ -600,7 +785,7 @@
       },
       "marking_in": {
         "nullifiers": {},
-        "owner": "0x0000000000000000000000000000000000000000",
+        "owner": "0x00000000000000000000000000000000000000a1",
         "pollConfig": 1,
         "registrySlots": 0,
         "tallies": {},
@@ -611,39 +796,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
-        "marking": null,
-        "result": "OwnableUnauthorizedAccount"
-      },
-      "recomputed": {},
-      "transition": "closePoll"
-    },
-    {
-      "agrees": true,
-      "bindings": {
-        "caller": "0x00000000000000000000000000000000000000a1"
-      },
-      "clock": 0,
-      "disagreement": null,
-      "encodable": true,
-      "expect": {
-        "at": "closePoll",
-        "error": "OwnableUnauthorizedAccount",
-        "valid": false,
-        "violation": "unauthorized"
-      },
-      "marking_in": {
-        "nullifiers": {},
-        "owner": "0x0000000000000000000000000000000000000000",
-        "pollConfig": 1,
-        "registrySlots": 0,
-        "tallies": {},
-        "voterRegistry": {}
-      },
-      "name": "ZKPoll/closePoll/caller-admin",
-      "net": "pflow/ZKPoll",
-      "predicted": {
-        "emitted": [],
-        "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x000000000000000000000000000000000000dead"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -666,7 +827,7 @@
       },
       "marking_in": {
         "nullifiers": {},
-        "owner": "0x0000000000000000000000000000000000000000",
+        "owner": "0x00000000000000000000000000000000000000a1",
         "pollConfig": 1,
         "registrySlots": 0,
         "tallies": {},
@@ -677,6 +838,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000a2"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -685,17 +855,44 @@
     },
     {
       "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2"
+      },
+      "clock": 0,
       "disagreement": null,
-      "encodable": false,
+      "encodable": true,
       "expect": {
-        "at": "closePoll",
+        "at": "createPoll",
         "valid": false,
         "violation": "guard_false"
       },
-      "name": "ZKPoll/closePoll/guard_false",
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x00000000000000000000000000000000000000a2",
+        "pollConfig": 2,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
+      "name": "ZKPoll/createPoll/guard_false",
       "net": "pflow/ZKPoll",
-      "transition": "closePoll",
-      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+      "predicted": {
+        "emitted": [],
+        "event": null,
+        "log": {
+          "args": [
+            [
+              "u64",
+              1
+            ]
+          ],
+          "error": "PflowGuardFalse"
+        },
+        "marking": null,
+        "result": "PflowGuardFalse"
+      },
+      "recomputed": {},
+      "transition": "createPoll"
     },
     {
       "agrees": true,
@@ -725,6 +922,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x0000000000000000000000000000000000000000"
+            ]
+          ],
+          "error": "OwnableInvalidOwner"
+        },
         "marking": null,
         "result": "OwnableInvalidOwner"
       },
@@ -761,8 +967,9 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": null,
         "marking": null,
-        "result": "NotEnabled"
+        "result": "PflowInsufficientTokens"
       },
       "recomputed": {},
       "transition": "castVote"
@@ -794,6 +1001,15 @@
       "predicted": {
         "emitted": [],
         "event": null,
+        "log": {
+          "args": [
+            [
+              "pubkey",
+              "0x00000000000000000000000000000000000000b0"
+            ]
+          ],
+          "error": "OwnableUnauthorizedAccount"
+        },
         "marking": null,
         "result": "OwnableUnauthorizedAccount"
       },
@@ -801,6 +1017,6 @@
       "transition": "renounceOwnership"
     }
   ],
-  "suite": "pflow-cel/conformance.json@3",
-  "vectors_sha256": "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418"
+  "suite": "pflow-cel/conformance.json@4",
+  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4"
 }

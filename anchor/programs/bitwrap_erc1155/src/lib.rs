@@ -42,8 +42,8 @@ pub mod bitwrap_erc1155 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(id <= rt::MAX, PflowError::MalformedBindings);
-        require!(amount <= rt::MAX, PflowError::MalformedBindings);
+        require!(id <= rt::MAX, PflowError::PflowMalformedBindings);
+        require!(amount <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_balances_id_from_0 = (id).to_le_bytes();
         let kb_balances_id_from_1 = from;
         // entry 0: balances[id][from]
@@ -65,10 +65,10 @@ pub mod bitwrap_erc1155 {
         // guard clause 2: ((caller == from) || operators[from][caller])
         let g2: Option<bool> = rt::or(Some(caller == from), Some(s_operators_from_caller));
         if g1 == Some(false) || g2 == Some(false) {
-            require!(g1 == Some(true), PflowError::SafeTransferFromGuard1);
-            require!(g2 == Some(true), PflowError::SafeTransferFromGuard2);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
+            if g2 != Some(true) { msg!("PflowGuardFalse({})", 2); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
+        require!(g1.is_some() && g2.is_some(), PflowError::PflowGuardError);
         // input arc balances[id][from]
         {
             let mut e = rt::load::<BalancesEntry>(&ctx.accounts.balances_id_from, program_id)?;
@@ -83,7 +83,7 @@ pub mod bitwrap_erc1155 {
         }
         rt::close_if_zero(&ctx.accounts.balances_id_from, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.balances_id_to, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(SafeTransferFromEvent { seq: ctx.accounts.marking.event_sequence, caller, from, to, id, amount });
         Ok(())
     }
@@ -93,8 +93,8 @@ pub mod bitwrap_erc1155 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(id <= rt::MAX, PflowError::MalformedBindings);
-        require!(amount <= rt::MAX, PflowError::MalformedBindings);
+        require!(id <= rt::MAX, PflowError::PflowMalformedBindings);
+        require!(amount <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_balances_id_from_0 = (id).to_le_bytes();
         let kb_balances_id_from_1 = from;
         // entry 0: balances[id][from]
@@ -113,9 +113,9 @@ pub mod bitwrap_erc1155 {
         // guard clause 1: ((caller == from) || operators[from][caller])
         let g1: Option<bool> = rt::or(Some(caller == from), Some(s_operators_from_caller));
         if g1 == Some(false) {
-            require!(g1 == Some(true), PflowError::SafeBatchTransferFromGuard1);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some(), PflowError::GuardError);
+        require!(g1.is_some(), PflowError::PflowGuardError);
         // input arc balances[id][from]
         {
             let mut e = rt::load::<BalancesEntry>(&ctx.accounts.balances_id_from, program_id)?;
@@ -130,7 +130,7 @@ pub mod bitwrap_erc1155 {
         }
         rt::close_if_zero(&ctx.accounts.balances_id_from, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.balances_id_to, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(SafeBatchTransferFromEvent { seq: ctx.accounts.marking.event_sequence, caller, from, to, id, amount });
         Ok(())
     }
@@ -152,7 +152,7 @@ pub mod bitwrap_erc1155 {
             rt::store(&ctx.accounts.operators_owner_operator, &e, seeds_operators_owner_operator, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.operators_owner_operator, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(SetApprovalForAllEvent { seq: ctx.accounts.marking.event_sequence, caller, owner, operator, is_approved });
         Ok(())
     }
@@ -162,8 +162,8 @@ pub mod bitwrap_erc1155 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(id <= rt::MAX, PflowError::MalformedBindings);
-        require!(amount <= rt::MAX, PflowError::MalformedBindings);
+        require!(id <= rt::MAX, PflowError::PflowMalformedBindings);
+        require!(amount <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_balances_id_to_0 = (id).to_le_bytes();
         let kb_balances_id_to_1 = to;
         // entry 0: balances[id][to]
@@ -176,7 +176,7 @@ pub mod bitwrap_erc1155 {
             rt::store(&ctx.accounts.balances_id_to, &e, seeds_balances_id_to, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.balances_id_to, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(MintEvent { seq: ctx.accounts.marking.event_sequence, caller, to, id, amount });
         Ok(())
     }
@@ -186,8 +186,8 @@ pub mod bitwrap_erc1155 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(id <= rt::MAX, PflowError::MalformedBindings);
-        require!(amount <= rt::MAX, PflowError::MalformedBindings);
+        require!(id <= rt::MAX, PflowError::PflowMalformedBindings);
+        require!(amount <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_balances_id_to_0 = (id).to_le_bytes();
         let kb_balances_id_to_1 = to;
         // entry 0: balances[id][to]
@@ -200,7 +200,7 @@ pub mod bitwrap_erc1155 {
             rt::store(&ctx.accounts.balances_id_to, &e, seeds_balances_id_to, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.balances_id_to, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(MintBatchEvent { seq: ctx.accounts.marking.event_sequence, caller, to, id, amount });
         Ok(())
     }
@@ -210,8 +210,8 @@ pub mod bitwrap_erc1155 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(id <= rt::MAX, PflowError::MalformedBindings);
-        require!(amount <= rt::MAX, PflowError::MalformedBindings);
+        require!(id <= rt::MAX, PflowError::PflowMalformedBindings);
+        require!(amount <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_balances_id_from_0 = (id).to_le_bytes();
         let kb_balances_id_from_1 = from;
         // entry 0: balances[id][from]
@@ -228,10 +228,10 @@ pub mod bitwrap_erc1155 {
         // guard clause 2: ((caller == from) || operators[from][caller])
         let g2: Option<bool> = rt::or(Some(caller == from), Some(s_operators_from_caller));
         if g1 == Some(false) || g2 == Some(false) {
-            require!(g1 == Some(true), PflowError::BurnGuard1);
-            require!(g2 == Some(true), PflowError::BurnGuard2);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
+            if g2 != Some(true) { msg!("PflowGuardFalse({})", 2); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
+        require!(g1.is_some() && g2.is_some(), PflowError::PflowGuardError);
         // input arc balances[id][from]
         {
             let mut e = rt::load::<BalancesEntry>(&ctx.accounts.balances_id_from, program_id)?;
@@ -239,7 +239,7 @@ pub mod bitwrap_erc1155 {
             rt::store(&ctx.accounts.balances_id_from, &e, seeds_balances_id_from, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.balances_id_from, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(BurnEvent { seq: ctx.accounts.marking.event_sequence, caller, from, id, amount });
         Ok(())
     }
@@ -249,8 +249,8 @@ pub mod bitwrap_erc1155 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(id <= rt::MAX, PflowError::MalformedBindings);
-        require!(amount <= rt::MAX, PflowError::MalformedBindings);
+        require!(id <= rt::MAX, PflowError::PflowMalformedBindings);
+        require!(amount <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_balances_id_from_0 = (id).to_le_bytes();
         let kb_balances_id_from_1 = from;
         // entry 0: balances[id][from]
@@ -264,9 +264,9 @@ pub mod bitwrap_erc1155 {
         // guard clause 1: ((caller == from) || operators[from][caller])
         let g1: Option<bool> = rt::or(Some(caller == from), Some(s_operators_from_caller));
         if g1 == Some(false) {
-            require!(g1 == Some(true), PflowError::BurnBatchGuard1);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some(), PflowError::GuardError);
+        require!(g1.is_some(), PflowError::PflowGuardError);
         // input arc balances[id][from]
         {
             let mut e = rt::load::<BalancesEntry>(&ctx.accounts.balances_id_from, program_id)?;
@@ -274,7 +274,7 @@ pub mod bitwrap_erc1155 {
             rt::store(&ctx.accounts.balances_id_from, &e, seeds_balances_id_from, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.balances_id_from, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(BurnBatchEvent { seq: ctx.accounts.marking.event_sequence, caller, from, id, amount });
         Ok(())
     }
@@ -501,32 +501,24 @@ pub struct BurnBatchEvent {
 
 #[error_code]
 pub enum PflowError {
-    #[msg("transition not enabled by the marking")]
-    NotEnabled,
+    #[msg("an input or read arc's place holds fewer tokens than its weight")]
+    PflowInsufficientTokens,
+    #[msg("an inhibitor arc's place holds its weight or more")]
+    PflowInhibited,
     #[msg("a token place would exceed its capacity")]
-    CapacityExceeded,
+    PflowCapacityExceeded,
     #[msg("a place would go below zero")]
-    Underflow,
+    PflowUnderflow,
     #[msg("a place would exceed int64")]
-    Overflow,
+    PflowOverflow,
     #[msg("account does not match its PDA seeds, owner or argument")]
     WrongAccount,
     #[msg("an argument is outside int64, or batch arrays differ in length")]
-    MalformedBindings,
+    PflowMalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
-    GuardError,
+    PflowGuardError,
+    #[msg("a guard clause the standard names no error for is false (the program logs PflowGuardFalse(<clause>))")]
+    PflowGuardFalse,
     #[msg("a genesis string is longer than the Metadata account holds")]
     StringTooLong,
-    #[msg("(balances[id][from] >= amount)")]
-    SafeTransferFromGuard1,
-    #[msg("((caller == from) || operators[from][caller])")]
-    SafeTransferFromGuard2,
-    #[msg("((caller == from) || operators[from][caller])")]
-    SafeBatchTransferFromGuard1,
-    #[msg("(balances[id][from] >= amount)")]
-    BurnGuard1,
-    #[msg("((caller == from) || operators[from][caller])")]
-    BurnGuard2,
-    #[msg("((caller == from) || operators[from][caller])")]
-    BurnBatchGuard1,
 }

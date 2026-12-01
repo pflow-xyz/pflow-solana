@@ -50,21 +50,21 @@ pub mod pflow_zkpoll {
         let _ = (caller, program_id);
         // access: onlyOwner ((caller == owner))
         let access: Option<bool> = Some(caller == ctx.accounts.marking.owner);
-        require!(access != Some(false), PflowError::OwnableUnauthorizedAccount);
-        require!(access.is_some(), PflowError::GuardError);
+        if access == Some(false) { msg!("OwnableUnauthorizedAccount({})", caller); return err!(PflowError::OwnableUnauthorizedAccount); }
+        require!(access.is_some(), PflowError::PflowGuardError);
         // guard clause 1: (newOwner != address(0))
         let g1: Option<bool> = rt::not(Some(new_owner == Pubkey::default()));
         if g1 == Some(false) {
-            require!(g1 == Some(true), PflowError::OwnableInvalidOwner);
+            if g1 != Some(true) { msg!("OwnableInvalidOwner({})", Pubkey::default()); return err!(PflowError::OwnableInvalidOwner); }
         }
-        require!(g1.is_some(), PflowError::GuardError);
+        require!(g1.is_some(), PflowError::PflowGuardError);
         let ev_previous_owner: Pubkey = caller;
         let ev_new_owner: Pubkey = new_owner;
         // input arc owner
         ctx.accounts.marking.owner = Pubkey::default();
         // output arc owner
         ctx.accounts.marking.owner = new_owner;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(OwnershipTransferred { previous_owner: ev_previous_owner, new_owner: ev_new_owner });
         Ok(())
     }
@@ -77,13 +77,13 @@ pub mod pflow_zkpoll {
         let _ = (caller, program_id);
         // access: onlyOwner ((caller == owner))
         let access: Option<bool> = Some(caller == ctx.accounts.marking.owner);
-        require!(access != Some(false), PflowError::OwnableUnauthorizedAccount);
-        require!(access.is_some(), PflowError::GuardError);
+        if access == Some(false) { msg!("OwnableUnauthorizedAccount({})", caller); return err!(PflowError::OwnableUnauthorizedAccount); }
+        require!(access.is_some(), PflowError::PflowGuardError);
         let ev_previous_owner: Pubkey = caller;
         let ev_new_owner: Pubkey = Pubkey::default();
         // input arc owner
         ctx.accounts.marking.owner = Pubkey::default();
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(OwnershipTransferred { previous_owner: ev_previous_owner, new_owner: ev_new_owner });
         Ok(())
     }
@@ -96,17 +96,17 @@ pub mod pflow_zkpoll {
         let _ = (caller, program_id);
         // access: onlyOwner ((caller == owner))
         let access: Option<bool> = Some(caller == ctx.accounts.marking.owner);
-        require!(access != Some(false), PflowError::OwnableUnauthorizedAccount);
-        require!(access.is_some(), PflowError::GuardError);
+        if access == Some(false) { msg!("OwnableUnauthorizedAccount({})", caller); return err!(PflowError::OwnableUnauthorizedAccount); }
+        require!(access.is_some(), PflowError::PflowGuardError);
         // guard clause 1: (pollConfig == 0)
         let g1: Option<bool> = rt::eq(Some(ctx.accounts.marking.poll_config as i64), Some(0i64));
         if g1 == Some(false) {
-            require!(g1 == Some(true), PflowError::CreatePollGuard1);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some(), PflowError::GuardError);
+        require!(g1.is_some(), PflowError::PflowGuardError);
         // output arc pollConfig
         ctx.accounts.marking.poll_config = rt::credit(ctx.accounts.marking.poll_config, 1)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(PollCreated {  });
         Ok(())
     }
@@ -117,8 +117,8 @@ pub mod pflow_zkpoll {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(commitment <= rt::MAX, PflowError::MalformedBindings);
-        require!(weight <= rt::MAX, PflowError::MalformedBindings);
+        require!(commitment <= rt::MAX, PflowError::PflowMalformedBindings);
+        require!(weight <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_voter_registry_commitment_0 = (commitment).to_le_bytes();
         // entry 0: voterRegistry[commitment]
         let bump_voter_registry_commitment = rt::check_pda(&ctx.accounts.voter_registry_commitment, &[VOTER_REGISTRY_SEED, kb_voter_registry_commitment_0.as_ref()], program_id)?;
@@ -126,8 +126,8 @@ pub mod pflow_zkpoll {
         let s_voter_registry_commitment: u64 = rt::load::<VoterRegistryEntry>(&ctx.accounts.voter_registry_commitment, program_id)?.value;
         // access: onlyOwner ((caller == owner))
         let access: Option<bool> = Some(caller == ctx.accounts.marking.owner);
-        require!(access != Some(false), PflowError::OwnableUnauthorizedAccount);
-        require!(access.is_some(), PflowError::GuardError);
+        if access == Some(false) { msg!("OwnableUnauthorizedAccount({})", caller); return err!(PflowError::OwnableUnauthorizedAccount); }
+        require!(access.is_some(), PflowError::PflowGuardError);
         // guard clause 1: (pollConfig == 0)
         let g1: Option<bool> = rt::eq(Some(ctx.accounts.marking.poll_config as i64), Some(0i64));
         // guard clause 2: (weight > 0)
@@ -135,11 +135,11 @@ pub mod pflow_zkpoll {
         // guard clause 3: (voterRegistry[commitment] == 0)
         let g3: Option<bool> = rt::eq(Some(s_voter_registry_commitment as i64), Some(0i64));
         if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) {
-            require!(g1 == Some(true), PflowError::RegisterVoterGuard1);
-            require!(g2 == Some(true), PflowError::RegisterVoterGuard2);
-            require!(g3 == Some(true), PflowError::RegisterVoterGuard3);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
+            if g2 != Some(true) { msg!("PflowGuardFalse({})", 2); return err!(PflowError::PflowGuardFalse); }
+            if g3 != Some(true) { msg!("PflowGuardFalse({})", 3); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some() && g2.is_some() && g3.is_some(), PflowError::GuardError);
+        require!(g1.is_some() && g2.is_some() && g3.is_some(), PflowError::PflowGuardError);
         let ev_commitment: u64 = Some(commitment as i64).unwrap_or(0) as u64;
         let ev_weight: u64 = Some(weight as i64).unwrap_or(0) as u64;
         ctx.accounts.marking.registry_slots = rt::credit(ctx.accounts.marking.registry_slots, 1)?;
@@ -150,7 +150,7 @@ pub mod pflow_zkpoll {
             rt::store(&ctx.accounts.voter_registry_commitment, &e, seeds_voter_registry_commitment, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.voter_registry_commitment, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(VoterRegistered { commitment: ev_commitment, weight: ev_weight });
         Ok(())
     }
@@ -160,9 +160,9 @@ pub mod pflow_zkpoll {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(choice <= rt::MAX, PflowError::MalformedBindings);
-        require!(nullifier <= rt::MAX, PflowError::MalformedBindings);
-        require!(weight <= rt::MAX, PflowError::MalformedBindings);
+        require!(choice <= rt::MAX, PflowError::PflowMalformedBindings);
+        require!(nullifier <= rt::MAX, PflowError::PflowMalformedBindings);
+        require!(weight <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_nullifiers_nullifier_0 = (nullifier).to_le_bytes();
         // entry 0: nullifiers[nullifier]
         let bump_nullifiers_nullifier = rt::check_pda(&ctx.accounts.nullifiers_nullifier, &[NULLIFIERS_SEED, kb_nullifiers_nullifier_0.as_ref()], program_id)?;
@@ -173,7 +173,7 @@ pub mod pflow_zkpoll {
         let bump_tallies_choice = rt::check_pda(&ctx.accounts.tallies_choice, &[TALLIES_SEED, kb_tallies_choice_0.as_ref()], program_id)?;
         let seeds_tallies_choice: &[&[u8]] = &[TALLIES_SEED, kb_tallies_choice_0.as_ref(), &[bump_tallies_choice]];
         // input from registrySlots (weight 1)
-        require!(ctx.accounts.marking.registry_slots >= 1, PflowError::NotEnabled);
+        require!(ctx.accounts.marking.registry_slots >= 1, PflowError::PflowInsufficientTokens);
         // binding proofValid: Groth16 verify(proof, public inputs [registry root, nullifier, choice, weight]): the voter holds a registered commitment of this weight, and the nullifier is derived from it
         let b_proof_valid: bool = rt::stub_verify(&proof);
         // guard clause 1: (pollConfig == 1)
@@ -185,12 +185,12 @@ pub mod pflow_zkpoll {
         // guard clause 4: proofValid
         let g4: Option<bool> = Some(b_proof_valid);
         if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) {
-            require!(g1 == Some(true), PflowError::CastVoteGuard1);
-            require!(g2 == Some(true), PflowError::CastVoteGuard2);
-            require!(g3 == Some(true), PflowError::CastVoteGuard3);
-            require!(g4 == Some(true), PflowError::CastVoteGuard4);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
+            if g2 != Some(true) { msg!("PflowGuardFalse({})", 2); return err!(PflowError::PflowGuardFalse); }
+            if g3 != Some(true) { msg!("PflowGuardFalse({})", 3); return err!(PflowError::PflowGuardFalse); }
+            if g4 != Some(true) { msg!("PflowGuardFalse({})", 4); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some(), PflowError::GuardError);
+        require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some(), PflowError::PflowGuardError);
         let ev_nullifier: u64 = Some(nullifier as i64).unwrap_or(0) as u64;
         let ev_choice: u64 = Some(choice as i64).unwrap_or(0) as u64;
         ctx.accounts.marking.registry_slots = rt::debit(ctx.accounts.marking.registry_slots, 1)?;
@@ -208,7 +208,7 @@ pub mod pflow_zkpoll {
         }
         rt::close_if_zero(&ctx.accounts.nullifiers_nullifier, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.tallies_choice, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(VoteCast { nullifier: ev_nullifier, choice: ev_choice });
         Ok(())
     }
@@ -221,17 +221,17 @@ pub mod pflow_zkpoll {
         let _ = (caller, program_id);
         // access: onlyOwner ((caller == owner))
         let access: Option<bool> = Some(caller == ctx.accounts.marking.owner);
-        require!(access != Some(false), PflowError::OwnableUnauthorizedAccount);
-        require!(access.is_some(), PflowError::GuardError);
+        if access == Some(false) { msg!("OwnableUnauthorizedAccount({})", caller); return err!(PflowError::OwnableUnauthorizedAccount); }
+        require!(access.is_some(), PflowError::PflowGuardError);
         // guard clause 1: (pollConfig == 1)
         let g1: Option<bool> = rt::eq(Some(ctx.accounts.marking.poll_config as i64), Some(1i64));
         if g1 == Some(false) {
-            require!(g1 == Some(true), PflowError::ClosePollGuard1);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some(), PflowError::GuardError);
+        require!(g1.is_some(), PflowError::PflowGuardError);
         // output arc pollConfig
         ctx.accounts.marking.poll_config = rt::credit(ctx.accounts.marking.poll_config, 1)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(PollClosed {  });
         Ok(())
     }
@@ -381,42 +381,28 @@ pub struct PollClosed {
 
 #[error_code]
 pub enum PflowError {
-    #[msg("transition not enabled by the marking")]
-    NotEnabled,
+    #[msg("an input or read arc's place holds fewer tokens than its weight")]
+    PflowInsufficientTokens,
+    #[msg("an inhibitor arc's place holds its weight or more")]
+    PflowInhibited,
     #[msg("a token place would exceed its capacity")]
-    CapacityExceeded,
+    PflowCapacityExceeded,
     #[msg("a place would go below zero")]
-    Underflow,
+    PflowUnderflow,
     #[msg("a place would exceed int64")]
-    Overflow,
+    PflowOverflow,
     #[msg("account does not match its PDA seeds, owner or argument")]
     WrongAccount,
     #[msg("an argument is outside int64, or batch arrays differ in length")]
-    MalformedBindings,
+    PflowMalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
-    GuardError,
+    PflowGuardError,
+    #[msg("a guard clause the standard names no error for is false (the program logs PflowGuardFalse(<clause>))")]
+    PflowGuardFalse,
     #[msg("a genesis string is longer than the Metadata account holds")]
     StringTooLong,
     #[msg("OwnableUnauthorizedAccount(address)")]
     OwnableUnauthorizedAccount,
     #[msg("OwnableInvalidOwner(address)")]
     OwnableInvalidOwner,
-    #[msg("(pollConfig == 0)")]
-    CreatePollGuard1,
-    #[msg("(pollConfig == 0)")]
-    RegisterVoterGuard1,
-    #[msg("(weight > 0)")]
-    RegisterVoterGuard2,
-    #[msg("(voterRegistry[commitment] == 0)")]
-    RegisterVoterGuard3,
-    #[msg("(pollConfig == 1)")]
-    CastVoteGuard1,
-    #[msg("(!nullifiers[nullifier])")]
-    CastVoteGuard2,
-    #[msg("(weight > 0)")]
-    CastVoteGuard3,
-    #[msg("proofValid")]
-    CastVoteGuard4,
-    #[msg("(pollConfig == 1)")]
-    ClosePollGuard1,
 }

@@ -44,7 +44,7 @@ pub mod pflow_erc20 {
             md.name = name.clone();
             require!(symbol.len() <= MAX_STRING, PflowError::StringTooLong);
             md.symbol = symbol.clone();
-            require!(decimals <= u8::MAX as u64, PflowError::MalformedBindings);
+            require!(decimals <= u8::MAX as u64, PflowError::PflowMalformedBindings);
             md.decimals = decimals;
         }
         {
@@ -92,14 +92,14 @@ pub mod pflow_erc20 {
         let s_roles_role_admin_role_caller: bool = rt::load::<RolesEntry>(&ctx.accounts.roles_role_admin_role_caller, program_id)?.value;
         // access: onlyRole (roles[roleAdmin[role]][caller])
         let access: Option<bool> = Some(s_roles_role_admin_role_caller);
-        require!(access != Some(false), PflowError::AccessControlUnauthorizedAccount);
-        require!(access.is_some(), PflowError::GuardError);
+        if access == Some(false) { msg!("AccessControlUnauthorizedAccount({}, {})", caller, rt::hex(&s_role_admin_role)); return err!(PflowError::AccessControlUnauthorizedAccount); }
+        require!(access.is_some(), PflowError::PflowGuardError);
         // guard clause 1: (!roles[role][account])
         let g1: Option<bool> = rt::not(Some(s_roles_role_account));
         if g1 == Some(false) {
-            require!(g1 == Some(true), PflowError::GrantRoleGuard1);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some(), PflowError::GuardError);
+        require!(g1.is_some(), PflowError::PflowGuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = account;
         let ev_sender: Pubkey = caller;
@@ -110,7 +110,7 @@ pub mod pflow_erc20 {
             rt::store(&ctx.accounts.roles_role_account, &e, seeds_roles_role_account, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.roles_role_account, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(RoleGranted { role: ev_role, account: ev_account, sender: ev_sender });
         Ok(())
     }
@@ -138,14 +138,14 @@ pub mod pflow_erc20 {
         let s_roles_role_admin_role_caller: bool = rt::load::<RolesEntry>(&ctx.accounts.roles_role_admin_role_caller, program_id)?.value;
         // access: onlyRole (roles[roleAdmin[role]][caller])
         let access: Option<bool> = Some(s_roles_role_admin_role_caller);
-        require!(access != Some(false), PflowError::AccessControlUnauthorizedAccount);
-        require!(access.is_some(), PflowError::GuardError);
+        if access == Some(false) { msg!("AccessControlUnauthorizedAccount({}, {})", caller, rt::hex(&s_role_admin_role)); return err!(PflowError::AccessControlUnauthorizedAccount); }
+        require!(access.is_some(), PflowError::PflowGuardError);
         // guard clause 1: roles[role][account]
         let g1: Option<bool> = Some(s_roles_role_account);
         if g1 == Some(false) {
-            require!(g1 == Some(true), PflowError::RevokeRoleGuard1);
+            if g1 != Some(true) { msg!("PflowGuardFalse({})", 1); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some(), PflowError::GuardError);
+        require!(g1.is_some(), PflowError::PflowGuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = account;
         let ev_sender: Pubkey = caller;
@@ -156,7 +156,7 @@ pub mod pflow_erc20 {
             rt::store(&ctx.accounts.roles_role_account, &e, seeds_roles_role_account, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.roles_role_account, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(RoleRevoked { role: ev_role, account: ev_account, sender: ev_sender });
         Ok(())
     }
@@ -177,10 +177,10 @@ pub mod pflow_erc20 {
         // guard clause 2: roles[role][callerConfirmation]
         let g2: Option<bool> = Some(s_roles_role_caller_confirmation);
         if g1 == Some(false) || g2 == Some(false) {
-            require!(g1 == Some(true), PflowError::AccessControlBadConfirmation);
-            require!(g2 == Some(true), PflowError::RenounceRoleGuard2);
+            if g1 != Some(true) { msg!("AccessControlBadConfirmation()"); return err!(PflowError::AccessControlBadConfirmation); }
+            if g2 != Some(true) { msg!("PflowGuardFalse({})", 2); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
+        require!(g1.is_some() && g2.is_some(), PflowError::PflowGuardError);
         let ev_role: [u8; 32] = role;
         let ev_account: Pubkey = caller_confirmation;
         let ev_sender: Pubkey = caller;
@@ -191,7 +191,7 @@ pub mod pflow_erc20 {
             rt::store(&ctx.accounts.roles_role_caller_confirmation, &e, seeds_roles_role_caller_confirmation, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.roles_role_caller_confirmation, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(RoleRevoked { role: ev_role, account: ev_account, sender: ev_sender });
         Ok(())
     }
@@ -201,7 +201,7 @@ pub mod pflow_erc20 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(value <= rt::MAX, PflowError::MalformedBindings);
+        require!(value <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_balances_caller_0 = caller;
         // entry 0: balances[caller]
         let bump_balances_caller = rt::check_pda(&ctx.accounts.balances_caller, &[BALANCES_SEED, kb_balances_caller_0.as_ref()], program_id)?;
@@ -216,10 +216,10 @@ pub mod pflow_erc20 {
         // guard clause 2: (balances[caller] >= value)
         let g2: Option<bool> = rt::ge(Some(s_balances_caller as i64), Some(value as i64));
         if g1 == Some(false) || g2 == Some(false) {
-            require!(g1 == Some(true), PflowError::ERC20InvalidReceiver);
-            require!(g2 == Some(true), PflowError::ERC20InsufficientBalance);
+            if g1 != Some(true) { msg!("ERC20InvalidReceiver({})", to); return err!(PflowError::ERC20InvalidReceiver); }
+            if g2 != Some(true) { msg!("ERC20InsufficientBalance({}, {}, {})", caller, s_balances_caller, value); return err!(PflowError::ERC20InsufficientBalance); }
         }
-        require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
+        require!(g1.is_some() && g2.is_some(), PflowError::PflowGuardError);
         let ev_from: Pubkey = caller;
         let ev_to: Pubkey = to;
         let ev_value: u64 = Some(value as i64).unwrap_or(0) as u64;
@@ -237,7 +237,7 @@ pub mod pflow_erc20 {
         }
         rt::close_if_zero(&ctx.accounts.balances_caller, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.balances_to, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(Transfer { from: ev_from, to: ev_to, value: ev_value });
         Ok(())
     }
@@ -247,8 +247,8 @@ pub mod pflow_erc20 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(value <= rt::MAX, PflowError::MalformedBindings);
-        require!(current <= rt::MAX, PflowError::MalformedBindings);
+        require!(value <= rt::MAX, PflowError::PflowMalformedBindings);
+        require!(current <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_allowances_caller_spender_0 = caller;
         let kb_allowances_caller_spender_1 = spender;
         // entry 0: allowances[caller][spender]
@@ -260,10 +260,10 @@ pub mod pflow_erc20 {
         // guard clause 2: (current == allowances[caller][spender])
         let g2: Option<bool> = rt::eq(Some(current as i64), Some(s_allowances_caller_spender as i64));
         if g1 == Some(false) || g2 == Some(false) {
-            require!(g1 == Some(true), PflowError::ERC20InvalidSpender);
-            require!(g2 == Some(true), PflowError::ApproveGuard2);
+            if g1 != Some(true) { msg!("ERC20InvalidSpender({})", spender); return err!(PflowError::ERC20InvalidSpender); }
+            if g2 != Some(true) { msg!("PflowGuardFalse({})", 2); return err!(PflowError::PflowGuardFalse); }
         }
-        require!(g1.is_some() && g2.is_some(), PflowError::GuardError);
+        require!(g1.is_some() && g2.is_some(), PflowError::PflowGuardError);
         let ev_owner: Pubkey = caller;
         let ev_spender: Pubkey = spender;
         let ev_value: u64 = Some(value as i64).unwrap_or(0) as u64;
@@ -280,7 +280,7 @@ pub mod pflow_erc20 {
             rt::store(&ctx.accounts.allowances_caller_spender, &e, seeds_allowances_caller_spender, &ctx.accounts.caller, program_id)?;
         }
         rt::close_if_zero(&ctx.accounts.allowances_caller_spender, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(Approval { owner: ev_owner, spender: ev_spender, value: ev_value });
         Ok(())
     }
@@ -290,7 +290,7 @@ pub mod pflow_erc20 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(value <= rt::MAX, PflowError::MalformedBindings);
+        require!(value <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_allowances_from_caller_0 = from;
         let kb_allowances_from_caller_1 = caller;
         // entry 0: allowances[from][caller]
@@ -315,12 +315,12 @@ pub mod pflow_erc20 {
         // guard clause 4: (balances[from] >= value)
         let g4: Option<bool> = rt::ge(Some(s_balances_from as i64), Some(value as i64));
         if g1 == Some(false) || g2 == Some(false) || g3 == Some(false) || g4 == Some(false) {
-            require!(g1 == Some(true), PflowError::ERC20InsufficientAllowance);
-            require!(g2 == Some(true), PflowError::ERC20InvalidApprover);
-            require!(g3 == Some(true), PflowError::ERC20InvalidReceiver);
-            require!(g4 == Some(true), PflowError::ERC20InsufficientBalance);
+            if g1 != Some(true) { msg!("ERC20InsufficientAllowance({}, {}, {})", caller, s_allowances_from_caller, value); return err!(PflowError::ERC20InsufficientAllowance); }
+            if g2 != Some(true) { msg!("ERC20InvalidApprover({})", from); return err!(PflowError::ERC20InvalidApprover); }
+            if g3 != Some(true) { msg!("ERC20InvalidReceiver({})", to); return err!(PflowError::ERC20InvalidReceiver); }
+            if g4 != Some(true) { msg!("ERC20InsufficientBalance({}, {}, {})", from, s_balances_from, value); return err!(PflowError::ERC20InsufficientBalance); }
         }
-        require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some(), PflowError::GuardError);
+        require!(g1.is_some() && g2.is_some() && g3.is_some() && g4.is_some(), PflowError::PflowGuardError);
         let ev_from: Pubkey = from;
         let ev_to: Pubkey = to;
         let ev_value: u64 = Some(value as i64).unwrap_or(0) as u64;
@@ -345,7 +345,7 @@ pub mod pflow_erc20 {
         rt::close_if_zero(&ctx.accounts.allowances_from_caller, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.balances_from, &ctx.accounts.caller, program_id)?;
         rt::close_if_zero(&ctx.accounts.balances_to, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(Transfer { from: ev_from, to: ev_to, value: ev_value });
         Ok(())
     }
@@ -356,7 +356,7 @@ pub mod pflow_erc20 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(amount <= rt::MAX, PflowError::MalformedBindings);
+        require!(amount <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_balances_to_0 = to;
         // entry 0: balances[to]
         let bump_balances_to = rt::check_pda(&ctx.accounts.balances_to, &[BALANCES_SEED, kb_balances_to_0.as_ref()], program_id)?;
@@ -368,14 +368,14 @@ pub mod pflow_erc20 {
         let s_roles_r9f2df0fe_caller: bool = rt::load::<RolesEntry>(&ctx.accounts.roles_r9f2df0fe_caller, program_id)?.value;
         // access: onlyRole (roles["0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"][caller])
         let access: Option<bool> = Some(s_roles_r9f2df0fe_caller);
-        require!(access != Some(false), PflowError::AccessControlUnauthorizedAccount);
-        require!(access.is_some(), PflowError::GuardError);
+        if access == Some(false) { msg!("AccessControlUnauthorizedAccount({}, {})", caller, rt::hex(&[159u8, 45u8, 240u8, 254u8, 210u8, 199u8, 118u8, 72u8, 222u8, 88u8, 96u8, 164u8, 204u8, 80u8, 140u8, 208u8, 129u8, 140u8, 133u8, 184u8, 184u8, 161u8, 171u8, 76u8, 238u8, 239u8, 141u8, 152u8, 28u8, 137u8, 86u8, 166u8])); return err!(PflowError::AccessControlUnauthorizedAccount); }
+        require!(access.is_some(), PflowError::PflowGuardError);
         // guard clause 1: (to != address(0))
         let g1: Option<bool> = rt::not(Some(to == Pubkey::default()));
         if g1 == Some(false) {
-            require!(g1 == Some(true), PflowError::ERC20InvalidReceiver);
+            if g1 != Some(true) { msg!("ERC20InvalidReceiver({})", to); return err!(PflowError::ERC20InvalidReceiver); }
         }
-        require!(g1.is_some(), PflowError::GuardError);
+        require!(g1.is_some(), PflowError::PflowGuardError);
         let ev_from: Pubkey = Pubkey::default();
         let ev_to: Pubkey = to;
         let ev_value: u64 = Some(amount as i64).unwrap_or(0) as u64;
@@ -388,7 +388,7 @@ pub mod pflow_erc20 {
         // output arc totalSupply
         ctx.accounts.marking.total_supply = rt::credit(ctx.accounts.marking.total_supply, amount)?;
         rt::close_if_zero(&ctx.accounts.balances_to, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(Transfer { from: ev_from, to: ev_to, value: ev_value });
         Ok(())
     }
@@ -398,7 +398,7 @@ pub mod pflow_erc20 {
         let caller = ctx.accounts.caller.key();
         let program_id = ctx.program_id;
         let _ = (caller, program_id);
-        require!(value <= rt::MAX, PflowError::MalformedBindings);
+        require!(value <= rt::MAX, PflowError::PflowMalformedBindings);
         let kb_balances_caller_0 = caller;
         // entry 0: balances[caller]
         let bump_balances_caller = rt::check_pda(&ctx.accounts.balances_caller, &[BALANCES_SEED, kb_balances_caller_0.as_ref()], program_id)?;
@@ -407,9 +407,9 @@ pub mod pflow_erc20 {
         // guard clause 1: (balances[caller] >= value)
         let g1: Option<bool> = rt::ge(Some(s_balances_caller as i64), Some(value as i64));
         if g1 == Some(false) {
-            require!(g1 == Some(true), PflowError::ERC20InsufficientBalance);
+            if g1 != Some(true) { msg!("ERC20InsufficientBalance({}, {}, {})", caller, s_balances_caller, value); return err!(PflowError::ERC20InsufficientBalance); }
         }
-        require!(g1.is_some(), PflowError::GuardError);
+        require!(g1.is_some(), PflowError::PflowGuardError);
         let ev_from: Pubkey = caller;
         let ev_to: Pubkey = Pubkey::default();
         let ev_value: u64 = Some(value as i64).unwrap_or(0) as u64;
@@ -422,7 +422,7 @@ pub mod pflow_erc20 {
         // input arc totalSupply
         ctx.accounts.marking.total_supply = rt::debit(ctx.accounts.marking.total_supply, value)?;
         rt::close_if_zero(&ctx.accounts.balances_caller, &ctx.accounts.caller, program_id)?;
-        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::Overflow)?;
+        ctx.accounts.marking.event_sequence = ctx.accounts.marking.event_sequence.checked_add(1).ok_or(PflowError::PflowOverflow)?;
         emit!(Transfer { from: ev_from, to: ev_to, value: ev_value });
         Ok(())
     }
@@ -728,20 +728,24 @@ pub struct Approval {
 
 #[error_code]
 pub enum PflowError {
-    #[msg("transition not enabled by the marking")]
-    NotEnabled,
+    #[msg("an input or read arc's place holds fewer tokens than its weight")]
+    PflowInsufficientTokens,
+    #[msg("an inhibitor arc's place holds its weight or more")]
+    PflowInhibited,
     #[msg("a token place would exceed its capacity")]
-    CapacityExceeded,
+    PflowCapacityExceeded,
     #[msg("a place would go below zero")]
-    Underflow,
+    PflowUnderflow,
     #[msg("a place would exceed int64")]
-    Overflow,
+    PflowOverflow,
     #[msg("account does not match its PDA seeds, owner or argument")]
     WrongAccount,
     #[msg("an argument is outside int64, or batch arrays differ in length")]
-    MalformedBindings,
+    PflowMalformedBindings,
     #[msg("the guard has no value: an int64 overflow or a division by zero")]
-    GuardError,
+    PflowGuardError,
+    #[msg("a guard clause the standard names no error for is false (the program logs PflowGuardFalse(<clause>))")]
+    PflowGuardFalse,
     #[msg("a genesis string is longer than the Metadata account holds")]
     StringTooLong,
     #[msg("AccessControlUnauthorizedAccount(address,bytes32)")]
@@ -760,12 +764,4 @@ pub enum PflowError {
     ERC20InvalidApprover,
     #[msg("ERC20InsufficientAllowance(address,uint256,uint256)")]
     ERC20InsufficientAllowance,
-    #[msg("(!roles[role][account])")]
-    GrantRoleGuard1,
-    #[msg("roles[role][account]")]
-    RevokeRoleGuard1,
-    #[msg("roles[role][callerConfirmation]")]
-    RenounceRoleGuard2,
-    #[msg("(current == allowances[caller][spender])")]
-    ApproveGuard2,
 }

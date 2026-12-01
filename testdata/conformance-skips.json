@@ -1,28 +1,7 @@
 {
   "about": "Vectors from testdata/conformance.json that are not held to a program as agreeing, each with its reason. net_refused / guard_untranslatable: the generator refuses the vector's net; `refusal` is text its error must contain, and `make verify` fails once the net generates. disagreement: the program runs the vector and reaches a different verdict from the vector's; generation fails once they agree. Every other vector must be run by a program.",
-  "vectors_sha256": "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418",
+  "vectors_sha256": "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4",
   "skips": [
-    {
-      "vector": "Combined/vestSafeTransferFrom/receiverAccepted-false",
-      "net": "pflow/Combined",
-      "category": "disagreement",
-      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain.",
-      "detail": "the program would end ok (valid), the vector says guard_false with ERC721InvalidReceiver [recomputed receiverAccepted: vector false, chain true]"
-    },
-    {
-      "vector": "ERC4907/safeMint/receiverAccepted-false",
-      "net": "pflow/ERC4907",
-      "category": "disagreement",
-      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain.",
-      "detail": "the program would end ok (valid), the vector says guard_false with ERC721InvalidReceiver [recomputed receiverAccepted: vector false, chain true]"
-    },
-    {
-      "vector": "ERC1363/approveAndCall/valid",
-      "net": "pflow/ERC1363",
-      "category": "disagreement",
-      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain.",
-      "detail": "the program would end ERC1363InvalidSpender (guard_false), the vector says valid [recomputed spenderAccepted: vector true, chain false]"
-    },
     {
       "vector": "poll-register",
       "net": "bitwrap/ZKPoll",
