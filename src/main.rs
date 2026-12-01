@@ -7,6 +7,9 @@
 //! pflow-solana coverage
 //! ```
 //!
+//! `coverage` also accounts for pflow-cel's conformance vectors: which
+//! program runs each one, and which are skipped and why.
+//!
 //! `generate` writes every example (and any `--schema` file, a
 //! tokenmodel schema as JSON) into the workspace; `check` regenerates in
 //! memory and fails if anything on disk differs; `keys` writes the derived
@@ -121,7 +124,16 @@ fn main() -> ExitCode {
         },
         "coverage" => {
             print_coverage(&generated);
-            ExitCode::SUCCESS
+            match pflow_solana::conformance::audit() {
+                Ok(a) => {
+                    print_conformance(&a);
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("conformance vectors:\n{e}");
+                    ExitCode::FAILURE
+                }
+            }
         }
         _ => usage(),
     }
@@ -183,5 +195,26 @@ fn print_coverage(generated: &[Generated]) {
             };
             println!("  constraint {:<14} {}: {verdict}", c.id, c.expr);
         }
+    }
+}
+
+fn print_conformance(a: &pflow_solana::conformance::Audit) {
+    let run: usize = a.run.values().map(Vec::len).sum();
+    let skipped: usize = a.skipped.values().map(Vec::len).sum();
+    println!(
+        "pflow-cel conformance vectors ({}): {run} run, {skipped} skipped",
+        pflow_solana::conformance::VECTORS_SOURCE
+    );
+    for (program, names) in &a.run {
+        println!("  {program:<24} runs {}", names.len());
+    }
+    for ((category, reason), names) in &a.skipped {
+        println!("  skipped x{} ({category}): {reason}", names.len());
+    }
+    if !a.disagreements.is_empty() {
+        println!(
+            "  run, listed as disagreeing with pflow-cel: {}",
+            a.disagreements.join(", ")
+        );
     }
 }

@@ -297,3 +297,130 @@ fn a_literal_arc_value_is_a_constant_amount() {
         .iter()
         .any(|(n, _)| n == "amount"));
 }
+
+// ---- pflow-cel's conformance vectors ----
+
+use pflow_solana::conformance::{self, Category};
+
+#[test]
+fn conformance_vectors_are_pinned_by_sha256() {
+    assert_eq!(
+        conformance::sha256_hex(conformance::VECTORS.as_bytes()),
+        conformance::VECTORS_SHA256,
+        "testdata/conformance.json drifted from its pin"
+    );
+    conformance::vectors().unwrap();
+    conformance::skips().unwrap();
+}
+
+/// The vendored copy is byte for byte the one in pflow-rs at the rev
+/// `Cargo.toml` pins (found through cargo's checkout of that rev).
+#[test]
+fn conformance_vectors_are_pflow_rs_at_the_pinned_rev() {
+    let out = std::process::Command::new(env!("CARGO"))
+        .args(["metadata", "--format-version", "1"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("cargo metadata");
+    assert!(out.status.success(), "cargo metadata failed");
+    let meta: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    let tokenmodel = meta["packages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|p| p["name"] == "pflow-tokenmodel")
+        .expect("pflow-tokenmodel in the dependency graph");
+    let manifest = std::path::PathBuf::from(tokenmodel["manifest_path"].as_str().unwrap());
+    let theirs = manifest
+        .parent()
+        .unwrap()
+        .join("../pflow-cel/testdata/conformance.json");
+    let theirs = std::fs::read(&theirs).unwrap_or_else(|e| panic!("{}: {e}", theirs.display()));
+    assert_eq!(
+        conformance::sha256_hex(&theirs),
+        conformance::VECTORS_SHA256,
+        "pflow-rs at the pinned rev has different vectors: copy them to testdata/ and review"
+    );
+}
+
+/// Every vector is run by the program generated from its net, or listed in
+/// testdata/conformance-skips.json with a reason; every listed net is still
+/// refused, with the refusal the list names.
+#[test]
+fn every_conformance_vector_is_run_or_skipped() {
+    let audit = conformance::audit().unwrap_or_else(|e| panic!("{e}"));
+    let v = conformance::vectors().unwrap();
+    let total = v["firings"].as_array().unwrap().len();
+    let run: usize = audit.run.values().map(Vec::len).sum();
+    let skipped: usize = audit.skipped.values().map(Vec::len).sum();
+    assert_eq!(run + skipped, total);
+    // The nets this backend runs today.
+    let programs: Vec<&str> = audit.run.keys().map(String::as_str).collect();
+    assert_eq!(
+        programs,
+        vec!["bitwrap_erc721", "erc1155", "erc20", "erc721", "gate"]
+    );
+    // Each program's generated case file holds exactly its vectors.
+    for schema in examples::all() {
+        let g = pflow_solana::generate(&schema).unwrap();
+        let want = audit.run.get(&schema.name).cloned().unwrap_or_default();
+        let got: Vec<String> = g
+            .conformance_json
+            .map(|c| {
+                let c: serde_json::Value = serde_json::from_str(&c).unwrap();
+                c["cases"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|c| c["name"].as_str().unwrap().to_string())
+                    .collect()
+            })
+            .unwrap_or_default();
+        assert_eq!(got, want, "{}", schema.name);
+    }
+    // Only disagreements are listed for nets a program runs.
+    for s in conformance::skips().unwrap() {
+        if audit.run.values().flatten().any(|n| *n == s.vector) {
+            assert_eq!(s.category, Category::Disagreement, "{}", s.vector);
+        }
+    }
+}
+
+#[test]
+fn a_vector_that_cannot_be_called_is_said_so() {
+    let g = pflow_solana::generate(&examples::erc20()).unwrap();
+    let c: serde_json::Value = serde_json::from_str(&g.conformance_json.unwrap()).unwrap();
+    let case = |name: &str| -> serde_json::Value {
+        c["cases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["name"] == name)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(
+        case("erc20-transfer-negative-amount")["encode_error"],
+        "amount: -5 is not a u64"
+    );
+    assert_eq!(
+        case("erc20-unknown-transition")["encode_error"],
+        "the program has no instruction `transfr`"
+    );
+    assert_eq!(
+        case("erc20-transfer-shadowing")["encode_error"],
+        "binding balances: `transfer` takes no such argument"
+    );
+    // A tampered output still runs: the program's own output decides.
+    let t = case("erc20-transfer-tampered-recipient");
+    assert!(t["encode_error"].is_null());
+    assert_eq!(
+        t["state_out"]["balances"]["0x00000000000000000000000000000000000000b0"],
+        66
+    );
+    // An output naming a place the program does not have cannot be equalled.
+    assert_eq!(
+        case("erc20-unknown-place-out")["out_error"],
+        "marking_out: fees: the program has no such place"
+    );
+}

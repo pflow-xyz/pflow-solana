@@ -366,3 +366,253 @@ fn program_matches_the_net() {
     }
     println!("erc1155: {} steps match the net ({accepted} accepted, {refused} refused)", accepted + refused);
 }
+
+// ---- pflow-cel conformance ----
+
+use anchor_lang::{AccountSerialize, Space};
+
+const CONFORMANCE: &str = include_str!("conformance.json");
+
+/// Writes an account owned by the program, rent-exempt, holding `v`.
+fn put<T: AccountSerialize + Space>(env: &mut Env, key: Pubkey, v: &T) {
+    let mut data = vec![0u8; 8 + T::INIT_SPACE];
+    let mut out: &mut [u8] = &mut data[..];
+    v.try_serialize(&mut out).unwrap();
+    let lamports = env.svm.minimum_balance_for_rent_exemption(data.len());
+    let account = solana_account::Account { lamports, data, owner: program::ID, executable: false, rent_epoch: 0 };
+    env.svm.set_account(key, account).unwrap();
+}
+
+#[derive(Clone, Copy)]
+enum Key {
+    Addr,
+    Id,
+    Bool,
+}
+
+/// Every key tuple over the pool.
+fn tuples(kinds: &[Key], addrs: &[String], ids: &[u64]) -> Vec<Vec<String>> {
+    let mut out: Vec<Vec<String>> = vec![vec![]];
+    for k in kinds {
+        let options: Vec<String> = match k {
+            Key::Addr => addrs.to_vec(),
+            Key::Id => ids.iter().map(|i| i.to_string()).collect(),
+            Key::Bool => vec!["false".into(), "true".into()],
+        };
+        out = out
+            .into_iter()
+            .flat_map(|p| options.iter().map(move |o| [p.clone(), vec![o.clone()]].concat()))
+            .collect();
+    }
+    out
+}
+
+/// Writes a vector's input marking into the program's accounts, with
+/// `authority` as the marking's authority. Absent places and entries are zero.
+fn set_state(env: &mut Env, s: &Value, authority: Pubkey) {
+    let (marking_key, bump) = Pubkey::find_program_address(&[program::MARKING_SEED], &program::ID);
+    let m = program::Marking {
+        authority,
+        event_sequence: 0,
+        bump,
+    };
+    put(env, marking_key, &m);
+    for (k, v) in s.get("balances").and_then(|v| v.as_object()).into_iter().flatten() {
+        let k: Vec<&str> = k.split(',').collect();
+        let key = pda_balances(k[0].parse::<u64>().unwrap(), &env.addr(k[1]));
+        let value = v.as_u64().unwrap();
+        put(env, key, &program::BalancesEntry { value });
+    }
+    for (k, v) in s.get("operators").and_then(|v| v.as_object()).into_iter().flatten() {
+        let k: Vec<&str> = k.split(',').collect();
+        let key = pda_operators(&env.addr(k[0]), &env.addr(k[1]));
+        let value = v.as_bool().unwrap();
+        put(env, key, &program::OperatorsEntry { value });
+    }
+    for (k, v) in s.get("tokenSupply").and_then(|v| v.as_object()).into_iter().flatten() {
+        let k: Vec<&str> = k.split(',').collect();
+        let key = pda_token_supply(k[0].parse::<u64>().unwrap());
+        let value = v.as_u64().unwrap();
+        put(env, key, &program::TokenSupplyEntry { value });
+    }
+}
+
+/// The first place where the program's accounts differ from `want` (a
+/// vector's output marking), over every entry the key pool can name.
+fn state_diff(env: &Env, want: &Value, addrs: &[String], ids: &[u64]) -> Option<String> {
+    let m = marking(env);
+    for k in tuples(&[Key::Id, Key::Addr], addrs, ids) {
+        let k: Vec<&str> = k.iter().map(String::as_str).collect();
+        let got = read_balances(env, k[0].parse::<u64>().unwrap(), &env.addr(k[1])).to_string();
+        let w = want.get("balances").and_then(|e| e.get(k.join(",")));
+        let wanted = w.map(|v| v.as_u64().unwrap()).unwrap_or(0).to_string();
+        if got != wanted {
+            return Some(format!("balances[{}] is {got}, marking_out has {wanted}", k.join("][")));
+        }
+    }
+    for k in tuples(&[Key::Addr, Key::Addr], addrs, ids) {
+        let k: Vec<&str> = k.iter().map(String::as_str).collect();
+        let got = read_operators(env, &env.addr(k[0]), &env.addr(k[1])).to_string();
+        let w = want.get("operators").and_then(|e| e.get(k.join(",")));
+        let wanted = w.map(|v| v.as_bool().unwrap()).unwrap_or(false).to_string();
+        if got != wanted {
+            return Some(format!("operators[{}] is {got}, marking_out has {wanted}", k.join("][")));
+        }
+    }
+    for k in tuples(&[Key::Id], addrs, ids) {
+        let k: Vec<&str> = k.iter().map(String::as_str).collect();
+        let got = read_token_supply(env, k[0].parse::<u64>().unwrap()).to_string();
+        let w = want.get("tokenSupply").and_then(|e| e.get(k.join(",")));
+        let wanted = w.map(|v| v.as_u64().unwrap()).unwrap_or(0).to_string();
+        if got != wanted {
+            return Some(format!("tokenSupply[{}] is {got}, marking_out has {wanted}", k.join("][")));
+        }
+    }
+    None
+}
+
+fn build_ix(env: &Env, action: &str, caller: &str, args: &Value) -> Instruction {
+    match action {
+        "safeTransferFrom" => ix_safe_transfer_from(env, caller, args),
+        "safeBatchTransferFrom" => ix_safe_batch_transfer_from(env, caller, args),
+        "setApprovalForAll" => ix_set_approval_for_all(env, caller, args),
+        "mint" => ix_mint(env, caller, args),
+        "burn" => ix_burn(env, caller, args),
+        other => panic!("unknown action {other}"),
+    }
+}
+
+fn error_name(code: u32) -> String {
+    match code {
+        6000 => "Unauthorized".into(),
+        6001 => "NotEnabled".into(),
+        6002 => "Underflow".into(),
+        6003 => "Overflow".into(),
+        6004 => "WrongAccount".into(),
+        6005 => "SafeTransferFromGuard0".into(),
+        6006 => "SafeTransferFromGuard1".into(),
+        6007 => "SafeBatchTransferFromGuard0".into(),
+        6008 => "BurnGuard0".into(),
+        6009 => "BurnGuard1".into(),
+        other => format!("error {other}"),
+    }
+}
+
+/// What the program made of a vector.
+enum Outcome {
+    /// The vector has no encoding as a call: the instruction does not exist,
+    /// a binding is missing, unknown or out of its type, or marking_in cannot
+    /// be written into the accounts.
+    NotEncodable(String),
+    /// The program refused the call (the error's `PflowError` name).
+    Refused(String),
+    /// The program accepted; `Some` is where its accounts then differ from
+    /// marking_out.
+    Accepted(Option<String>),
+}
+
+impl Outcome {
+    fn describe(&self) -> String {
+        match self {
+            Outcome::NotEncodable(e) => format!("cannot be called ({e})"),
+            Outcome::Refused(e) => format!("refuses it ({e})"),
+            Outcome::Accepted(None) => "accepts it and reaches marking_out".into(),
+            Outcome::Accepted(Some(d)) => format!("accepts it, but {d}"),
+        }
+    }
+}
+
+/// Whether the program agrees with pflow-cel's verdict, and for the reason
+/// the verdict gives: a valid firing is accepted with exactly marking_out; a
+/// tampered marking_out (marking_mismatch) is accepted with a different
+/// output; a firing the net cannot make is refused, with the matching error.
+fn agrees(expect: &Value, o: &Outcome) -> bool {
+    let valid = expect["valid"].as_bool().unwrap();
+    let violation = expect["violation"].as_str().unwrap_or("");
+    match (valid, violation, o) {
+        (true, _, o) => matches!(o, Outcome::Accepted(None)),
+        (false, "marking_mismatch", o) => matches!(o, Outcome::Accepted(Some(_))),
+        (false, "guard_false", Outcome::Refused(e)) => e.contains("Guard"),
+        (false, "insufficient_tokens" | "inhibited", Outcome::Refused(e)) => e == "NotEnabled",
+        (false, "underflow", Outcome::Refused(e)) => e == "Underflow",
+        (false, "overflow", Outcome::Refused(e)) => e == "Overflow",
+        (false, "capacity_exceeded", Outcome::Refused(_)) => true,
+        (false, "guard_false" | "insufficient_tokens" | "inhibited" | "underflow" | "overflow" | "capacity_exceeded", _) => false,
+        // malformed input, a missing binding, an unknown transition..: any
+        // verdict but valid.
+        (false, _, o) => !matches!(o, Outcome::Accepted(None)),
+    }
+}
+
+fn run_case(case: &Value) -> Outcome {
+    if let Some(e) = case["encode_error"].as_str() {
+        return Outcome::NotEncodable(e.into());
+    }
+    let addresses: Vec<String> = serde_json::from_value(case["addresses"].clone()).unwrap();
+    let ids: Vec<u64> = serde_json::from_value(case["ids"].clone()).unwrap();
+    let mut env = Env::new(&addresses);
+    let caller = case["caller"].as_str().unwrap();
+    // The authority is the program's, not the net's: each vector's caller
+    // holds it, so the access rule never decides a vector.
+    let authority = env.addr(caller);
+    set_state(&mut env, &case["state_in"], authority);
+    let ix = build_ix(&env, case["transition"].as_str().unwrap(), caller, &case["args"]);
+    match env.send(ix, caller) {
+        Err(code) => Outcome::Refused(code.map(error_name).unwrap_or_else(|| "not a program error".into())),
+        Ok(_) => {
+            if let Some(e) = case["out_error"].as_str() {
+                return Outcome::Accepted(Some(e.into()));
+            }
+            let mut pool = addresses.clone();
+            pool.push("zero".into());
+            Outcome::Accepted(state_diff(&env, &case["state_out"], &pool, &ids))
+        }
+    }
+}
+
+fn verdict(expect: &Value) -> String {
+    if expect["valid"].as_bool().unwrap() {
+        "valid".into()
+    } else {
+        format!("invalid ({} at {})", expect["violation"].as_str().unwrap_or("?"), expect["at"].as_str().unwrap_or("?"))
+    }
+}
+
+/// pflow-cel's conformance vectors (testdata/conformance.json, sha256
+/// 408e941244762de2ce0604c8715655a5c0c04621f7b5e9a4013eab7e15ef07c6), run against the program.
+#[test]
+fn program_matches_pflow_cel_conformance() {
+    let file: Value = serde_json::from_str(CONFORMANCE).unwrap();
+    assert_eq!(file["sha256"], "408e941244762de2ce0604c8715655a5c0c04621f7b5e9a4013eab7e15ef07c6", "conformance.json was translated from other vectors: regenerate");
+    let cases = file["cases"].as_array().unwrap();
+    let (mut agree, mut uncallable, mut known, mut problems) = (0, 0, 0, Vec::new());
+    for case in cases {
+        let name = case["name"].as_str().unwrap();
+        let o = run_case(case);
+        let line = format!("{name}: pflow-cel says {}; the program {}", verdict(&case["expect"]), o.describe());
+        match (agrees(&case["expect"], &o), case["skip"].is_null()) {
+            (true, true) => {
+                agree += 1;
+                if matches!(o, Outcome::NotEncodable(_)) {
+                    uncallable += 1;
+                }
+                println!("  agrees: {line}");
+            }
+            (false, false) => {
+                known += 1;
+                println!("  KNOWN DISAGREEMENT: {line} [{}]", case["skip"]["reason"].as_str().unwrap());
+            }
+            (false, true) => problems.push(format!("DISAGREES: {line}")),
+            (true, false) => problems.push(format!(
+                "{line}: listed as a disagreement in testdata/conformance-skips.json, but they now agree: remove it"
+            )),
+        }
+    }
+    assert!(problems.is_empty(), "erc1155: conformance:\n{}", problems.join("\n"));
+    assert_eq!(agree + known, cases.len());
+    println!(
+        "erc1155: conformance: {} vectors, {agree} agree with pflow-cel ({} by the program's verdict, {uncallable} with no encoding as a call), {known} known disagreements",
+        cases.len(),
+        agree - uncallable
+    );
+}

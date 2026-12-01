@@ -4,8 +4,11 @@ Solana programs from pflow token models: a Petri net goes in, and an
 [Anchor](https://www.anchor-lang.com) program comes out, together with the
 tests that check the program behaves like the net. It is the Solana
 counterpart of
-[pflow-solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity),
-and it generates from the same schemas.
+[pflow-solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity)
+and [pflow-cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm), and it
+generates from the same schemas. The programs are also held to
+[pflow-cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel)'s
+conformance vectors (see [Conformance with pflow-cel](#conformance-with-pflow-cel)).
 
 The pipeline is the same on every chain:
 
@@ -22,7 +25,7 @@ recorded by firing its net in pflow, which the program has to reproduce
 step by step.
 
 ```sh
-make verify   # generator tests, freshness, anchor build, parity, mutants
+make verify   # generator tests, freshness, anchor build, parity, conformance, mutants
 ```
 
 ## What `make verify` checks
@@ -31,8 +34,10 @@ make verify   # generator tests, freshness, anchor build, parity, mutants
 |---|---|
 | `cargo test` | The generator: guard translation, type inference, refusals, the reference machine, determinism. |
 | `pflow-solana check` | `anchor/` is exactly what the nets generate today. A hand edit or a stale generation fails. |
+| `pflow-solana coverage` | Every pflow-cel conformance vector is either run by the program generated from its net or listed, with a reason, in [`testdata/conformance-skips.json`](testdata/conformance-skips.json), and each listed net is still refused. |
 | `anchor build` | Every generated program and its IDL compile with the pinned toolchain. |
 | parity tests | Each program, in [LiteSVM](https://github.com/LiteSVM/litesvm), replays its net's trace. At every step it must accept or refuse the call with the same error code, leave every account in the state the net reached, and emit the same event. |
+| conformance | Each program, in LiteSVM, against pflow-cel's vectors for its net: the vector's input marking is written into the program's accounts, the instruction is called with its bindings, and the program's verdict must be pflow-cel's. |
 | mutants | Four programs are deliberately broken: a guard off by one, an arc assigning the wrong value, a guard clause dropped, an inhibitor misread. Each one's parity test has to fail. A test that cannot fail checks nothing. |
 
 The full-state check covers more than the accounts a call touches. After
@@ -202,6 +207,7 @@ refused with the same error.
 | `bitwrap_erc721` | bitwrap ERC721 | yes | 85 | 115 | none | (no constraints) |
 | `bitwrap_erc1155` | bitwrap ERC1155 | yes | 121 | 79 | none | (no constraints) |
 | `coffeeshop` | this repo (token states) | yes | 44 | 156 | none | (no constraints) |
+| `gate` | pflow-cel `Gate` (token states) | yes | 122 | 78 | none | (no constraints; its capacities are not in the schema, see below) |
 | ERC4626 | bitwrap | refused | | | | guard calls `maxWithdraw(owner)`, which has no translation |
 | ERC5725 | bitwrap | refused | | | | `VestingSchedule` struct state has no Solana mapping yet |
 | ZKPoll | bitwrap | refused | | | | `weight` is used as both an integer and a bool |
@@ -215,7 +221,9 @@ refuse them.
 
 `coffeeshop` has no ERC counterpart. It is here because the ERC nets have
 no token states: it exercises weighted arcs, read arcs, inhibitor arcs and
-constant-weight data arcs.
+constant-weight data arcs. `gate` is pflow-cel's token-state net, taken
+from its conformance vectors so that their firings of it run against a
+program too.
 
 How the two backends map the same net:
 
@@ -233,9 +241,77 @@ How the two backends map the same net:
 | validation | generated Foundry tests | generated LiteSVM tests plus a trace |
 | test helpers | `unsafeBecomeOwner` etc. in `generate`, none in `generate_production` | none: the authority is set by `initialize` |
 
-Other backends: [pflow-cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm)
-(CosmWasm, CW20/CW721-style; in progress), same nets and the same
-`make verify`.
+Other backends, from the same nets:
+[pflow-solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity)
+(Solidity, checked with Foundry) and
+[pflow-cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) (CosmWasm,
+CW20/CW721-style, with its own `make verify`).
+
+## Conformance with pflow-cel
+
+[pflow-cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel)
+validates a proposed firing off chain: a net, an input marking, a
+transition, its bindings and the output marking the proposal claims. It is
+valid iff the input enables the transition, the guard (translated to CEL)
+holds, and the output is exactly the input plus the transition's effect.
+Its vectors, `crates/pflow-cel/testdata/conformance.json`, are committed
+byte for byte in pflow-rs and go-pflow. They are a second oracle beside the
+trace, written by hand rather than recorded from the reference machine.
+
+The file is vendored in [`testdata/conformance.json`](testdata/conformance.json)
+and pinned by sha256 (`conformance::VECTORS_SHA256`). Generation, `check`
+and the tests refuse a file that drifted, and a test checks it is
+byte-identical to the copy in pflow-rs at the rev `Cargo.toml` pins.
+
+A program is held to the vectors of the net it was generated from, matched
+by content. The generator translates each vector into the program's terms
+(`tests/conformance.json`: addresses become test keys, nested maps become
+entry keys). The program's LiteSVM test then writes the input marking into
+its accounts, calls the instruction with the bindings, and calls the firing
+valid iff the program accepts it and every account over the vector's key
+pool then equals the output marking. That verdict must be pflow-cel's, for
+the same reason:
+
+| pflow-cel says | the program must |
+|---|---|
+| valid | accept, and reach exactly `marking_out` |
+| `marking_mismatch` (a tampered output) | accept, and reach something else |
+| `guard_false` | refuse with one of the guard's errors |
+| `insufficient_tokens`, `inhibited` | refuse with `NotEnabled` |
+| `underflow`, `overflow` | refuse with `Underflow`, `Overflow` |
+| a malformed input, a missing or unknown binding, an unknown transition | not reach `marking_out`. Most of these cannot be encoded as a call to a typed instruction at all (an amount of `-5` or `2.5` is not a `u64`), so the program never sees them. |
+
+The program's authority is not part of the net, so each vector's caller
+holds it: the access rule on `mint` never decides a vector.
+
+Today, of the 74 vectors:
+
+| | vectors |
+|---|---|
+| run, and the program agrees | 43 (34 by the program's own verdict, 9 with no encoding as a call) |
+| run, and the program disagrees (listed as findings) | 3 |
+| skipped: ZKPoll is refused (`weight` is both a uint and a bool) | 4 |
+| skipped: Shop is refused (`map[string]bool` has no Solana mapping) | 22 |
+| skipped: ERC-5725 is refused (`VestingSchedule` struct state) | 1 |
+| skipped: ERC-4626 is refused (guards call `maxWithdraw` / `maxRedeem`) | 1 |
+
+The disagreements, in [`testdata/conformance-skips.json`](testdata/conformance-skips.json):
+
+- `erc721-go-pflow-mint`: go-pflow's ERC-721 `mint` arc into
+  `owners` (`map[uint256]address`) carries no value. pflow-cel reads the
+  missing value as `amount`, an integer, which cannot be written to an
+  address map, so the firing is malformed. pflow-solana (and
+  pflow-solidity) read a value-less address output arc as `to`, so the
+  program accepts the call and makes `to` the owner, which is the
+  vector's `marking_out`.
+- `gate-pair-over-capacity`, `gate-refill-at-capacity`: pflow-cel's `Gate`
+  gives `ready` and `done` a capacity of 3. A tokenmodel schema has no
+  capacity, so the generated program enforces none and accepts both
+  firings.
+
+A listed disagreement that starts agreeing fails the test, as does a
+listed net that starts generating, a vector that is neither run nor listed,
+or a listed vector that no longer exists.
 
 ## What the nets leave open
 
@@ -270,10 +346,8 @@ net would close them:
   needs no validator.
 - A TypeScript client. The IDLs are in `anchor/target/idl/` after a build.
 - Map entries are never closed. A cleared entry keeps its rent.
-- Holding the programs to pflow-cel's language-neutral conformance vectors
-  (`crates/pflow-cel/testdata/conformance.json`, pflow-rs PR #17): 74
-  firings over the same ERC nets with expected verdicts. They would be a
-  second, hand-checked oracle beside the trace.
+- Place capacities (pflow-cel's `Gate` has them; a tokenmodel schema does
+  not).
 
 ## Layout
 
@@ -283,7 +357,9 @@ src/codegen.rs    plan -> Anchor program
 src/harness.rs    plan -> reference machine (pflow's firing rule) -> trace
 src/testgen.rs    plan -> LiteSVM parity test
 src/constraints.rs the net's invariants, checked on the machine
-src/examples.rs   the nets (pflow_tokenmodel::erc, plus coffeeshop)
+src/examples.rs   the nets (pflow_tokenmodel::erc, plus coffeeshop and gate)
+src/conformance.rs pflow-cel's vectors: the pin, translation, accounting
+testdata/         conformance.json (vendored, sha256-pinned) and conformance-skips.json
 anchor/           the generated Anchor workspace (committed; `make check` keeps it honest)
 scripts/          install-toolchain.sh, verify.sh, mutants.sh
 ```

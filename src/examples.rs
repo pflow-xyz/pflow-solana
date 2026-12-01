@@ -5,7 +5,9 @@
 //! generates from, so the two backends can be compared program for
 //! contract. `coffeeshop` is this crate's own: the ERC nets have no token
 //! states, and it exercises what they do not, weighted arcs, read arcs,
-//! inhibitor arcs and constant-weight data arcs on one marking.
+//! inhibitor arcs and constant-weight data arcs on one marking. `gate` is
+//! pflow-cel's token-state net, taken from its conformance vectors, so the
+//! vectors' firings of it run against a program too.
 
 use std::collections::HashMap;
 
@@ -21,6 +23,7 @@ pub fn all() -> Vec<Schema> {
         bitwrap_erc721(),
         bitwrap_erc1155(),
         coffeeshop(),
+        gate(),
     ]
 }
 
@@ -141,5 +144,16 @@ pub fn coffeeshop() -> Schema {
     // restock: five beans, only while closed
     s.add_arc(arc("closed", "restock", 1, Read))
         .add_arc(arc("restock", "beans", 5, Normal));
+    s
+}
+
+/// pflow-cel's `Gate` net (`pflow-cel/Gate` in `testdata/conformance.json`):
+/// weighted, read and inhibitor arcs on token states. The vectors give it
+/// place capacities as well, which a tokenmodel schema cannot carry, so the
+/// program enforces none (see `testdata/conformance-skips.json`).
+pub fn gate() -> Schema {
+    let v = crate::conformance::vectors().expect("pinned conformance vectors");
+    let mut s = crate::conformance::net_schema(&v, "pflow-cel/Gate").expect("pflow-cel/Gate");
+    s.name = "gate".into();
     s
 }
