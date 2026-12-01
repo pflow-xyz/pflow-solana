@@ -1,0 +1,426 @@
+{
+  "actions": {
+    "approve": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "owner",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "spender",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "amount",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ],
+          [
+            "owner",
+            "address"
+          ],
+          [
+            "spender",
+            "address"
+          ],
+          [
+            "amount",
+            "u64"
+          ]
+        ],
+        "name": "ApproveEvent"
+      },
+      "fn": "approve",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "owner"
+            },
+            {
+              "param": "spender"
+            }
+          ],
+          "state": "allowances"
+        }
+      ],
+      "views": []
+    },
+    "burn": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "from",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "amount",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ],
+          [
+            "from",
+            "address"
+          ],
+          [
+            "amount",
+            "u64"
+          ]
+        ],
+        "name": "BurnEvent"
+      },
+      "fn": "burn",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "from"
+            }
+          ],
+          "state": "balances"
+        }
+      ],
+      "views": []
+    },
+    "mint": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "amount",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "amount",
+            "u64"
+          ]
+        ],
+        "name": "MintEvent"
+      },
+      "fn": "mint",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "balances"
+        }
+      ],
+      "views": []
+    },
+    "transfer": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "from",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "amount",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ],
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "amount",
+            "u64"
+          ]
+        ],
+        "name": "TransferEvent"
+      },
+      "fn": "transfer",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "from"
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "balances"
+        }
+      ],
+      "views": []
+    },
+    "transferFrom": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "from",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "amount",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ],
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "amount",
+            "u64"
+          ]
+        ],
+        "name": "TransferFromEvent"
+      },
+      "fn": "transfer_from",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "from"
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "param": "from"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "allowances"
+        },
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "balances"
+        }
+      ],
+      "views": []
+    }
+  },
+  "errors": [
+    {
+      "code": 6000,
+      "kind": "not_enabled",
+      "name": "NotEnabled"
+    },
+    {
+      "code": 6001,
+      "kind": "capacity_exceeded",
+      "name": "CapacityExceeded"
+    },
+    {
+      "code": 6002,
+      "kind": "underflow",
+      "name": "Underflow"
+    },
+    {
+      "code": 6003,
+      "kind": "overflow",
+      "name": "Overflow"
+    },
+    {
+      "code": 6004,
+      "kind": "wrong_account",
+      "name": "WrongAccount"
+    },
+    {
+      "code": 6005,
+      "kind": "malformed_bindings",
+      "name": "MalformedBindings"
+    },
+    {
+      "code": 6006,
+      "kind": "guard_error",
+      "name": "GuardError"
+    },
+    {
+      "code": 6007,
+      "kind": "guard_false",
+      "name": "TransferGuard1"
+    },
+    {
+      "code": 6008,
+      "kind": "guard_false",
+      "name": "TransferGuard2"
+    },
+    {
+      "code": 6009,
+      "kind": "guard_false",
+      "name": "TransferFromGuard1"
+    },
+    {
+      "code": 6010,
+      "kind": "guard_false",
+      "name": "TransferFromGuard2"
+    },
+    {
+      "code": 6011,
+      "kind": "guard_false",
+      "name": "MintGuard1"
+    },
+    {
+      "code": 6012,
+      "kind": "guard_false",
+      "name": "BurnGuard1"
+    }
+  ],
+  "genesis": [],
+  "init_entries": [],
+  "name": "erc20",
+  "net": "erc20",
+  "program": "erc20",
+  "program_id": "9BYwcZ1GMvEAEvBUJyXkPWf5vQ6GMMsLWj1cYngeHYTs",
+  "states": [
+    {
+      "id": "totalSupply",
+      "kind": "scalar",
+      "ty": "u64"
+    },
+    {
+      "entry": "BalancesEntry",
+      "id": "balances",
+      "keys": [
+        "address"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    },
+    {
+      "entry": "AllowancesEntry",
+      "id": "allowances",
+      "keys": [
+        "address",
+        "address"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    }
+  ],
+  "structs": {}
+}

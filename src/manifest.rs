@@ -1,0 +1,270 @@
+//! The anchor realizations manifest for the pflow ontology's contract graph:
+//! format `pflow-contract-manifest`, version 1, kind `realizations`
+//! (stackdump/ontology-pflow-xyz `docs/contract-manifest.md`).
+//!
+//! One entry per canonical standard. Each element of the standard (its id
+//! from `pflow_tokenmodel::standards::element_ids`) is mapped to what the
+//! generator emitted for it: a place to its account (`anchor.account`), a
+//! transition to its instruction and the harness test that runs it, a
+//! guard, a guard clause or an access modifier to its checks
+//! (`anchor.require`, with the code), an event to its `#[event]`. A
+//! realization is only written when the generated source is seen to contain
+//! it. What the programs emit that no element accounts for (`initialize`,
+//! the marking account, the fixed errors) is listed as an extra, and the
+//! conformance vectors each program ran, with their results, are listed per
+//! net. `standards_sha256` is the sha256 of `standards::dump()`, the bytes
+//! of pflow-rs's `crates/pflow-tokenmodel/testdata/standards.json`.
+//!
+//! `manifests/anchor.json` is committed; `make check` regenerates it and
+//! fails on any difference.
+
+use pflow_tokenmodel::standards;
+use serde_json::{json, Value};
+
+use crate::codegen;
+use crate::conformance;
+use crate::plan::{EventPlan, StatePlan};
+use crate::types::StateTy;
+use crate::workspace::Generated;
+
+pub const PATH: &str = "manifests/anchor.json";
+
+fn file_of(g: &Generated) -> String {
+    format!("anchor/programs/{}/src/lib.rs", g.plan.crate_name)
+}
+
+fn row(element: String, kind: &str, symbol: String, text: Option<String>) -> Value {
+    json!({"element": element, "artifact_kind": kind, "symbol": symbol, "text": text})
+}
+
+fn extra(attached: String, kind: &str, symbol: String, note: &str) -> Value {
+    json!({"attached_to": attached, "artifact_kind": kind, "symbol": symbol, "text": null, "note": note})
+}
+
+fn account_symbol(g: &Generated, s: &StatePlan) -> String {
+    match &s.ty {
+        StateTy::Map { .. } => format!("{}.{}", g.plan.crate_name, codegen::entry_ty(&s.id)),
+        _ => format!("{}.Marking.{}", g.plan.crate_name, s.field),
+    }
+}
+
+/// The lines of the generated handler for one check: its `let` and its
+/// `require!`s.
+fn check_text(lib: &str, fn_name: &str, var: &str) -> Option<String> {
+    let start = lib.find(&format!("pub fn {fn_name}<'info>("))?;
+    let body = &lib[start..];
+    let end = body.find("\n    }\n").unwrap_or(body.len());
+    let body = &body[..end];
+    let lines: Vec<&str> = body
+        .lines()
+        .map(str::trim)
+        .filter(|l| {
+            l.starts_with(&format!("let {var}: Option<bool>"))
+                || l.starts_with(&format!("require!({var} != Some(false)"))
+        })
+        .collect();
+    (lines.len() == 2).then(|| lines.join("\n"))
+}
+
+fn net_entry(g: &Generated) -> Result<Value, String> {
+    let net = &g.plan.net_id;
+    let schema = &g.source.schema;
+    let lib = &g.lib_rs;
+    let cn = &g.plan.crate_name;
+    let id = |kind: &str, local: &str| format!("{net}#{kind}:{local}");
+    let mut realizations = Vec::new();
+    let mut extras = Vec::new();
+    let mut gaps = Vec::new();
+    let seen = |needle: &str| lib.contains(needle);
+
+    for s in &g.plan.states {
+        let needle = match &s.ty {
+            StateTy::Map { .. } => format!("pub struct {} {{", codegen::entry_ty(&s.id)),
+            _ => format!("    pub {}: ", s.field),
+        };
+        if seen(&needle) {
+            realizations.push(row(id("place", &s.id), "anchor.account", account_symbol(g, s), None));
+        } else {
+            gaps.push(json!({"element": id("place", &s.id), "reason": "no account field found in the source"}));
+        }
+    }
+    for a in &g.plan.actions {
+        let t = id("transition", &a.id);
+        let f = a.fn_name.trim_start_matches("r#");
+        if seen(&format!("pub fn {}<'info>(", a.fn_name)) {
+            realizations.push(row(t.clone(), "anchor.instruction", format!("{cn}.{f}"), None));
+            realizations.push(row(
+                t.clone(),
+                "anchor.test",
+                format!("anchor/harness/tests/programs.rs::{cn}"),
+                None,
+            ));
+        } else {
+            gaps.push(json!({"element": t, "reason": "no instruction found in the source"}));
+        }
+        if !a.clauses.is_empty() {
+            let mut all = Vec::new();
+            for (n, c) in a.clauses.iter().enumerate() {
+                let var = format!("g{}", n + 1);
+                let el = id("clause", &format!("{}/{}", a.id, n + 1));
+                match check_text(lib, &a.fn_name, &var) {
+                    Some(text) => {
+                        all.push(text.clone());
+                        realizations.push(row(el.clone(), "anchor.require", format!("{cn}.{f}.{var}"), Some(text)));
+                        extras.push(extra(
+                            el,
+                            "anchor.error",
+                            format!("{cn}.PflowError.{}", c.error),
+                            "the error this clause fails with",
+                        ));
+                    }
+                    None => gaps.push(json!({"element": el, "reason": "no check found in the source"})),
+                }
+            }
+            if all.len() == a.clauses.len() {
+                realizations.push(row(
+                    id("guard", &a.id),
+                    "anchor.require",
+                    format!("{cn}.{f}.guard"),
+                    Some(all.join("\n")),
+                ));
+            }
+        }
+        if let Some(acc) = &a.access {
+            let el = id("acl", &format!("{}/{}", a.id, acc.modifier));
+            match check_text(lib, &a.fn_name, "access") {
+                Some(text) => {
+                    realizations.push(row(el.clone(), "anchor.require", format!("{cn}.{f}.access"), Some(text)));
+                    extras.push(extra(
+                        el,
+                        "anchor.error",
+                        format!("{cn}.PflowError.{}", acc.error),
+                        "the OpenZeppelin error the access check fails with",
+                    ));
+                }
+                None => gaps.push(json!({"element": el, "reason": "no access check found in the source"})),
+            }
+        }
+    }
+    for e in &schema.events {
+        let name = crate::types::camel(&e.id);
+        let el = id("event", &e.id);
+        if seen(&format!("#[event]\npub struct {name} {{")) {
+            realizations.push(row(el, "anchor.event", format!("{cn}.{name}"), None));
+        } else {
+            gaps.push(json!({"element": el, "reason": "no #[event] found in the source"}));
+        }
+    }
+    let _ = EventPlan::Legacy;
+    extras.push(extra(
+        net.clone(),
+        "anchor.instruction",
+        format!("{cn}.initialize"),
+        "writes the genesis marking from the net's genesis parameters (the constructor)",
+    ));
+    extras.push(extra(
+        net.clone(),
+        "anchor.account",
+        format!("{cn}.Marking"),
+        "one PDA for every token and scalar place, with an event sequence and its bump",
+    ));
+    for e in &g.plan.errors {
+        if matches!(
+            e.kind,
+            crate::plan::ErrorKind::Unauthorized | crate::plan::ErrorKind::GuardFalse
+        ) {
+            continue;
+        }
+        let note = if e.kind == crate::plan::ErrorKind::Declared {
+            "declared by the standard (OpenZeppelin), raised by no check"
+        } else {
+            "a firing-rule error every program carries"
+        };
+        extras.push(extra(net.clone(), "anchor.error", format!("{cn}.PflowError.{}", e.name), note));
+    }
+
+    // Element ids the standard has, of the kinds that count, must be covered.
+    for el in standards::element_ids(net, schema) {
+        let kind = el.split('#').nth(1).and_then(|k| k.split(':').next()).unwrap_or("");
+        if !["place", "transition", "guard", "clause", "acl", "event"].contains(&kind) {
+            continue;
+        }
+        let realized = realizations.iter().any(|r| r["element"] == json!(el));
+        let gapped = gaps.iter().any(|r| r["element"] == json!(el));
+        if !realized && !gapped {
+            gaps.push(json!({"element": el, "reason": "the generator has no realization for this element"}));
+        }
+    }
+
+    let mut vectors = Vec::new();
+    for c in &g.cases {
+        if !c.encodable {
+            continue;
+        }
+        let t = schema
+            .action_by_id(&c.transition)
+            .map(|_| json!(id("transition", &c.transition)))
+            .unwrap_or(Value::Null);
+        vectors.push(json!({
+            "id": c.name,
+            "suite": conformance::suite(),
+            "transition": t,
+            "expect": c.expect,
+            "result": if c.agrees { "pass" } else { "fail" },
+        }));
+    }
+
+    let key = |v: &Value, ks: &[&str]| -> Vec<String> {
+        ks.iter().map(|k| v[*k].as_str().unwrap_or("").to_string()).collect()
+    };
+    realizations.sort_by_key(|v| key(v, &["element", "artifact_kind", "symbol"]));
+    extras.sort_by_key(|v| key(v, &["attached_to", "artifact_kind", "symbol"]));
+    gaps.sort_by_key(|v| key(v, &["element"]));
+    vectors.sort_by_key(|v| key(v, &["id"]));
+    Ok(json!({
+        "net": net,
+        "status": "generated",
+        "reason": null,
+        "file": file_of(g),
+        "realizations": realizations,
+        "extras": extras,
+        "gaps": gaps,
+        "vectors": vectors,
+    }))
+}
+
+/// The realizations manifest over every generated canonical standard; a
+/// standard the generator refused would be `refused` with its reason.
+pub fn manifest(programs: &[&Generated]) -> Result<Value, String> {
+    let mut nets = Vec::new();
+    for s in standards::all() {
+        match programs.iter().find(|g| g.plan.net_id == s.id) {
+            Some(g) => nets.push(net_entry(g)?),
+            None => nets.push(json!({
+                "net": s.id,
+                "status": "refused",
+                "reason": "not generated in this run",
+                "file": null,
+                "realizations": [],
+                "extras": [],
+                "gaps": [],
+                "vectors": [],
+            })),
+        }
+    }
+    nets.sort_by(|a, b| a["net"].as_str().cmp(&b["net"].as_str()));
+    Ok(json!({
+        "backend": "anchor",
+        "format": "pflow-contract-manifest",
+        "kind": "realizations",
+        "nets": nets,
+        "provenance": {
+            "builder": codegen::GENERATOR,
+            "build_target": "anchor",
+            "source_repo": "pflow-xyz/pflow-solana",
+            "source_path": "src",
+        },
+        "standards_sha256": conformance::sha256_hex(standards::dump().as_bytes()),
+        "version": 1,
+    }))
+}

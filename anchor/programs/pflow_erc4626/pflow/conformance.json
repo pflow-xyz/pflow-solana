@@ -1,0 +1,1102 @@
+{
+  "cases": [
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "newOwner": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "owner",
+        "valid": false,
+        "violation": "marking_mismatch"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/transferOwnership/tampered-output",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": {
+          "fields": {
+            "newOwner": "0x00000000000000000000000000000000000000b0",
+            "previousOwner": "0x00000000000000000000000000000000000000a1"
+          },
+          "name": "OwnershipTransferred"
+        },
+        "marking": {
+          "allowances": {},
+          "assetBalances": {},
+          "assetSupply": 0,
+          "balances": {},
+          "owner": "0x00000000000000000000000000000000000000b0",
+          "totalAssets": 0,
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transferOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "newOwner": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/transferOwnership/valid",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": {
+          "fields": {
+            "newOwner": "0x00000000000000000000000000000000000000b0",
+            "previousOwner": "0x00000000000000000000000000000000000000a1"
+          },
+          "name": "OwnershipTransferred"
+        },
+        "marking": {
+          "allowances": {},
+          "assetBalances": {},
+          "assetSupply": 0,
+          "balances": {},
+          "owner": "0x00000000000000000000000000000000000000b0",
+          "totalAssets": 0,
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transferOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x000000000000000000000000000000000000dead",
+        "newOwner": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferOwnership",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/transferOwnership/caller-stranger",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "transferOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "newOwner": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferOwnership",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/transferOwnership/caller-minter",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "transferOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a2",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/renounceOwnership/valid",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": {
+          "fields": {
+            "newOwner": "0x0000000000000000000000000000000000000000",
+            "previousOwner": "0x00000000000000000000000000000000000000a2"
+          },
+          "name": "OwnershipTransferred"
+        },
+        "marking": {
+          "allowances": {},
+          "assetBalances": {},
+          "assetSupply": 0,
+          "balances": {},
+          "owner": "0x0000000000000000000000000000000000000000",
+          "totalAssets": 0,
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "renounceOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x000000000000000000000000000000000000dead"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "renounceOwnership",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a2",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/renounceOwnership/caller-stranger",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "renounceOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "renounceOwnership",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a2",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/renounceOwnership/caller-admin",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "renounceOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000a2",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/transfer/valid",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": {
+          "fields": {
+            "from": "0x00000000000000000000000000000000000000a1",
+            "to": "0x00000000000000000000000000000000000000a2",
+            "value": 0
+          },
+          "name": "Transfer"
+        },
+        "marking": {
+          "allowances": {},
+          "assetBalances": {},
+          "assetSupply": 0,
+          "balances": {},
+          "owner": "0x00000000000000000000000000000000000000a1",
+          "totalAssets": 0,
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transfer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "current": 0,
+        "spender": "0x00000000000000000000000000000000000000a1",
+        "value": 2
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/approve/valid",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": {
+          "fields": {
+            "owner": "0x00000000000000000000000000000000000000a2",
+            "spender": "0x00000000000000000000000000000000000000a1",
+            "value": 2
+          },
+          "name": "Approval"
+        },
+        "marking": {
+          "allowances": {
+            "0x00000000000000000000000000000000000000a2": {
+              "0x00000000000000000000000000000000000000a1": 2
+            }
+          },
+          "assetBalances": {},
+          "assetSupply": 0,
+          "balances": {},
+          "owner": "0x00000000000000000000000000000000000000a1",
+          "totalAssets": 0,
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "approve"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "from": "0x00000000000000000000000000000000000000a2",
+        "to": "0x00000000000000000000000000000000000000a2",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/transferFrom/valid",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": {
+          "fields": {
+            "from": "0x00000000000000000000000000000000000000a2",
+            "to": "0x00000000000000000000000000000000000000a2",
+            "value": 0
+          },
+          "name": "Transfer"
+        },
+        "marking": {
+          "allowances": {},
+          "assetBalances": {},
+          "assetSupply": 0,
+          "balances": {},
+          "owner": "0x00000000000000000000000000000000000000a1",
+          "totalAssets": 0,
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "assets": 0,
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "receiver": "0x00000000000000000000000000000000000000a2",
+        "shares": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 5,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 5,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/deposit/valid",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": {
+          "fields": {
+            "assets": 0,
+            "owner": "0x00000000000000000000000000000000000000a2",
+            "sender": "0x00000000000000000000000000000000000000b0",
+            "shares": 0
+          },
+          "name": "Deposit"
+        },
+        "marking": {
+          "allowances": {},
+          "assetBalances": {},
+          "assetSupply": 5,
+          "balances": {},
+          "owner": "0x00000000000000000000000000000000000000a1",
+          "totalAssets": 5,
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "deposit"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "assets": 0,
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "receiver": "0x00000000000000000000000000000000000000a2",
+        "shares": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/mint/valid",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": {
+          "fields": {
+            "assets": 0,
+            "owner": "0x00000000000000000000000000000000000000a2",
+            "sender": "0x00000000000000000000000000000000000000a2",
+            "shares": 0
+          },
+          "name": "Deposit"
+        },
+        "marking": {
+          "allowances": {},
+          "assetBalances": {},
+          "assetSupply": 0,
+          "balances": {},
+          "owner": "0x00000000000000000000000000000000000000a1",
+          "totalAssets": 0,
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "mint"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "allowanceSpent": 0,
+        "assets": 0,
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "maxWithdraw": 0,
+        "receiver": "0x00000000000000000000000000000000000000b0",
+        "shareOwner": "0x00000000000000000000000000000000000000b0",
+        "shares": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000b0",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/withdraw/valid",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": {
+          "fields": {
+            "assets": 0,
+            "owner": "0x00000000000000000000000000000000000000b0",
+            "receiver": "0x00000000000000000000000000000000000000b0",
+            "sender": "0x00000000000000000000000000000000000000b0",
+            "shares": 0
+          },
+          "name": "Withdraw"
+        },
+        "marking": {
+          "allowances": {},
+          "assetBalances": {},
+          "assetSupply": 0,
+          "balances": {},
+          "owner": "0x00000000000000000000000000000000000000b0",
+          "totalAssets": 0,
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {
+        "maxWithdraw": {
+          "chain": 0,
+          "vector": 1
+        }
+      },
+      "transition": "withdraw"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "maxWithdraw",
+        "valid": false,
+        "violation": "missing_binding"
+      },
+      "name": "ERC4626/withdraw/without-maxWithdraw",
+      "net": "pflow/ERC4626",
+      "transition": "withdraw",
+      "why": "declared binding maxWithdraw is missing (the program computes it)"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "allowanceSpent": 0,
+        "assets": 0,
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "maxRedeem": 0,
+        "receiver": "0x00000000000000000000000000000000000000a2",
+        "shareOwner": "0x00000000000000000000000000000000000000a2",
+        "shares": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/redeem/valid",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": {
+          "fields": {
+            "assets": 0,
+            "owner": "0x00000000000000000000000000000000000000a2",
+            "receiver": "0x00000000000000000000000000000000000000a2",
+            "sender": "0x00000000000000000000000000000000000000a2",
+            "shares": 0
+          },
+          "name": "Withdraw"
+        },
+        "marking": {
+          "allowances": {},
+          "assetBalances": {},
+          "assetSupply": 0,
+          "balances": {},
+          "owner": "0x00000000000000000000000000000000000000a1",
+          "totalAssets": 0,
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "redeem"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "maxRedeem",
+        "valid": false,
+        "violation": "missing_binding"
+      },
+      "name": "ERC4626/redeem/without-maxRedeem",
+      "net": "pflow/ERC4626",
+      "transition": "redeem",
+      "why": "declared binding maxRedeem is missing (the program computes it)"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "assets": 5,
+        "caller": "0x00000000000000000000000000000000000000a1"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/harvest/valid",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": null,
+        "marking": {
+          "allowances": {},
+          "assetBalances": {},
+          "assetSupply": 5,
+          "balances": {},
+          "owner": "0x00000000000000000000000000000000000000a1",
+          "totalAssets": 5,
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "harvest"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "assets": 5,
+        "caller": "0x000000000000000000000000000000000000dead"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "harvest",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/harvest/caller-stranger",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "harvest"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "assets": 5,
+        "caller": "0x00000000000000000000000000000000000000a2"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "harvest",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/harvest/caller-minter",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "harvest"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "assets": 5,
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "to": "0x00000000000000000000000000000000000000a2"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000b0",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/fundAssets/valid",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": null,
+        "marking": {
+          "allowances": {},
+          "assetBalances": {
+            "0x00000000000000000000000000000000000000a2": 5
+          },
+          "assetSupply": 5,
+          "balances": {},
+          "owner": "0x00000000000000000000000000000000000000b0",
+          "totalAssets": 0,
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "fundAssets"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "assets": 5,
+        "caller": "0x000000000000000000000000000000000000dead",
+        "to": "0x00000000000000000000000000000000000000a2"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "fundAssets",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000b0",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/fundAssets/caller-stranger",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "fundAssets"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "assets": 5,
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000a2"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "fundAssets",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000b0",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/fundAssets/caller-admin",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "fundAssets"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "assets": 5,
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "to": "0x00000000000000000000000000000000000000a2"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "fundAssets",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000b0",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/fundAssets/caller-minter",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "fundAssets"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "newOwner": "0x0000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferOwnership",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/transferOwnership/guard_false",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableInvalidOwner"
+      },
+      "recomputed": {},
+      "transition": "transferOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "renounceOwnership",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/renounceOwnership/unauthorized",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "renounceOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "assets": 3,
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "receiver": "0x00000000000000000000000000000000000000b0",
+        "shares": 3
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "assetBalances",
+        "valid": false,
+        "violation": "underflow"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {},
+        "assetSupply": 0,
+        "balances": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 0,
+        "totalSupply": 0
+      },
+      "name": "ERC4626/mint/underflow",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "Underflow"
+      },
+      "recomputed": {},
+      "transition": "mint"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "assets": 4611686018427387904,
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "receiver": "0x00000000000000000000000000000000000000b0",
+        "shares": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "deposit",
+        "valid": false,
+        "violation": "guard_error"
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {
+          "0x00000000000000000000000000000000000000b0": 4611686018427387904
+        },
+        "assetSupply": 4611686018427387907,
+        "balances": {
+          "0x00000000000000000000000000000000000000c3": 3
+        },
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 3,
+        "totalSupply": 3
+      },
+      "name": "ERC4626/deposit/guard-overflow",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "GuardError"
+      },
+      "recomputed": {},
+      "transition": "deposit"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "assets": 2,
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "receiver": "0x00000000000000000000000000000000000000b0",
+        "shares": 2
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "assetBalances": {
+          "0x00000000000000000000000000000000000000b0": 4611686018427387904
+        },
+        "assetSupply": 4611686018427387907,
+        "balances": {
+          "0x00000000000000000000000000000000000000c3": 3
+        },
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "totalAssets": 3,
+        "totalSupply": 3
+      },
+      "name": "ERC4626/deposit/rounding",
+      "net": "pflow/ERC4626",
+      "predicted": {
+        "event": {
+          "fields": {
+            "assets": 2,
+            "owner": "0x00000000000000000000000000000000000000b0",
+            "sender": "0x00000000000000000000000000000000000000b0",
+            "shares": 2
+          },
+          "name": "Deposit"
+        },
+        "marking": {
+          "allowances": {},
+          "assetBalances": {
+            "0x00000000000000000000000000000000000000b0": 4611686018427387902
+          },
+          "assetSupply": 4611686018427387907,
+          "balances": {
+            "0x00000000000000000000000000000000000000b0": 2,
+            "0x00000000000000000000000000000000000000c3": 3
+          },
+          "owner": "0x00000000000000000000000000000000000000a1",
+          "totalAssets": 5,
+          "totalSupply": 5
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "deposit"
+    }
+  ],
+  "suite": "pflow-cel/conformance.json@2",
+  "vectors_sha256": "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b"
+}

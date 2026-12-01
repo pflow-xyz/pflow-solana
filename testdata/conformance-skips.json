@@ -1,220 +1,307 @@
 {
-  "about": "Vectors from testdata/conformance.json that no generated program is held to, each with its reason. net_refused / guard_untranslatable: the generator refuses the vector's net; `refusal` is text its error must contain, and `make verify` fails once the net generates. disagreement: the program runs the vector and reaches a different verdict from pflow-cel; its test fails once they agree. Every other vector must be run by a program.",
-  "vectors_sha256": "408e941244762de2ce0604c8715655a5c0c04621f7b5e9a4013eab7e15ef07c6",
+  "about": "Vectors from testdata/conformance.json that are not held to a program as agreeing, each with its reason. net_refused / guard_untranslatable: the generator refuses the vector's net; `refusal` is text its error must contain, and `make verify` fails once the net generates. disagreement: the program runs the vector and reaches a different verdict from the vector's; generation fails once they agree. Every other vector must be run by a program.",
+  "vectors_sha256": "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b",
   "skips": [
+    {
+      "vector": "AccessControlEnumerable/renounceRole/valid",
+      "net": "pflow/AccessControlEnumerable",
+      "category": "disagreement",
+      "reason": "The caller is address(0) (the owner or role holder after a renounce, or a zero grant). On Solana address(0) is Pubkey::default(), which has no private key, so no transaction can be signed as it: the program can never be called this way. The net (and every EVM backend, where msg.sender can never be address(0) either) treats it as a valid firing.",
+      "detail": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+    },
+    {
+      "vector": "ERC1155/mint/receiverAccepted-false",
+      "net": "pflow/ERC1155",
+      "category": "disagreement",
+      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain. [recomputed receiverAccepted: vector false, chain true; clock 0]",
+      "detail": "the program would end ok (valid), the vector says guard_false"
+    },
+    {
+      "vector": "ERC1363/transferAndCall/valid",
+      "net": "pflow/ERC1363",
+      "category": "disagreement",
+      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain. [recomputed receiverAccepted: vector true, chain false; clock 0]",
+      "detail": "the program would end TransferAndCallGuard3 (guard_false), the vector says valid"
+    },
+    {
+      "vector": "ERC1363/approveAndCall/valid",
+      "net": "pflow/ERC1363",
+      "category": "disagreement",
+      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain. [recomputed spenderAccepted: vector true, chain false; clock 0]",
+      "detail": "the program would end ApproveAndCallGuard3 (guard_false), the vector says valid"
+    },
+    {
+      "vector": "ERC4907/safeTransferFrom/valid",
+      "net": "pflow/ERC4907",
+      "category": "disagreement",
+      "reason": "The caller is address(0) (the owner or role holder after a renounce, or a zero grant). On Solana address(0) is Pubkey::default(), which has no private key, so no transaction can be signed as it: the program can never be called this way. The net (and every EVM backend, where msg.sender can never be address(0) either) treats it as a valid firing.",
+      "detail": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+    },
+    {
+      "vector": "ERC5192/safeMint/receiverAccepted-false",
+      "net": "pflow/ERC5192",
+      "category": "disagreement",
+      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain. [recomputed receiverAccepted: vector false, chain true; clock 0]",
+      "detail": "the program would end ok (valid), the vector says guard_false"
+    },
+    {
+      "vector": "ERC5725/transferOwnership/valid",
+      "net": "pflow/ERC5725",
+      "category": "disagreement",
+      "reason": "The caller is address(0) (the owner or role holder after a renounce, or a zero grant). On Solana address(0) is Pubkey::default(), which has no private key, so no transaction can be signed as it: the program can never be called this way. The net (and every EVM backend, where msg.sender can never be address(0) either) treats it as a valid firing.",
+      "detail": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+    },
+    {
+      "vector": "ERC5725/safeTransferFrom/receiverAccepted-false",
+      "net": "pflow/ERC5725",
+      "category": "disagreement",
+      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain. [recomputed receiverAccepted: vector false, chain true; clock 0]",
+      "detail": "the program would end ok (valid), the vector says guard_false"
+    },
+    {
+      "vector": "ERC5725/revoke/valid",
+      "net": "pflow/ERC5725",
+      "category": "disagreement",
+      "reason": "The vector's view binding is not what the contract computes from marking_in at the clock: the program computes views itself (EIP-4626 maxWithdraw, EIP-5725 vestedPayout) and cannot be handed another value. Finding for pflow-rs: the walk draws view bindings at random, so this vector's verdict rests on a value no contract would supply. [recomputed vestedAmount: vector 1, chain 0; clock 5]",
+      "detail": "the program would end RevokeGuard6 (guard_false), the vector says valid"
+    },
+    {
+      "vector": "ZKPoll/transferOwnership/valid",
+      "net": "pflow/ZKPoll",
+      "category": "disagreement",
+      "reason": "The caller is address(0) (the owner or role holder after a renounce, or a zero grant). On Solana address(0) is Pubkey::default(), which has no private key, so no transaction can be signed as it: the program can never be called this way. The net (and every EVM backend, where msg.sender can never be address(0) either) treats it as a valid firing.",
+      "detail": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+    },
+    {
+      "vector": "ZKPoll/createPoll/valid",
+      "net": "pflow/ZKPoll",
+      "category": "disagreement",
+      "reason": "The caller is address(0) (the owner or role holder after a renounce, or a zero grant). On Solana address(0) is Pubkey::default(), which has no private key, so no transaction can be signed as it: the program can never be called this way. The net (and every EVM backend, where msg.sender can never be address(0) either) treats it as a valid firing.",
+      "detail": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+    },
+    {
+      "vector": "ZKPoll/closePoll/valid",
+      "net": "pflow/ZKPoll",
+      "category": "disagreement",
+      "reason": "The caller is address(0) (the owner or role holder after a renounce, or a zero grant). On Solana address(0) is Pubkey::default(), which has no private key, so no transaction can be signed as it: the program can never be called this way. The net (and every EVM backend, where msg.sender can never be address(0) either) treats it as a valid firing.",
+      "detail": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+    },
+    {
+      "vector": "Combined/tokenMint/receiverAccepted-false",
+      "net": "pflow/Combined",
+      "category": "disagreement",
+      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain. [recomputed receiverAccepted: vector false, chain true; clock 0]",
+      "detail": "the program would end ok (valid), the vector says guard_false"
+    },
+    {
+      "vector": "Combined/vestSafeTransferFrom/receiverAccepted-false",
+      "net": "pflow/Combined",
+      "category": "disagreement",
+      "reason": "The hook's receiver is the caller. On Solana a receiver that answers the hook is a program, and a program account cannot sign the transaction, so the signer cannot also be a receiver program: the program sees a plain account and answers as an EOA does (ERC-721/1155 accept, ERC-1363 refuses). The vector's answer cannot be produced on chain. [recomputed receiverAccepted: vector false, chain true; clock 0]",
+      "detail": "the program would end ok (valid), the vector says guard_false"
+    },
+    {
+      "vector": "Combined/vaultWithdraw/underflow",
+      "net": "pflow/Combined",
+      "category": "disagreement",
+      "reason": "The vector's view binding is not what the contract computes from marking_in at the clock: the program computes views itself (EIP-4626 maxWithdraw, EIP-5725 vestedPayout) and cannot be handed another value. Finding for pflow-rs: the walk draws view bindings at random, so this vector's verdict rests on a value no contract would supply. [recomputed maxWithdraw: vector 1, chain 0; clock 0]",
+      "detail": "the program would end ERC4626ExceededMaxWithdraw (guard_false), the vector says underflow"
+    },
     {
       "vector": "poll-register",
       "net": "bitwrap/ZKPoll",
       "category": "net_refused",
-      "reason": "castVote writes the uint `weight` into the bool map nullifiers, so `weight` has no single argument type; the generator refuses the net.",
+      "reason": "bitwrap's frozen ZKPoll golden writes the uint `weight` into the bool map `nullifiers` (the fault docs/standards.md lists), so `weight` has no single argument type. pflow/ZKPoll fixes it, and generates.",
       "refusal": "weight is used as both u64 and bool"
     },
     {
       "vector": "poll-vote-no-slot",
       "net": "bitwrap/ZKPoll",
       "category": "net_refused",
-      "reason": "castVote writes the uint `weight` into the bool map nullifiers, so `weight` has no single argument type; the generator refuses the net.",
+      "reason": "bitwrap's frozen ZKPoll golden writes the uint `weight` into the bool map `nullifiers` (the fault docs/standards.md lists), so `weight` has no single argument type. pflow/ZKPoll fixes it, and generates.",
       "refusal": "weight is used as both u64 and bool"
     },
     {
       "vector": "poll-vote-closed",
       "net": "bitwrap/ZKPoll",
       "category": "net_refused",
-      "reason": "castVote writes the uint `weight` into the bool map nullifiers, so `weight` has no single argument type; the generator refuses the net.",
+      "reason": "bitwrap's frozen ZKPoll golden writes the uint `weight` into the bool map `nullifiers` (the fault docs/standards.md lists), so `weight` has no single argument type. pflow/ZKPoll fixes it, and generates.",
       "refusal": "weight is used as both u64 and bool"
     },
     {
       "vector": "poll-vote-weight-into-bool",
       "net": "bitwrap/ZKPoll",
       "category": "net_refused",
-      "reason": "castVote writes the uint `weight` into the bool map nullifiers, so `weight` has no single argument type; the generator refuses the net.",
+      "reason": "bitwrap's frozen ZKPoll golden writes the uint `weight` into the bool map `nullifiers` (the fault docs/standards.md lists), so `weight` has no single argument type. pflow/ZKPoll fixes it, and generates.",
       "refusal": "weight is used as both u64 and bool"
     },
     {
       "vector": "vest-claim-contract-call",
       "net": "bitwrap/ERC5725",
       "category": "net_refused",
-      "reason": "ERC-5725's schedules state holds VestingSchedule structs, which have no Solana mapping yet; the generator refuses the net.",
+      "reason": "bitwrap's frozen ERC-5725 golden stores VestingSchedule values without declaring the struct (no `types`), so it has no layout and no zero value. pflow/ERC5725 declares it, and generates.",
       "refusal": "type \"VestingSchedule\" has no Solana mapping"
     },
     {
       "vector": "vault-redeem-contract-call",
       "net": "bitwrap/ERC4626",
       "category": "guard_untranslatable",
-      "reason": "ERC-4626's guards call contract functions (maxWithdraw(owner), maxRedeem(owner)), which have no translation; the generator refuses the net.",
+      "reason": "bitwrap's frozen ERC-4626 golden calls maxWithdraw(owner) / maxRedeem(owner) as functions inside its guards; a program cannot call contract code from a guard. pflow/ERC4626 replaces the calls with declared view bindings, which this backend computes on chain.",
       "refusal": "call maxWithdraw(owner) is not translated"
     },
     {
       "vector": "shop-float-literal",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-reserved-identifier",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-buy",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-buy-wrong-cost",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-buy-over-budget",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-buy-overflow",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-buy-out-of-stock",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-split",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-split-uneven",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-split-zero-parts",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-ratio-zero",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-tag",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-tag-admin",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-tag-taken",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-tag-empty",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-adjust-negative",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-adjust-floor",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-adjust-unary",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-deposit-overflow",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-withdraw-underflow",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-withdraw-missing-amount",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
     },
     {
       "vector": "shop-quote",
       "net": "pflow-cel/Shop",
       "category": "net_refused",
-      "reason": "Shop's tags state is map[string]bool, and string has no Solana mapping in the generator; it refuses the net.",
+      "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
-    },
-    {
-      "vector": "erc721-go-pflow-mint",
-      "net": "go-pflow/ERC721Token",
-      "category": "disagreement",
-      "reason": "go-pflow's ERC-721 mint arc into owners (map[uint256]address) carries no value. pflow-cel defaults it to `amount`, an integer that cannot go into an address map, so the firing is malformed; pflow-solana (like pflow-solidity) defaults a value-less address output arc to `to`, so the program accepts and reaches marking_out."
-    },
-    {
-      "vector": "gate-pair-over-capacity",
-      "net": "pflow-cel/Gate",
-      "category": "disagreement",
-      "reason": "pflow-cel's Gate caps done at 3. A tokenmodel schema has no capacity, so the program enforces none and accepts the firing (done becomes 4)."
-    },
-    {
-      "vector": "gate-refill-at-capacity",
-      "net": "pflow-cel/Gate",
-      "category": "disagreement",
-      "reason": "pflow-cel's Gate caps ready at 3. A tokenmodel schema has no capacity, so the program enforces none and accepts the firing (ready becomes 4)."
     }
   ]
 }

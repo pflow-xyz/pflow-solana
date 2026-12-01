@@ -1,0 +1,842 @@
+{
+  "actions": {
+    "approve": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "spender",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "value",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "current",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "owner",
+            "address"
+          ],
+          [
+            "spender",
+            "address"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "Approval"
+      },
+      "fn": "approve",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "caller": true
+            },
+            {
+              "param": "spender"
+            }
+          ],
+          "state": "allowances"
+        }
+      ],
+      "views": []
+    },
+    "deposit": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "receiver",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "assets",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "shares",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "sender",
+            "address"
+          ],
+          [
+            "owner",
+            "address"
+          ],
+          [
+            "assets",
+            "u64"
+          ],
+          [
+            "shares",
+            "u64"
+          ]
+        ],
+        "name": "Deposit"
+      },
+      "fn": "deposit",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "caller": true
+            }
+          ],
+          "state": "assetBalances"
+        },
+        {
+          "keys": [
+            {
+              "param": "receiver"
+            }
+          ],
+          "state": "balances"
+        }
+      ],
+      "views": []
+    },
+    "fundAssets": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "assets",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": null,
+      "fn": "fund_assets",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "assetBalances"
+        }
+      ],
+      "views": []
+    },
+    "harvest": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "assets",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": null,
+      "fn": "harvest",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [],
+      "views": []
+    },
+    "mint": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "receiver",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "assets",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "shares",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "sender",
+            "address"
+          ],
+          [
+            "owner",
+            "address"
+          ],
+          [
+            "assets",
+            "u64"
+          ],
+          [
+            "shares",
+            "u64"
+          ]
+        ],
+        "name": "Deposit"
+      },
+      "fn": "mint",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "caller": true
+            }
+          ],
+          "state": "assetBalances"
+        },
+        {
+          "keys": [
+            {
+              "param": "receiver"
+            }
+          ],
+          "state": "balances"
+        }
+      ],
+      "views": []
+    },
+    "redeem": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "shareOwner",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "receiver",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "assets",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "shares",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "allowanceSpent",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "sender",
+            "address"
+          ],
+          [
+            "receiver",
+            "address"
+          ],
+          [
+            "owner",
+            "address"
+          ],
+          [
+            "assets",
+            "u64"
+          ],
+          [
+            "shares",
+            "u64"
+          ]
+        ],
+        "name": "Withdraw"
+      },
+      "fn": "redeem",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "shareOwner"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "allowances"
+        },
+        {
+          "keys": [
+            {
+              "param": "shareOwner"
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "param": "receiver"
+            }
+          ],
+          "state": "assetBalances"
+        }
+      ],
+      "views": [
+        {
+          "binding": "maxRedeem",
+          "source": "view"
+        }
+      ]
+    },
+    "renounceOwnership": {
+      "args": [],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "previousOwner",
+            "address"
+          ],
+          [
+            "newOwner",
+            "address"
+          ]
+        ],
+        "name": "OwnershipTransferred"
+      },
+      "fn": "renounce_ownership",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [],
+      "views": []
+    },
+    "transfer": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "value",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "Transfer"
+      },
+      "fn": "transfer",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "caller": true
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "balances"
+        }
+      ],
+      "views": []
+    },
+    "transferFrom": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "from",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "value",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "Transfer"
+      },
+      "fn": "transfer_from",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "from"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "allowances"
+        },
+        {
+          "keys": [
+            {
+              "param": "from"
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "balances"
+        }
+      ],
+      "views": []
+    },
+    "transferOwnership": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "newOwner",
+          "ty": "address"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "previousOwner",
+            "address"
+          ],
+          [
+            "newOwner",
+            "address"
+          ]
+        ],
+        "name": "OwnershipTransferred"
+      },
+      "fn": "transfer_ownership",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [],
+      "views": []
+    },
+    "withdraw": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "shareOwner",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "receiver",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "assets",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "shares",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "allowanceSpent",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "sender",
+            "address"
+          ],
+          [
+            "receiver",
+            "address"
+          ],
+          [
+            "owner",
+            "address"
+          ],
+          [
+            "assets",
+            "u64"
+          ],
+          [
+            "shares",
+            "u64"
+          ]
+        ],
+        "name": "Withdraw"
+      },
+      "fn": "withdraw",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "shareOwner"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "allowances"
+        },
+        {
+          "keys": [
+            {
+              "param": "shareOwner"
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "param": "receiver"
+            }
+          ],
+          "state": "assetBalances"
+        }
+      ],
+      "views": [
+        {
+          "binding": "maxWithdraw",
+          "source": "view"
+        }
+      ]
+    }
+  },
+  "errors": [
+    {
+      "code": 6000,
+      "kind": "not_enabled",
+      "name": "NotEnabled"
+    },
+    {
+      "code": 6001,
+      "kind": "capacity_exceeded",
+      "name": "CapacityExceeded"
+    },
+    {
+      "code": 6002,
+      "kind": "underflow",
+      "name": "Underflow"
+    },
+    {
+      "code": 6003,
+      "kind": "overflow",
+      "name": "Overflow"
+    },
+    {
+      "code": 6004,
+      "kind": "wrong_account",
+      "name": "WrongAccount"
+    },
+    {
+      "code": 6005,
+      "kind": "malformed_bindings",
+      "name": "MalformedBindings"
+    },
+    {
+      "code": 6006,
+      "kind": "guard_error",
+      "name": "GuardError"
+    },
+    {
+      "code": 6007,
+      "kind": "unauthorized",
+      "name": "OwnableUnauthorizedAccount"
+    },
+    {
+      "code": 6008,
+      "kind": "guard_false",
+      "name": "OwnableInvalidOwner"
+    },
+    {
+      "code": 6009,
+      "kind": "guard_false",
+      "name": "ERC20InsufficientBalance"
+    },
+    {
+      "code": 6010,
+      "kind": "guard_false",
+      "name": "ERC20InvalidReceiver"
+    },
+    {
+      "code": 6011,
+      "kind": "declared",
+      "name": "ERC20InvalidSender"
+    },
+    {
+      "code": 6012,
+      "kind": "guard_false",
+      "name": "ERC20InvalidSpender"
+    },
+    {
+      "code": 6013,
+      "kind": "guard_false",
+      "name": "ERC20InsufficientAllowance"
+    },
+    {
+      "code": 6014,
+      "kind": "guard_false",
+      "name": "ERC4626ExceededMaxWithdraw"
+    },
+    {
+      "code": 6015,
+      "kind": "guard_false",
+      "name": "ERC4626ExceededMaxRedeem"
+    },
+    {
+      "code": 6016,
+      "kind": "guard_false",
+      "name": "ApproveGuard2"
+    },
+    {
+      "code": 6017,
+      "kind": "guard_false",
+      "name": "TransferFromGuard1"
+    },
+    {
+      "code": 6018,
+      "kind": "guard_false",
+      "name": "TransferFromGuard2"
+    },
+    {
+      "code": 6019,
+      "kind": "guard_false",
+      "name": "TransferFromGuard4"
+    },
+    {
+      "code": 6020,
+      "kind": "guard_false",
+      "name": "DepositGuard1"
+    },
+    {
+      "code": 6021,
+      "kind": "guard_false",
+      "name": "DepositGuard2"
+    },
+    {
+      "code": 6022,
+      "kind": "guard_false",
+      "name": "MintGuard1"
+    },
+    {
+      "code": 6023,
+      "kind": "guard_false",
+      "name": "MintGuard2"
+    },
+    {
+      "code": 6024,
+      "kind": "guard_false",
+      "name": "WithdrawGuard1"
+    },
+    {
+      "code": 6025,
+      "kind": "guard_false",
+      "name": "WithdrawGuard3"
+    },
+    {
+      "code": 6026,
+      "kind": "guard_false",
+      "name": "WithdrawGuard4"
+    },
+    {
+      "code": 6027,
+      "kind": "guard_false",
+      "name": "RedeemGuard1"
+    },
+    {
+      "code": 6028,
+      "kind": "guard_false",
+      "name": "RedeemGuard3"
+    },
+    {
+      "code": 6029,
+      "kind": "guard_false",
+      "name": "RedeemGuard4"
+    },
+    {
+      "code": 6030,
+      "kind": "guard_false",
+      "name": "FundAssetsGuard1"
+    }
+  ],
+  "genesis": [
+    {
+      "name": "initialOwner",
+      "ty": "address"
+    }
+  ],
+  "init_entries": [],
+  "name": "pflow_erc4626",
+  "net": "pflow/ERC4626",
+  "program": "pflow_erc4626",
+  "program_id": "EQqBi6Vr7qLHEGSVRN8C9q2vfYGdfS7U3rqfLWfVoNuh",
+  "states": [
+    {
+      "id": "owner",
+      "kind": "scalar",
+      "ty": "address"
+    },
+    {
+      "entry": "AssetBalancesEntry",
+      "id": "assetBalances",
+      "keys": [
+        "address"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    },
+    {
+      "id": "assetSupply",
+      "kind": "scalar",
+      "ty": "u64"
+    },
+    {
+      "id": "totalSupply",
+      "kind": "scalar",
+      "ty": "u64"
+    },
+    {
+      "entry": "BalancesEntry",
+      "id": "balances",
+      "keys": [
+        "address"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    },
+    {
+      "entry": "AllowancesEntry",
+      "id": "allowances",
+      "keys": [
+        "address",
+        "address"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    },
+    {
+      "id": "totalAssets",
+      "kind": "scalar",
+      "ty": "u64"
+    }
+  ],
+  "structs": {}
+}

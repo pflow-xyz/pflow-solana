@@ -1,0 +1,1030 @@
+{
+  "cases": [
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000c3",
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "roles",
+        "valid": false,
+        "violation": "marking_mismatch"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": 100
+          }
+        },
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/grantRole/tampered-output",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": {
+          "fields": {
+            "account": "0x00000000000000000000000000000000000000c3",
+            "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "sender": "0x00000000000000000000000000000000000000a1"
+          },
+          "name": "RoleGranted"
+        },
+        "marking": {
+          "allowances": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000a2": 100
+            }
+          },
+          "balances": {},
+          "nonces": {},
+          "roleAdmin": {},
+          "roles": {
+            "0x0000000000000000000000000000000000000000000000000000000000000000": {
+              "0x00000000000000000000000000000000000000a1": true,
+              "0x00000000000000000000000000000000000000c3": true
+            }
+          },
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "grantRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000c3",
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": 100
+          }
+        },
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/grantRole/valid",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": {
+          "fields": {
+            "account": "0x00000000000000000000000000000000000000c3",
+            "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "sender": "0x00000000000000000000000000000000000000a1"
+          },
+          "name": "RoleGranted"
+        },
+        "marking": {
+          "allowances": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000a2": 100
+            }
+          },
+          "balances": {},
+          "nonces": {},
+          "roleAdmin": {},
+          "roles": {
+            "0x0000000000000000000000000000000000000000000000000000000000000000": {
+              "0x00000000000000000000000000000000000000a1": true,
+              "0x00000000000000000000000000000000000000c3": true
+            }
+          },
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "grantRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000c3",
+        "caller": "0x000000000000000000000000000000000000dead",
+        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "grantRole",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": 100
+          }
+        },
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/grantRole/caller-stranger",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "AccessControlUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "grantRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000c3",
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "grantRole",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": 100
+          }
+        },
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/grantRole/caller-minter",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "AccessControlUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "grantRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/revokeRole/valid",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": {
+          "fields": {
+            "account": "0x00000000000000000000000000000000000000a1",
+            "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "sender": "0x00000000000000000000000000000000000000a1"
+          },
+          "name": "RoleRevoked"
+        },
+        "marking": {
+          "allowances": {},
+          "balances": {},
+          "nonces": {},
+          "roleAdmin": {},
+          "roles": {
+            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+              "0x00000000000000000000000000000000000000a2": true
+            }
+          },
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "revokeRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x000000000000000000000000000000000000dead",
+        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "revokeRole",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/revokeRole/caller-stranger",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "AccessControlUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "revokeRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "revokeRole",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/revokeRole/caller-minter",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "AccessControlUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "revokeRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "callerConfirmation": "0x00000000000000000000000000000000000000a2",
+        "role": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/renounceRole/valid",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": {
+          "fields": {
+            "account": "0x00000000000000000000000000000000000000a2",
+            "role": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6",
+            "sender": "0x00000000000000000000000000000000000000a2"
+          },
+          "name": "RoleRevoked"
+        },
+        "marking": {
+          "allowances": {},
+          "balances": {},
+          "nonces": {},
+          "roleAdmin": {},
+          "roles": {
+            "0x0000000000000000000000000000000000000000000000000000000000000000": {
+              "0x00000000000000000000000000000000000000a1": true
+            }
+          },
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "renounceRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "to": "0x00000000000000000000000000000000000000a2",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000c3": {
+            "0x00000000000000000000000000000000000000b0": 3
+          }
+        },
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/transfer/valid",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": {
+          "fields": {
+            "from": "0x00000000000000000000000000000000000000a2",
+            "to": "0x00000000000000000000000000000000000000a2",
+            "value": 0
+          },
+          "name": "Transfer"
+        },
+        "marking": {
+          "allowances": {
+            "0x00000000000000000000000000000000000000c3": {
+              "0x00000000000000000000000000000000000000b0": 3
+            }
+          },
+          "balances": {},
+          "nonces": {},
+          "roleAdmin": {},
+          "roles": {
+            "0x0000000000000000000000000000000000000000000000000000000000000000": {
+              "0x00000000000000000000000000000000000000a1": true
+            }
+          },
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transfer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "current": 0,
+        "spender": "0x00000000000000000000000000000000000000a2",
+        "value": 5
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/approve/valid",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": {
+          "fields": {
+            "owner": "0x00000000000000000000000000000000000000a1",
+            "spender": "0x00000000000000000000000000000000000000a2",
+            "value": 5
+          },
+          "name": "Approval"
+        },
+        "marking": {
+          "allowances": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000a2": 5
+            }
+          },
+          "balances": {},
+          "nonces": {},
+          "roleAdmin": {},
+          "roles": {
+            "0x0000000000000000000000000000000000000000000000000000000000000000": {
+              "0x00000000000000000000000000000000000000a1": true
+            }
+          },
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "approve"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "from": "0x00000000000000000000000000000000000000c3",
+        "to": "0x00000000000000000000000000000000000000a1",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000a2": 5
+          }
+        },
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/transferFrom/valid",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": {
+          "fields": {
+            "from": "0x00000000000000000000000000000000000000c3",
+            "to": "0x00000000000000000000000000000000000000a1",
+            "value": 0
+          },
+          "name": "Transfer"
+        },
+        "marking": {
+          "allowances": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000a2": 5
+            }
+          },
+          "balances": {},
+          "nonces": {},
+          "roleAdmin": {},
+          "roles": {
+            "0x0000000000000000000000000000000000000000000000000000000000000000": {
+              "0x00000000000000000000000000000000000000a1": true
+            }
+          },
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "transferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 3,
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "to": "0x00000000000000000000000000000000000000a1"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/mint/valid",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": {
+          "fields": {
+            "from": "0x0000000000000000000000000000000000000000",
+            "to": "0x00000000000000000000000000000000000000a1",
+            "value": 3
+          },
+          "name": "Transfer"
+        },
+        "marking": {
+          "allowances": {},
+          "balances": {
+            "0x00000000000000000000000000000000000000a1": 3
+          },
+          "nonces": {},
+          "roleAdmin": {},
+          "roles": {
+            "0x0000000000000000000000000000000000000000000000000000000000000000": {
+              "0x00000000000000000000000000000000000000a1": true
+            },
+            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+              "0x00000000000000000000000000000000000000a2": true
+            }
+          },
+          "totalSupply": 3
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "mint"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 3,
+        "caller": "0x000000000000000000000000000000000000dead",
+        "to": "0x00000000000000000000000000000000000000a1"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "mint",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/mint/caller-stranger",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "AccessControlUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "mint"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 3,
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000a1"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "mint",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          },
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/mint/caller-admin",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "AccessControlUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "mint"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/burn/valid",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": {
+          "fields": {
+            "from": "0x00000000000000000000000000000000000000a2",
+            "to": "0x0000000000000000000000000000000000000000",
+            "value": 0
+          },
+          "name": "Transfer"
+        },
+        "marking": {
+          "allowances": {},
+          "balances": {},
+          "nonces": {},
+          "roleAdmin": {},
+          "roles": {
+            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+              "0x00000000000000000000000000000000000000a2": true
+            }
+          },
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "burn"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "current": 0,
+        "deadline": 2,
+        "now": 2,
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "signatureValid": true,
+        "spender": "0x00000000000000000000000000000000000000a2",
+        "value": 5
+      },
+      "clock": 2,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/permit/valid",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": {
+          "fields": {
+            "owner": "0x00000000000000000000000000000000000000a1",
+            "spender": "0x00000000000000000000000000000000000000a2",
+            "value": 5
+          },
+          "name": "Approval"
+        },
+        "marking": {
+          "allowances": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000a2": 5
+            }
+          },
+          "balances": {},
+          "nonces": {
+            "0x00000000000000000000000000000000000000a1": 1
+          },
+          "roleAdmin": {},
+          "roles": {
+            "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+              "0x00000000000000000000000000000000000000a2": true
+            }
+          },
+          "totalSupply": 0
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "permit"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "now",
+        "valid": false,
+        "violation": "missing_binding"
+      },
+      "name": "ERC2612/permit/without-now",
+      "net": "pflow/ERC2612",
+      "transition": "permit",
+      "why": "declared binding now is missing (the program computes it)"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "current": 0,
+        "deadline": 2,
+        "now": 1000000000000,
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "signatureValid": true,
+        "spender": "0x00000000000000000000000000000000000000a2",
+        "value": 5
+      },
+      "clock": 1000000000000,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "permit",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/permit/now-1000000000000",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "ERC2612ExpiredSignature"
+      },
+      "recomputed": {},
+      "transition": "permit"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "signatureValid",
+        "valid": false,
+        "violation": "missing_binding"
+      },
+      "name": "ERC2612/permit/without-signatureValid",
+      "net": "pflow/ERC2612",
+      "transition": "permit",
+      "why": "declared binding signatureValid is missing (the program computes it)"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "current": 0,
+        "deadline": 2,
+        "now": 2,
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "signatureValid": false,
+        "spender": "0x00000000000000000000000000000000000000a2",
+        "value": 5
+      },
+      "clock": 2,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "permit",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/permit/signatureValid-false",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "ERC2612InvalidSigner"
+      },
+      "recomputed": {},
+      "transition": "permit"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "to": "0x0000000000000000000000000000000000000000",
+        "value": 0
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transfer",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/transfer/guard_false",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "ERC20InvalidReceiver"
+      },
+      "recomputed": {},
+      "transition": "transfer"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 2,
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "to": "0x00000000000000000000000000000000000000c3"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "mint",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "allowances": {},
+        "balances": {},
+        "nonces": {},
+        "roleAdmin": {},
+        "roles": {
+          "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6": {
+            "0x00000000000000000000000000000000000000a2": true
+          }
+        },
+        "totalSupply": 0
+      },
+      "name": "ERC2612/mint/unauthorized",
+      "net": "pflow/ERC2612",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "AccessControlUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "mint"
+    }
+  ],
+  "suite": "pflow-cel/conformance.json@2",
+  "vectors_sha256": "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b"
+}

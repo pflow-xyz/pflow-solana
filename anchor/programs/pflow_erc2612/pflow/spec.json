@@ -1,0 +1,801 @@
+{
+  "actions": {
+    "approve": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "spender",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "value",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "current",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "owner",
+            "address"
+          ],
+          [
+            "spender",
+            "address"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "Approval"
+      },
+      "fn": "approve",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "caller": true
+            },
+            {
+              "param": "spender"
+            }
+          ],
+          "state": "allowances"
+        }
+      ],
+      "views": []
+    },
+    "burn": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "value",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "Transfer"
+      },
+      "fn": "burn",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "caller": true
+            }
+          ],
+          "state": "balances"
+        }
+      ],
+      "views": []
+    },
+    "grantRole": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "role",
+          "ty": "bytes32"
+        },
+        {
+          "kind": "net",
+          "name": "account",
+          "ty": "address"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "role",
+            "bytes32"
+          ],
+          [
+            "account",
+            "address"
+          ],
+          [
+            "sender",
+            "address"
+          ]
+        ],
+        "name": "RoleGranted"
+      },
+      "fn": "grant_role",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "role"
+            },
+            {
+              "param": "account"
+            }
+          ],
+          "state": "roles"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
+            }
+          ],
+          "state": "roleAdmin"
+        },
+        {
+          "keys": [
+            {
+              "slot": 1
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "roles"
+        }
+      ],
+      "views": []
+    },
+    "mint": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "amount",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "Transfer"
+      },
+      "fn": "mint",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "lit": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "roles"
+        }
+      ],
+      "views": []
+    },
+    "permit": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "owner",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "spender",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "value",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "current",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "deadline",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": true,
+      "event": {
+        "fields": [
+          [
+            "owner",
+            "address"
+          ],
+          [
+            "spender",
+            "address"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "Approval"
+      },
+      "fn": "permit",
+      "instructions": true,
+      "permit": {
+        "binding": "signatureValid",
+        "deadline": "deadline",
+        "nonce_slot": 1,
+        "owner": "owner",
+        "spender": "spender",
+        "value": "value"
+      },
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "owner"
+            },
+            {
+              "param": "spender"
+            }
+          ],
+          "state": "allowances"
+        },
+        {
+          "keys": [
+            {
+              "param": "owner"
+            }
+          ],
+          "state": "nonces"
+        }
+      ],
+      "views": [
+        {
+          "binding": "now",
+          "source": "clock"
+        }
+      ]
+    },
+    "renounceRole": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "role",
+          "ty": "bytes32"
+        },
+        {
+          "kind": "net",
+          "name": "callerConfirmation",
+          "ty": "address"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "role",
+            "bytes32"
+          ],
+          [
+            "account",
+            "address"
+          ],
+          [
+            "sender",
+            "address"
+          ]
+        ],
+        "name": "RoleRevoked"
+      },
+      "fn": "renounce_role",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "role"
+            },
+            {
+              "param": "callerConfirmation"
+            }
+          ],
+          "state": "roles"
+        }
+      ],
+      "views": []
+    },
+    "revokeRole": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "role",
+          "ty": "bytes32"
+        },
+        {
+          "kind": "net",
+          "name": "account",
+          "ty": "address"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "role",
+            "bytes32"
+          ],
+          [
+            "account",
+            "address"
+          ],
+          [
+            "sender",
+            "address"
+          ]
+        ],
+        "name": "RoleRevoked"
+      },
+      "fn": "revoke_role",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "role"
+            },
+            {
+              "param": "account"
+            }
+          ],
+          "state": "roles"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
+            }
+          ],
+          "state": "roleAdmin"
+        },
+        {
+          "keys": [
+            {
+              "slot": 1
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "roles"
+        }
+      ],
+      "views": []
+    },
+    "transfer": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "value",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "Transfer"
+      },
+      "fn": "transfer",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "caller": true
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "balances"
+        }
+      ],
+      "views": []
+    },
+    "transferFrom": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "from",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "to",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "value",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "from",
+            "address"
+          ],
+          [
+            "to",
+            "address"
+          ],
+          [
+            "value",
+            "u64"
+          ]
+        ],
+        "name": "Transfer"
+      },
+      "fn": "transfer_from",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "from"
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "allowances"
+        },
+        {
+          "keys": [
+            {
+              "param": "from"
+            }
+          ],
+          "state": "balances"
+        },
+        {
+          "keys": [
+            {
+              "param": "to"
+            }
+          ],
+          "state": "balances"
+        }
+      ],
+      "views": []
+    }
+  },
+  "errors": [
+    {
+      "code": 6000,
+      "kind": "not_enabled",
+      "name": "NotEnabled"
+    },
+    {
+      "code": 6001,
+      "kind": "capacity_exceeded",
+      "name": "CapacityExceeded"
+    },
+    {
+      "code": 6002,
+      "kind": "underflow",
+      "name": "Underflow"
+    },
+    {
+      "code": 6003,
+      "kind": "overflow",
+      "name": "Overflow"
+    },
+    {
+      "code": 6004,
+      "kind": "wrong_account",
+      "name": "WrongAccount"
+    },
+    {
+      "code": 6005,
+      "kind": "malformed_bindings",
+      "name": "MalformedBindings"
+    },
+    {
+      "code": 6006,
+      "kind": "guard_error",
+      "name": "GuardError"
+    },
+    {
+      "code": 6007,
+      "kind": "unauthorized",
+      "name": "AccessControlUnauthorizedAccount"
+    },
+    {
+      "code": 6008,
+      "kind": "guard_false",
+      "name": "AccessControlBadConfirmation"
+    },
+    {
+      "code": 6009,
+      "kind": "guard_false",
+      "name": "ERC20InsufficientBalance"
+    },
+    {
+      "code": 6010,
+      "kind": "guard_false",
+      "name": "ERC20InvalidReceiver"
+    },
+    {
+      "code": 6011,
+      "kind": "declared",
+      "name": "ERC20InvalidSender"
+    },
+    {
+      "code": 6012,
+      "kind": "guard_false",
+      "name": "ERC20InvalidSpender"
+    },
+    {
+      "code": 6013,
+      "kind": "guard_false",
+      "name": "ERC20InsufficientAllowance"
+    },
+    {
+      "code": 6014,
+      "kind": "guard_false",
+      "name": "ERC2612ExpiredSignature"
+    },
+    {
+      "code": 6015,
+      "kind": "guard_false",
+      "name": "ERC2612InvalidSigner"
+    },
+    {
+      "code": 6016,
+      "kind": "guard_false",
+      "name": "GrantRoleGuard1"
+    },
+    {
+      "code": 6017,
+      "kind": "guard_false",
+      "name": "RevokeRoleGuard1"
+    },
+    {
+      "code": 6018,
+      "kind": "guard_false",
+      "name": "RenounceRoleGuard2"
+    },
+    {
+      "code": 6019,
+      "kind": "guard_false",
+      "name": "ApproveGuard2"
+    },
+    {
+      "code": 6020,
+      "kind": "guard_false",
+      "name": "TransferFromGuard1"
+    },
+    {
+      "code": 6021,
+      "kind": "guard_false",
+      "name": "TransferFromGuard2"
+    },
+    {
+      "code": 6022,
+      "kind": "guard_false",
+      "name": "TransferFromGuard4"
+    },
+    {
+      "code": 6023,
+      "kind": "guard_false",
+      "name": "PermitGuard3"
+    },
+    {
+      "code": 6024,
+      "kind": "guard_false",
+      "name": "PermitGuard4"
+    },
+    {
+      "code": 6025,
+      "kind": "guard_false",
+      "name": "PermitGuard5"
+    }
+  ],
+  "genesis": [
+    {
+      "name": "defaultAdmin",
+      "ty": "address"
+    },
+    {
+      "name": "minter",
+      "ty": "address"
+    }
+  ],
+  "init_entries": [
+    {
+      "keys": [
+        {
+          "lit": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "genesis": "defaultAdmin"
+        }
+      ],
+      "state": "roles"
+    },
+    {
+      "keys": [
+        {
+          "lit": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"
+        },
+        {
+          "genesis": "minter"
+        }
+      ],
+      "state": "roles"
+    }
+  ],
+  "name": "pflow_erc2612",
+  "net": "pflow/ERC2612",
+  "program": "pflow_erc2612",
+  "program_id": "3JJrdJRF9popCAftD4FNGtsKu2tTEpfynJ6LMhqgAFxS",
+  "states": [
+    {
+      "entry": "RolesEntry",
+      "id": "roles",
+      "keys": [
+        "bytes32",
+        "address"
+      ],
+      "kind": "map",
+      "ty": "bool"
+    },
+    {
+      "entry": "RoleAdminEntry",
+      "id": "roleAdmin",
+      "keys": [
+        "bytes32"
+      ],
+      "kind": "map",
+      "ty": "bytes32"
+    },
+    {
+      "id": "totalSupply",
+      "kind": "scalar",
+      "ty": "u64"
+    },
+    {
+      "entry": "BalancesEntry",
+      "id": "balances",
+      "keys": [
+        "address"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    },
+    {
+      "entry": "AllowancesEntry",
+      "id": "allowances",
+      "keys": [
+        "address",
+        "address"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    },
+    {
+      "entry": "NoncesEntry",
+      "id": "nonces",
+      "keys": [
+        "address"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    }
+  ],
+  "structs": {}
+}

@@ -1,0 +1,492 @@
+{
+  "actions": {
+    "grantRole": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "role",
+          "ty": "bytes32"
+        },
+        {
+          "kind": "net",
+          "name": "account",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "index",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "role",
+            "bytes32"
+          ],
+          [
+            "account",
+            "address"
+          ],
+          [
+            "sender",
+            "address"
+          ]
+        ],
+        "name": "RoleGranted"
+      },
+      "fn": "grant_role",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "role"
+            },
+            {
+              "param": "account"
+            }
+          ],
+          "state": "roles"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
+            },
+            {
+              "param": "index"
+            }
+          ],
+          "state": "roleMembers"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
+            }
+          ],
+          "state": "roleMemberCount"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
+            }
+          ],
+          "state": "roleAdmin"
+        },
+        {
+          "keys": [
+            {
+              "slot": 3
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "roles"
+        }
+      ],
+      "views": []
+    },
+    "renounceRole": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "role",
+          "ty": "bytes32"
+        },
+        {
+          "kind": "net",
+          "name": "callerConfirmation",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "count",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "index",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "moved",
+          "ty": "address"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "role",
+            "bytes32"
+          ],
+          [
+            "account",
+            "address"
+          ],
+          [
+            "sender",
+            "address"
+          ]
+        ],
+        "name": "RoleRevoked"
+      },
+      "fn": "renounce_role",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "role"
+            },
+            {
+              "param": "callerConfirmation"
+            }
+          ],
+          "state": "roles"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
+            },
+            {
+              "param": "count"
+            }
+          ],
+          "state": "roleMembers"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
+            }
+          ],
+          "state": "roleMemberCount"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
+            },
+            {
+              "param": "index"
+            }
+          ],
+          "state": "roleMembers"
+        }
+      ],
+      "views": []
+    },
+    "revokeRole": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "role",
+          "ty": "bytes32"
+        },
+        {
+          "kind": "net",
+          "name": "account",
+          "ty": "address"
+        },
+        {
+          "kind": "net",
+          "name": "count",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "index",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "moved",
+          "ty": "address"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "role",
+            "bytes32"
+          ],
+          [
+            "account",
+            "address"
+          ],
+          [
+            "sender",
+            "address"
+          ]
+        ],
+        "name": "RoleRevoked"
+      },
+      "fn": "revoke_role",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "role"
+            },
+            {
+              "param": "account"
+            }
+          ],
+          "state": "roles"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
+            },
+            {
+              "param": "count"
+            }
+          ],
+          "state": "roleMembers"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
+            }
+          ],
+          "state": "roleMemberCount"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
+            },
+            {
+              "param": "index"
+            }
+          ],
+          "state": "roleMembers"
+        },
+        {
+          "keys": [
+            {
+              "param": "role"
+            }
+          ],
+          "state": "roleAdmin"
+        },
+        {
+          "keys": [
+            {
+              "slot": 4
+            },
+            {
+              "caller": true
+            }
+          ],
+          "state": "roles"
+        }
+      ],
+      "views": []
+    }
+  },
+  "errors": [
+    {
+      "code": 6000,
+      "kind": "not_enabled",
+      "name": "NotEnabled"
+    },
+    {
+      "code": 6001,
+      "kind": "capacity_exceeded",
+      "name": "CapacityExceeded"
+    },
+    {
+      "code": 6002,
+      "kind": "underflow",
+      "name": "Underflow"
+    },
+    {
+      "code": 6003,
+      "kind": "overflow",
+      "name": "Overflow"
+    },
+    {
+      "code": 6004,
+      "kind": "wrong_account",
+      "name": "WrongAccount"
+    },
+    {
+      "code": 6005,
+      "kind": "malformed_bindings",
+      "name": "MalformedBindings"
+    },
+    {
+      "code": 6006,
+      "kind": "guard_error",
+      "name": "GuardError"
+    },
+    {
+      "code": 6007,
+      "kind": "unauthorized",
+      "name": "AccessControlUnauthorizedAccount"
+    },
+    {
+      "code": 6008,
+      "kind": "guard_false",
+      "name": "AccessControlBadConfirmation"
+    },
+    {
+      "code": 6009,
+      "kind": "guard_false",
+      "name": "GrantRoleGuard1"
+    },
+    {
+      "code": 6010,
+      "kind": "guard_false",
+      "name": "GrantRoleGuard2"
+    },
+    {
+      "code": 6011,
+      "kind": "guard_false",
+      "name": "RevokeRoleGuard1"
+    },
+    {
+      "code": 6012,
+      "kind": "guard_false",
+      "name": "RevokeRoleGuard2"
+    },
+    {
+      "code": 6013,
+      "kind": "guard_false",
+      "name": "RevokeRoleGuard3"
+    },
+    {
+      "code": 6014,
+      "kind": "guard_false",
+      "name": "RevokeRoleGuard4"
+    },
+    {
+      "code": 6015,
+      "kind": "guard_false",
+      "name": "RenounceRoleGuard2"
+    },
+    {
+      "code": 6016,
+      "kind": "guard_false",
+      "name": "RenounceRoleGuard3"
+    },
+    {
+      "code": 6017,
+      "kind": "guard_false",
+      "name": "RenounceRoleGuard4"
+    },
+    {
+      "code": 6018,
+      "kind": "guard_false",
+      "name": "RenounceRoleGuard5"
+    }
+  ],
+  "genesis": [
+    {
+      "name": "defaultAdmin",
+      "ty": "address"
+    }
+  ],
+  "init_entries": [
+    {
+      "keys": [
+        {
+          "lit": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "genesis": "defaultAdmin"
+        }
+      ],
+      "state": "roles"
+    },
+    {
+      "keys": [
+        {
+          "lit": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "lit": 1
+        }
+      ],
+      "state": "roleMembers"
+    },
+    {
+      "keys": [
+        {
+          "lit": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "state": "roleMemberCount"
+    }
+  ],
+  "name": "pflow_access_control_enumerable",
+  "net": "pflow/AccessControlEnumerable",
+  "program": "pflow_access_control_enumerable",
+  "program_id": "xk76g87NkTKzsh9Dx5G61PBv9o9UKpD5Cz6K9Ph3Z5s",
+  "states": [
+    {
+      "entry": "RolesEntry",
+      "id": "roles",
+      "keys": [
+        "bytes32",
+        "address"
+      ],
+      "kind": "map",
+      "ty": "bool"
+    },
+    {
+      "entry": "RoleAdminEntry",
+      "id": "roleAdmin",
+      "keys": [
+        "bytes32"
+      ],
+      "kind": "map",
+      "ty": "bytes32"
+    },
+    {
+      "entry": "RoleMembersEntry",
+      "id": "roleMembers",
+      "keys": [
+        "bytes32",
+        "u64"
+      ],
+      "kind": "map",
+      "ty": "address"
+    },
+    {
+      "entry": "RoleMemberCountEntry",
+      "id": "roleMemberCount",
+      "keys": [
+        "bytes32"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    }
+  ],
+  "structs": {}
+}

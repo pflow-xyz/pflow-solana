@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 1,
+        "caller": "0x000000000000000000000000000000000000c0de",
+        "to": "0x00000000000000000000000000000000000000a1",
+        "tokenId": 7
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "approved": {},
+        "balances": {},
+        "operators": {},
+        "owners": {}
+      },
+      "name": "erc721-go-pflow-mint",
+      "net": "go-pflow/ERC721Token",
+      "predicted": {
+        "event": {
+          "fields": {
+            "amount": 1,
+            "caller": "0x000000000000000000000000000000000000c0de",
+            "seq": 1,
+            "to": "0x00000000000000000000000000000000000000a1",
+            "tokenId": 7
+          },
+          "name": "MintEvent"
+        },
+        "marking": {
+          "approved": {},
+          "balances": {
+            "0x00000000000000000000000000000000000000a1": 1
+          },
+          "operators": {},
+          "owners": {
+            "7": "0x00000000000000000000000000000000000000a1"
+          }
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "mint"
+    }
+  ],
+  "suite": "pflow-cel/conformance.json@2",
+  "vectors_sha256": "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b"
+}

@@ -1,0 +1,376 @@
+{
+  "cases": [
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "role": "0x1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "roles",
+        "valid": false,
+        "violation": "marking_mismatch"
+      },
+      "marking_in": {
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        }
+      },
+      "name": "AccessControl/grantRole/tampered-output",
+      "net": "pflow/AccessControl",
+      "predicted": {
+        "event": {
+          "fields": {
+            "account": "0x00000000000000000000000000000000000000a1",
+            "role": "0x1111111111111111111111111111111111111111111111111111111111111111",
+            "sender": "0x00000000000000000000000000000000000000a1"
+          },
+          "name": "RoleGranted"
+        },
+        "marking": {
+          "roleAdmin": {},
+          "roles": {
+            "0x0000000000000000000000000000000000000000000000000000000000000000": {
+              "0x00000000000000000000000000000000000000a1": true
+            },
+            "0x1111111111111111111111111111111111111111111111111111111111111111": {
+              "0x00000000000000000000000000000000000000a1": true
+            }
+          }
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "grantRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "role": "0x1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        }
+      },
+      "name": "AccessControl/grantRole/valid",
+      "net": "pflow/AccessControl",
+      "predicted": {
+        "event": {
+          "fields": {
+            "account": "0x00000000000000000000000000000000000000a1",
+            "role": "0x1111111111111111111111111111111111111111111111111111111111111111",
+            "sender": "0x00000000000000000000000000000000000000a1"
+          },
+          "name": "RoleGranted"
+        },
+        "marking": {
+          "roleAdmin": {},
+          "roles": {
+            "0x0000000000000000000000000000000000000000000000000000000000000000": {
+              "0x00000000000000000000000000000000000000a1": true
+            },
+            "0x1111111111111111111111111111111111111111111111111111111111111111": {
+              "0x00000000000000000000000000000000000000a1": true
+            }
+          }
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "grantRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x000000000000000000000000000000000000dead",
+        "role": "0x1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "grantRole",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        }
+      },
+      "name": "AccessControl/grantRole/caller-stranger",
+      "net": "pflow/AccessControl",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "AccessControlUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "grantRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "role": "0x1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "grantRole",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        }
+      },
+      "name": "AccessControl/grantRole/caller-minter",
+      "net": "pflow/AccessControl",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "AccessControlUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "grantRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        }
+      },
+      "name": "AccessControl/revokeRole/valid",
+      "net": "pflow/AccessControl",
+      "predicted": {
+        "event": {
+          "fields": {
+            "account": "0x00000000000000000000000000000000000000a1",
+            "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "sender": "0x00000000000000000000000000000000000000a1"
+          },
+          "name": "RoleRevoked"
+        },
+        "marking": {
+          "roleAdmin": {},
+          "roles": {}
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "revokeRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x000000000000000000000000000000000000dead",
+        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "revokeRole",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        }
+      },
+      "name": "AccessControl/revokeRole/caller-stranger",
+      "net": "pflow/AccessControl",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "AccessControlUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "revokeRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000a1",
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "revokeRole",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        }
+      },
+      "name": "AccessControl/revokeRole/caller-minter",
+      "net": "pflow/AccessControl",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "AccessControlUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "revokeRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "callerConfirmation": "0x00000000000000000000000000000000000000a1",
+        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "roleAdmin": {},
+        "roles": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": {
+            "0x00000000000000000000000000000000000000a1": true
+          }
+        }
+      },
+      "name": "AccessControl/renounceRole/valid",
+      "net": "pflow/AccessControl",
+      "predicted": {
+        "event": {
+          "fields": {
+            "account": "0x00000000000000000000000000000000000000a1",
+            "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "sender": "0x00000000000000000000000000000000000000a1"
+          },
+          "name": "RoleRevoked"
+        },
+        "marking": {
+          "roleAdmin": {},
+          "roles": {}
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "renounceRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0",
+        "callerConfirmation": "0x00000000000000000000000000000000000000b0",
+        "role": "0x1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "renounceRole",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "roleAdmin": {},
+        "roles": {}
+      },
+      "name": "AccessControl/renounceRole/guard_false",
+      "net": "pflow/AccessControl",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "RenounceRoleGuard2"
+      },
+      "recomputed": {},
+      "transition": "renounceRole"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "account": "0x00000000000000000000000000000000000000c3",
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "role": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "revokeRole",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "roleAdmin": {},
+        "roles": {}
+      },
+      "name": "AccessControl/revokeRole/unauthorized",
+      "net": "pflow/AccessControl",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "AccessControlUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "revokeRole"
+    }
+  ],
+  "suite": "pflow-cel/conformance.json@2",
+  "vectors_sha256": "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b"
+}

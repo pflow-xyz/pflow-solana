@@ -11,6 +11,20 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
+pflow_ownable = "Jrwb3Ns6Qej6c42rS5X65nKvcCeniovYuEUJjkyhwGr"
+pflow_access_control = "BavcpCHweUwNgDJZznuvMCLPCN8gDxHXcesk8Afd7qfr"
+pflow_access_control_enumerable = "xk76g87NkTKzsh9Dx5G61PBv9o9UKpD5Cz6K9Ph3Z5s"
+pflow_erc20 = "12a41zgZGPUfQz7taBqtsjRn2CECuUNh2t8ATidHwq97"
+pflow_erc721 = "DWGQFJpAFZ6z2Ernb8MDX12TyL1XUNXHBvQqYcakFq8q"
+pflow_erc1155 = "H21BpRzifXDT94h8v77rxCGi9TzgTY7bPQ3Ba8K4geRu"
+pflow_erc2612 = "3JJrdJRF9popCAftD4FNGtsKu2tTEpfynJ6LMhqgAFxS"
+pflow_erc1363 = "8LXDoYyDTA1Qk61UyDU6Zx8p75qZ5Qsuj8XUumihEoXA"
+pflow_erc4626 = "EQqBi6Vr7qLHEGSVRN8C9q2vfYGdfS7U3rqfLWfVoNuh"
+pflow_erc4907 = "2VUgYKNJJiDb6yPTUfMCVRzedj99HREGvjuWvn7GzfD1"
+pflow_erc5192 = "EjYKgauNP8sr3Mi5iXzAbJcGYFNff1YqyWPWUVyqBmjh"
+pflow_erc5725 = "6VDorUvachs745bsj8GF3XhufgoYUEVpUGkAtEpFTkXy"
+pflow_zkpoll = "BeN6CWWTe6oo6YRU8KZ31fEZ7S2pt7hqQ9oe6TFqg2MD"
+pflow_combined = "GYS8w8Ks7QK7HpuoD1gsPrdvjsuZhzJ3UMpJ1QKE7qW9"
 erc20 = "9BYwcZ1GMvEAEvBUJyXkPWf5vQ6GMMsLWj1cYngeHYTs"
 erc721 = "EfogU5CEFatPc4bheDEuhTB7o3hyZ8SPPjLZi97R5BGH"
 erc1155 = "2JFD8na67k86rS5o3sdtyCxs8uDxN7EZFWdJmcrVMypc"
@@ -25,6 +39,6 @@ cluster = "localnet"
 wallet = "~/.config/solana/id.json"
 
 [scripts]
-test = "cargo test"
+test = "cargo test -p pflow_harness"
 
 [hooks]

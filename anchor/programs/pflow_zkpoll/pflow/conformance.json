@@ -1,0 +1,739 @@
+{
+  "cases": [
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "owner",
+        "valid": false,
+        "violation": "marking_mismatch"
+      },
+      "name": "ZKPoll/transferOwnership/tampered-output",
+      "net": "pflow/ZKPoll",
+      "transition": "transferOwnership",
+      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+    },
+    {
+      "agrees": false,
+      "disagreement": "The caller is address(0) (the owner or role holder after a renounce, or a zero grant). On Solana address(0) is Pubkey::default(), which has no private key, so no transaction can be signed as it: the program can never be called this way. The net (and every EVM backend, where msg.sender can never be address(0) either) treats it as a valid firing.",
+      "encodable": false,
+      "expect": {
+        "valid": true
+      },
+      "name": "ZKPoll/transferOwnership/valid",
+      "net": "pflow/ZKPoll",
+      "transition": "transferOwnership",
+      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x000000000000000000000000000000000000dead",
+        "newOwner": "0x00000000000000000000000000000000000000c3"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferOwnership",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x0000000000000000000000000000000000000000",
+        "pollConfig": 2,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
+      "name": "ZKPoll/transferOwnership/caller-stranger",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "transferOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "newOwner": "0x00000000000000000000000000000000000000c3"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferOwnership",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x0000000000000000000000000000000000000000",
+        "pollConfig": 2,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
+      "name": "ZKPoll/transferOwnership/caller-admin",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "transferOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "newOwner": "0x00000000000000000000000000000000000000c3"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "transferOwnership",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x0000000000000000000000000000000000000000",
+        "pollConfig": 2,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
+      "name": "ZKPoll/transferOwnership/caller-minter",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "transferOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "pollConfig": 0,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
+      "name": "ZKPoll/renounceOwnership/valid",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": {
+          "fields": {
+            "newOwner": "0x0000000000000000000000000000000000000000",
+            "previousOwner": "0x00000000000000000000000000000000000000a1"
+          },
+          "name": "OwnershipTransferred"
+        },
+        "marking": {
+          "nullifiers": {},
+          "owner": "0x0000000000000000000000000000000000000000",
+          "pollConfig": 0,
+          "registrySlots": 0,
+          "tallies": {},
+          "voterRegistry": {}
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "renounceOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x000000000000000000000000000000000000dead"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "renounceOwnership",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "pollConfig": 0,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
+      "name": "ZKPoll/renounceOwnership/caller-stranger",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "renounceOwnership"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "renounceOwnership",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "pollConfig": 0,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
+      "name": "ZKPoll/renounceOwnership/caller-minter",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "renounceOwnership"
+    },
+    {
+      "agrees": false,
+      "disagreement": "The caller is address(0) (the owner or role holder after a renounce, or a zero grant). On Solana address(0) is Pubkey::default(), which has no private key, so no transaction can be signed as it: the program can never be called this way. The net (and every EVM backend, where msg.sender can never be address(0) either) treats it as a valid firing.",
+      "encodable": false,
+      "expect": {
+        "valid": true
+      },
+      "name": "ZKPoll/createPoll/valid",
+      "net": "pflow/ZKPoll",
+      "transition": "createPoll",
+      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x000000000000000000000000000000000000dead"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "createPoll",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x0000000000000000000000000000000000000000",
+        "pollConfig": 0,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
+      "name": "ZKPoll/createPoll/caller-stranger",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "createPoll"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "createPoll",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x0000000000000000000000000000000000000000",
+        "pollConfig": 0,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
+      "name": "ZKPoll/createPoll/caller-admin",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "createPoll"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "createPoll",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x0000000000000000000000000000000000000000",
+        "pollConfig": 0,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
+      "name": "ZKPoll/createPoll/caller-minter",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "createPoll"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "commitment": 3,
+        "weight": 3
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "pollConfig": 0,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
+      "name": "ZKPoll/registerVoter/valid",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": {
+          "fields": {
+            "commitment": 3,
+            "weight": 3
+          },
+          "name": "VoterRegistered"
+        },
+        "marking": {
+          "nullifiers": {},
+          "owner": "0x00000000000000000000000000000000000000a1",
+          "pollConfig": 0,
+          "registrySlots": 1,
+          "tallies": {},
+          "voterRegistry": {
+            "3": 3
+          }
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "registerVoter"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x000000000000000000000000000000000000dead",
+        "commitment": 3,
+        "weight": 3
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "registerVoter",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "pollConfig": 0,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
+      "name": "ZKPoll/registerVoter/caller-stranger",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "registerVoter"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "commitment": 3,
+        "weight": 3
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "registerVoter",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "pollConfig": 0,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
+      "name": "ZKPoll/registerVoter/caller-minter",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "registerVoter"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "choice": 5,
+        "nullifier": 5,
+        "proofValid": true,
+        "weight": 5
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "pollConfig": 1,
+        "registrySlots": 1,
+        "tallies": {},
+        "voterRegistry": {
+          "3": 3
+        }
+      },
+      "name": "ZKPoll/castVote/valid",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": {
+          "fields": {
+            "choice": 5,
+            "nullifier": 5
+          },
+          "name": "VoteCast"
+        },
+        "marking": {
+          "nullifiers": {
+            "5": true
+          },
+          "owner": "0x00000000000000000000000000000000000000a1",
+          "pollConfig": 1,
+          "registrySlots": 0,
+          "tallies": {
+            "5": 5
+          },
+          "voterRegistry": {
+            "3": 3
+          }
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "castVote"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "proofValid",
+        "valid": false,
+        "violation": "missing_binding"
+      },
+      "name": "ZKPoll/castVote/without-proofValid",
+      "net": "pflow/ZKPoll",
+      "transition": "castVote",
+      "why": "declared binding proofValid is missing (the program computes it)"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "choice": 5,
+        "nullifier": 5,
+        "proofValid": false,
+        "weight": 5
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "castVote",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "pollConfig": 1,
+        "registrySlots": 1,
+        "tallies": {},
+        "voterRegistry": {
+          "3": 3
+        }
+      },
+      "name": "ZKPoll/castVote/proofValid-false",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "CastVoteGuard4"
+      },
+      "recomputed": {},
+      "transition": "castVote"
+    },
+    {
+      "agrees": false,
+      "disagreement": "The caller is address(0) (the owner or role holder after a renounce, or a zero grant). On Solana address(0) is Pubkey::default(), which has no private key, so no transaction can be signed as it: the program can never be called this way. The net (and every EVM backend, where msg.sender can never be address(0) either) treats it as a valid firing.",
+      "encodable": false,
+      "expect": {
+        "valid": true
+      },
+      "name": "ZKPoll/closePoll/valid",
+      "net": "pflow/ZKPoll",
+      "transition": "closePoll",
+      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x000000000000000000000000000000000000dead"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "closePoll",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x0000000000000000000000000000000000000000",
+        "pollConfig": 1,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
+      "name": "ZKPoll/closePoll/caller-stranger",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "closePoll"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a1"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "closePoll",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x0000000000000000000000000000000000000000",
+        "pollConfig": 1,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
+      "name": "ZKPoll/closePoll/caller-admin",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "closePoll"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "closePoll",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x0000000000000000000000000000000000000000",
+        "pollConfig": 1,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
+      "name": "ZKPoll/closePoll/caller-minter",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "closePoll"
+    },
+    {
+      "agrees": true,
+      "disagreement": null,
+      "encodable": false,
+      "expect": {
+        "at": "closePoll",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "name": "ZKPoll/closePoll/guard_false",
+      "net": "pflow/ZKPoll",
+      "transition": "closePoll",
+      "why": "the caller \"0x0000000000000000000000000000000000000000\" cannot sign"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000a2",
+        "choice": 3,
+        "nullifier": 0,
+        "proofValid": true,
+        "weight": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "registrySlots",
+        "valid": false,
+        "violation": "insufficient_tokens"
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "pollConfig": 0,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
+      "name": "ZKPoll/castVote/insufficient_tokens",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "NotEnabled"
+      },
+      "recomputed": {},
+      "transition": "castVote"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "caller": "0x00000000000000000000000000000000000000b0"
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "closePoll",
+        "valid": false,
+        "violation": "unauthorized"
+      },
+      "marking_in": {
+        "nullifiers": {},
+        "owner": "0x00000000000000000000000000000000000000a1",
+        "pollConfig": 0,
+        "registrySlots": 0,
+        "tallies": {},
+        "voterRegistry": {}
+      },
+      "name": "ZKPoll/closePoll/unauthorized",
+      "net": "pflow/ZKPoll",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "OwnableUnauthorizedAccount"
+      },
+      "recomputed": {},
+      "transition": "closePoll"
+    }
+  ],
+  "suite": "pflow-cel/conformance.json@2",
+  "vectors_sha256": "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b"
+}

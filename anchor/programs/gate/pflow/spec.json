@@ -1,0 +1,170 @@
+{
+  "actions": {
+    "cycle": {
+      "args": [],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ]
+        ],
+        "name": "CycleEvent"
+      },
+      "fn": "cycle",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [],
+      "views": []
+    },
+    "pair": {
+      "args": [],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ]
+        ],
+        "name": "PairEvent"
+      },
+      "fn": "pair",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [],
+      "views": []
+    },
+    "refill": {
+      "args": [],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ]
+        ],
+        "name": "RefillEvent"
+      },
+      "fn": "refill",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [],
+      "views": []
+    },
+    "step": {
+      "args": [],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "seq",
+            "u64"
+          ],
+          [
+            "caller",
+            "address"
+          ]
+        ],
+        "name": "StepEvent"
+      },
+      "fn": "step",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [],
+      "views": []
+    }
+  },
+  "errors": [
+    {
+      "code": 6000,
+      "kind": "not_enabled",
+      "name": "NotEnabled"
+    },
+    {
+      "code": 6001,
+      "kind": "capacity_exceeded",
+      "name": "CapacityExceeded"
+    },
+    {
+      "code": 6002,
+      "kind": "underflow",
+      "name": "Underflow"
+    },
+    {
+      "code": 6003,
+      "kind": "overflow",
+      "name": "Overflow"
+    },
+    {
+      "code": 6004,
+      "kind": "wrong_account",
+      "name": "WrongAccount"
+    },
+    {
+      "code": 6005,
+      "kind": "malformed_bindings",
+      "name": "MalformedBindings"
+    },
+    {
+      "code": 6006,
+      "kind": "guard_error",
+      "name": "GuardError"
+    }
+  ],
+  "genesis": [],
+  "init_entries": [],
+  "name": "gate",
+  "net": "gate",
+  "program": "gate",
+  "program_id": "4d7jkdCYyhcFz6fPP7isgupfcPSEWhoqcfyyzDrdrFF4",
+  "states": [
+    {
+      "id": "ready",
+      "kind": "token",
+      "ty": "u64"
+    },
+    {
+      "id": "done",
+      "kind": "token",
+      "ty": "u64"
+    },
+    {
+      "id": "lock",
+      "kind": "token",
+      "ty": "u64"
+    },
+    {
+      "id": "permit",
+      "kind": "token",
+      "ty": "u64"
+    }
+  ],
+  "structs": {}
+}

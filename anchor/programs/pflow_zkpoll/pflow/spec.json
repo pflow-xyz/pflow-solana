@@ -1,0 +1,351 @@
+{
+  "actions": {
+    "castVote": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "choice",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "nullifier",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "weight",
+          "ty": "u64"
+        },
+        {
+          "kind": "proof",
+          "name": "proof",
+          "ty": "bytes"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "nullifier",
+            "u64"
+          ],
+          [
+            "choice",
+            "u64"
+          ]
+        ],
+        "name": "VoteCast"
+      },
+      "fn": "cast_vote",
+      "instructions": false,
+      "permit": null,
+      "proof": {
+        "arg": "proof",
+        "binding": "proofValid"
+      },
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "nullifier"
+            }
+          ],
+          "state": "nullifiers"
+        },
+        {
+          "keys": [
+            {
+              "param": "choice"
+            }
+          ],
+          "state": "tallies"
+        }
+      ],
+      "views": []
+    },
+    "closePoll": {
+      "args": [],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [],
+        "name": "PollClosed"
+      },
+      "fn": "close_poll",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [],
+      "views": []
+    },
+    "createPoll": {
+      "args": [],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [],
+        "name": "PollCreated"
+      },
+      "fn": "create_poll",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [],
+      "views": []
+    },
+    "registerVoter": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "commitment",
+          "ty": "u64"
+        },
+        {
+          "kind": "net",
+          "name": "weight",
+          "ty": "u64"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "commitment",
+            "u64"
+          ],
+          [
+            "weight",
+            "u64"
+          ]
+        ],
+        "name": "VoterRegistered"
+      },
+      "fn": "register_voter",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [
+        {
+          "keys": [
+            {
+              "param": "commitment"
+            }
+          ],
+          "state": "voterRegistry"
+        }
+      ],
+      "views": []
+    },
+    "renounceOwnership": {
+      "args": [],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "previousOwner",
+            "address"
+          ],
+          [
+            "newOwner",
+            "address"
+          ]
+        ],
+        "name": "OwnershipTransferred"
+      },
+      "fn": "renounce_ownership",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [],
+      "views": []
+    },
+    "transferOwnership": {
+      "args": [
+        {
+          "kind": "net",
+          "name": "newOwner",
+          "ty": "address"
+        }
+      ],
+      "batch": [],
+      "clock": false,
+      "event": {
+        "fields": [
+          [
+            "previousOwner",
+            "address"
+          ],
+          [
+            "newOwner",
+            "address"
+          ]
+        ],
+        "name": "OwnershipTransferred"
+      },
+      "fn": "transfer_ownership",
+      "instructions": false,
+      "permit": null,
+      "proof": null,
+      "receivers": [],
+      "slots": [],
+      "views": []
+    }
+  },
+  "errors": [
+    {
+      "code": 6000,
+      "kind": "not_enabled",
+      "name": "NotEnabled"
+    },
+    {
+      "code": 6001,
+      "kind": "capacity_exceeded",
+      "name": "CapacityExceeded"
+    },
+    {
+      "code": 6002,
+      "kind": "underflow",
+      "name": "Underflow"
+    },
+    {
+      "code": 6003,
+      "kind": "overflow",
+      "name": "Overflow"
+    },
+    {
+      "code": 6004,
+      "kind": "wrong_account",
+      "name": "WrongAccount"
+    },
+    {
+      "code": 6005,
+      "kind": "malformed_bindings",
+      "name": "MalformedBindings"
+    },
+    {
+      "code": 6006,
+      "kind": "guard_error",
+      "name": "GuardError"
+    },
+    {
+      "code": 6007,
+      "kind": "unauthorized",
+      "name": "OwnableUnauthorizedAccount"
+    },
+    {
+      "code": 6008,
+      "kind": "guard_false",
+      "name": "OwnableInvalidOwner"
+    },
+    {
+      "code": 6009,
+      "kind": "guard_false",
+      "name": "CreatePollGuard1"
+    },
+    {
+      "code": 6010,
+      "kind": "guard_false",
+      "name": "RegisterVoterGuard1"
+    },
+    {
+      "code": 6011,
+      "kind": "guard_false",
+      "name": "RegisterVoterGuard2"
+    },
+    {
+      "code": 6012,
+      "kind": "guard_false",
+      "name": "RegisterVoterGuard3"
+    },
+    {
+      "code": 6013,
+      "kind": "guard_false",
+      "name": "CastVoteGuard1"
+    },
+    {
+      "code": 6014,
+      "kind": "guard_false",
+      "name": "CastVoteGuard2"
+    },
+    {
+      "code": 6015,
+      "kind": "guard_false",
+      "name": "CastVoteGuard3"
+    },
+    {
+      "code": 6016,
+      "kind": "guard_false",
+      "name": "CastVoteGuard4"
+    },
+    {
+      "code": 6017,
+      "kind": "guard_false",
+      "name": "ClosePollGuard1"
+    }
+  ],
+  "genesis": [
+    {
+      "name": "initialOwner",
+      "ty": "address"
+    }
+  ],
+  "init_entries": [],
+  "name": "pflow_zkpoll",
+  "net": "pflow/ZKPoll",
+  "program": "pflow_zkpoll",
+  "program_id": "BeN6CWWTe6oo6YRU8KZ31fEZ7S2pt7hqQ9oe6TFqg2MD",
+  "states": [
+    {
+      "id": "owner",
+      "kind": "scalar",
+      "ty": "address"
+    },
+    {
+      "id": "pollConfig",
+      "kind": "scalar",
+      "ty": "u64"
+    },
+    {
+      "entry": "VoterRegistryEntry",
+      "id": "voterRegistry",
+      "keys": [
+        "u64"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    },
+    {
+      "entry": "NullifiersEntry",
+      "id": "nullifiers",
+      "keys": [
+        "u64"
+      ],
+      "kind": "map",
+      "ty": "bool"
+    },
+    {
+      "entry": "TalliesEntry",
+      "id": "tallies",
+      "keys": [
+        "u64"
+      ],
+      "kind": "map",
+      "ty": "u64"
+    },
+    {
+      "id": "registrySlots",
+      "kind": "token",
+      "ty": "u64"
+    }
+  ],
+  "structs": {}
+}

@@ -1,0 +1,109 @@
+{
+  "cases": [
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 4,
+        "caller": "0x00000000000000000000000000000000000000c3",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000b0",
+        "tokenId": 1
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "valid": true
+      },
+      "marking_in": {
+        "balances": {
+          "1": {
+            "0x00000000000000000000000000000000000000a1": 10
+          }
+        },
+        "operators": {
+          "0x00000000000000000000000000000000000000a1": {
+            "0x00000000000000000000000000000000000000c3": true
+          }
+        },
+        "tokenSupply": {
+          "1": 10
+        }
+      },
+      "name": "erc1155-transfer-by-operator",
+      "net": "go-pflow/ERC1155Token",
+      "predicted": {
+        "event": {
+          "fields": {
+            "amount": 4,
+            "caller": "0x00000000000000000000000000000000000000c3",
+            "from": "0x00000000000000000000000000000000000000a1",
+            "seq": 1,
+            "to": "0x00000000000000000000000000000000000000b0",
+            "tokenId": 1
+          },
+          "name": "SafeTransferFromEvent"
+        },
+        "marking": {
+          "balances": {
+            "1": {
+              "0x00000000000000000000000000000000000000a1": 6,
+              "0x00000000000000000000000000000000000000b0": 4
+            }
+          },
+          "operators": {
+            "0x00000000000000000000000000000000000000a1": {
+              "0x00000000000000000000000000000000000000c3": true
+            }
+          },
+          "tokenSupply": {
+            "1": 10
+          }
+        },
+        "result": "ok"
+      },
+      "recomputed": {},
+      "transition": "safeTransferFrom"
+    },
+    {
+      "agrees": true,
+      "bindings": {
+        "amount": 1,
+        "caller": "0x00000000000000000000000000000000000000a1",
+        "from": "0x00000000000000000000000000000000000000a1",
+        "to": "0x00000000000000000000000000000000000000b0",
+        "tokenId": 2
+      },
+      "clock": 0,
+      "disagreement": null,
+      "encodable": true,
+      "expect": {
+        "at": "safeTransferFrom",
+        "valid": false,
+        "violation": "guard_false"
+      },
+      "marking_in": {
+        "balances": {
+          "1": {
+            "0x00000000000000000000000000000000000000a1": 10
+          }
+        },
+        "operators": {},
+        "tokenSupply": {
+          "1": 10
+        }
+      },
+      "name": "erc1155-transfer-wrong-token",
+      "net": "go-pflow/ERC1155Token",
+      "predicted": {
+        "event": null,
+        "marking": null,
+        "result": "SafeTransferFromGuard1"
+      },
+      "recomputed": {},
+      "transition": "safeTransferFrom"
+    }
+  ],
+  "suite": "pflow-cel/conformance.json@2",
+  "vectors_sha256": "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b"
+}

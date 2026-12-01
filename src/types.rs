@@ -3,64 +3,127 @@
 //! A tokenmodel schema writes Solidity-flavoured types (`uint256`,
 //! `address`, `map[address]map[address]uint256`). On Solana these become:
 //!
-//! | schema            | Solana program | reference [`crate::harness::Machine`] |
-//! |-------------------|----------------|---------------------------------------|
-//! | `uint256`, `int`  | `u64`          | `i128`, rejected outside `0..=u64::MAX` |
-//! | `address`         | `Pubkey`       | a key name (`"k1"`, `"zero"`)          |
-//! | `bool`            | `bool`         | `bool`                                 |
-//! | `map[K]V`         | one PDA per entry, seeds `[state, k1, k2, ..]` | a sorted map |
+//! | schema                 | Solana program                      |
+//! |------------------------|-------------------------------------|
+//! | `uint256`, `int`, ...  | `u64`, held to `0..=i64::MAX`       |
+//! | `address`              | `Pubkey`                            |
+//! | `bool`                 | `bool`                              |
+//! | `bytes32`              | `[u8; 32]`                          |
+//! | a declared struct      | a Borsh struct, every field zero by default |
+//! | `map[K]V`              | one PDA per entry, seeds `[state, k1, k2, ..]` |
 //!
-//! `uint256` narrows to `u64` on purpose: it is what SPL Token uses for
-//! amounts, and every arithmetic step is checked, so a value that would not
-//! fit is a rejected instruction on both sides rather than a silent wrap.
+//! Integers stay within `int64`, as `pflow_tokenmodel::firing` (and CEL)
+//! keep them: a value an arc would push past `i64::MAX` is `Overflow`, one
+//! it would take below zero is `Underflow`, on every backend alike. `u64`
+//! is what SPL Token uses for amounts.
+//!
+//! Instruction arguments can also be `Vec<u64>` (a batch arc's `ids` and
+//! `values`) and `Vec<u8>` (a callback's `data`, a verifier's `proof`).
 
 use std::fmt;
 
 /// A leaf type: what one account field, argument or map value holds.
+/// `Struct(i)` is the plan's `i`-th declared struct.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Ty {
     U64,
     Pubkey,
     Bool,
+    Bytes32,
+    Struct(usize),
+    /// `Vec<u64>`: the array a batch arc zips (arguments only).
+    VecU64,
+    /// `Vec<u8>`: opaque bytes (arguments only).
+    Bytes,
 }
 
 impl Ty {
-    /// Parses a leaf type string from a schema.
-    pub fn parse(s: &str) -> Result<Ty, String> {
-        match s.trim() {
-            "" | "uint256" | "uint" | "uint64" | "u64" | "int" | "int256" | "uint128" => {
-                Ok(Ty::U64)
-            }
+    /// Parses a scalar type string from a schema; `structs` are the
+    /// schema's declared struct names, in order.
+    pub fn parse(s: &str, structs: &[String]) -> Result<Ty, String> {
+        let s = s.trim();
+        match s {
+            "" | "int" => Ok(Ty::U64),
             "address" | "pubkey" | "Pubkey" => Ok(Ty::Pubkey),
             "bool" => Ok(Ty::Bool),
-            other => Err(format!(
-                "type {other:?} has no Solana mapping (supported: uint256, address, bool and map[K]V of them)"
-            )),
+            "bytes32" => Ok(Ty::Bytes32),
+            "uint256[]" | "uint[]" | "uint64[]" => Ok(Ty::VecU64),
+            n if n.starts_with("uint") || n.starts_with("int") || n == "u64" => {
+                if n.ends_with("[]") {
+                    Err(format!("type {n:?} has no Solana mapping"))
+                } else {
+                    Ok(Ty::U64)
+                }
+            }
+            n => match structs.iter().position(|x| x == n) {
+                Some(i) => Ok(Ty::Struct(i)),
+                None => Err(format!(
+                    "type {n:?} has no Solana mapping (supported: integers, address, bool, bytes32, declared structs and map[K]V of them)"
+                )),
+            },
         }
     }
 
-    /// The Rust type in the generated program.
-    pub fn rust(self) -> &'static str {
+    pub fn is_numeric(self) -> bool {
+        self == Ty::U64
+    }
+
+    /// Whether the type can be a map key (a PDA seed).
+    pub fn is_key(self) -> bool {
+        matches!(self, Ty::U64 | Ty::Pubkey | Ty::Bool | Ty::Bytes32)
+    }
+
+    /// The Rust type in the generated program; `structs` names the
+    /// declared structs' Rust types.
+    pub fn rust(self, structs: &[String]) -> String {
         match self {
-            Ty::U64 => "u64",
-            Ty::Pubkey => "Pubkey",
-            Ty::Bool => "bool",
+            Ty::U64 => "u64".into(),
+            Ty::Pubkey => "Pubkey".into(),
+            Ty::Bool => "bool".into(),
+            Ty::Bytes32 => "[u8; 32]".into(),
+            Ty::Struct(i) => structs[i].clone(),
+            Ty::VecU64 => "Vec<u64>".into(),
+            Ty::Bytes => "Vec<u8>".into(),
         }
     }
 
     /// The Rust expression for this type's zero value.
-    pub fn rust_default(self) -> &'static str {
+    pub fn rust_default(self, structs: &[String]) -> String {
         match self {
-            Ty::U64 => "0",
-            Ty::Pubkey => "Pubkey::default()",
-            Ty::Bool => "false",
+            Ty::U64 => "0".into(),
+            Ty::Pubkey => "Pubkey::default()".into(),
+            Ty::Bool => "false".into(),
+            Ty::Bytes32 => "[0u8; 32]".into(),
+            Ty::Struct(i) => format!("{}::default()", structs[i]),
+            Ty::VecU64 | Ty::Bytes => "Vec::new()".into(),
+        }
+    }
+
+    /// The name the generated test spec uses (`spec.json`).
+    pub fn spec(self, structs: &[String]) -> String {
+        match self {
+            Ty::U64 => "u64".into(),
+            Ty::Pubkey => "address".into(),
+            Ty::Bool => "bool".into(),
+            Ty::Bytes32 => "bytes32".into(),
+            Ty::Struct(i) => format!("struct:{}", structs[i]),
+            Ty::VecU64 => "vec_u64".into(),
+            Ty::Bytes => "bytes".into(),
         }
     }
 }
 
 impl fmt::Display for Ty {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.rust())
+        match self {
+            Ty::U64 => f.write_str("u64"),
+            Ty::Pubkey => f.write_str("Pubkey"),
+            Ty::Bool => f.write_str("bool"),
+            Ty::Bytes32 => f.write_str("bytes32"),
+            Ty::Struct(i) => write!(f, "struct#{i}"),
+            Ty::VecU64 => f.write_str("Vec<u64>"),
+            Ty::Bytes => f.write_str("Vec<u8>"),
+        }
     }
 }
 
@@ -77,17 +140,24 @@ pub enum StateTy {
 
 impl StateTy {
     /// Parses a data state's type string (`map[address]map[address]uint256`).
-    pub fn parse_data(s: &str) -> Result<StateTy, String> {
+    pub fn parse_data(s: &str, structs: &[String]) -> Result<StateTy, String> {
         let mut rest = s.trim();
         let mut keys = Vec::new();
         while let Some(inner) = rest.strip_prefix("map[") {
             let close = inner
                 .find(']')
                 .ok_or_else(|| format!("type {s:?}: unclosed map key"))?;
-            keys.push(Ty::parse(&inner[..close])?);
+            let k = Ty::parse(&inner[..close], structs)?;
+            if !k.is_key() {
+                return Err(format!("type {s:?}: {k} cannot be a map key"));
+            }
+            keys.push(k);
             rest = &inner[close + 1..];
         }
-        let value = Ty::parse(rest)?;
+        let value = Ty::parse(rest, structs)?;
+        if matches!(value, Ty::VecU64 | Ty::Bytes) {
+            return Err(format!("type {s:?}: an array cannot be stored"));
+        }
         if keys.is_empty() {
             Ok(StateTy::Scalar(value))
         } else {
@@ -110,7 +180,7 @@ pub fn snake(s: &str) -> String {
     let mut out = String::new();
     let mut prev_lower = false;
     for c in s.chars() {
-        if c == '-' || c == ' ' || c == '.' {
+        if c == '-' || c == ' ' || c == '.' || c == '/' {
             out.push('_');
             prev_lower = false;
             continue;
@@ -142,7 +212,7 @@ pub fn camel(s: &str) -> String {
     let mut out = String::new();
     let mut up = true;
     for c in s.chars() {
-        if c == '_' || c == '-' || c == ' ' || c == '.' {
+        if c == '_' || c == '-' || c == ' ' || c == '.' || c == '/' {
             up = true;
             continue;
         }
@@ -156,24 +226,58 @@ pub fn camel(s: &str) -> String {
     out
 }
 
+/// A field name without its raw-identifier prefix (`r#end` -> `end`).
+pub fn bare(field: &str) -> &str {
+    field.trim_start_matches("r#")
+}
+
+/// Parses `0x` and 64 hex digits.
+pub fn parse_bytes32(s: &str) -> Option<[u8; 32]> {
+    let h = s.strip_prefix("0x")?;
+    if h.len() != 64 {
+        return None;
+    }
+    let mut out = [0u8; 32];
+    for (i, b) in out.iter_mut().enumerate() {
+        *b = u8::from_str_radix(&h[2 * i..2 * i + 2], 16).ok()?;
+    }
+    Some(out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn parses_nested_maps() {
+        let structs = vec!["VestingSchedule".to_string()];
         assert_eq!(
-            StateTy::parse_data("map[address]map[address]uint256").unwrap(),
+            StateTy::parse_data("map[address]map[address]uint256", &structs).unwrap(),
             StateTy::Map {
                 keys: vec![Ty::Pubkey, Ty::Pubkey],
                 value: Ty::U64
             }
         );
         assert_eq!(
-            StateTy::parse_data("uint256").unwrap(),
+            StateTy::parse_data("uint256", &structs).unwrap(),
             StateTy::Scalar(Ty::U64)
         );
-        assert!(StateTy::parse_data("map[uint256]VestingSchedule").is_err());
+        assert_eq!(
+            StateTy::parse_data("map[uint256]VestingSchedule", &structs).unwrap(),
+            StateTy::Map {
+                keys: vec![Ty::U64],
+                value: Ty::Struct(0)
+            }
+        );
+        assert_eq!(
+            StateTy::parse_data("map[bytes32]map[address]bool", &structs).unwrap(),
+            StateTy::Map {
+                keys: vec![Ty::Bytes32, Ty::Pubkey],
+                value: Ty::Bool
+            }
+        );
+        assert!(StateTy::parse_data("map[string]bool", &structs).is_err());
+        assert!(StateTy::parse_data("map[uint256]Unknown", &structs).is_err());
     }
 
     #[test]
@@ -184,5 +288,13 @@ mod tests {
         assert_eq!(snake("erc20"), "erc20");
         assert_eq!(camel("transferFrom"), "TransferFrom");
         assert_eq!(camel("erc1155"), "Erc1155");
+        assert_eq!(camel("pflow/ERC20"), "PflowERC20");
+    }
+
+    #[test]
+    fn bytes32_literals() {
+        let z = parse_bytes32(&format!("0x{}", "00".repeat(32))).unwrap();
+        assert_eq!(z, [0u8; 32]);
+        assert!(parse_bytes32("0x12").is_none());
     }
 }
