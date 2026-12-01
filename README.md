@@ -59,7 +59,7 @@ system-wide) with `make toolchain`:
 | Rust, generator | 1.99.1 (`rust-toolchain.toml`) |
 | Rust, programs and tests | 1.89.0 (`anchor/rust-toolchain.toml`) |
 | LiteSVM | 0.15 (locked in `anchor/Cargo.lock`) |
-| pflow-rs | `35f827f` (standards v2.2, conformance v5) |
+| pflow-rs | `ed15370` (standards v2.2, conformance v5) |
 
 `make verify` passes on Linux x86_64. A cold `anchor build` of the 22
 programs takes about 15 minutes.

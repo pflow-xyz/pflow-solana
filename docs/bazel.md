@@ -17,26 +17,35 @@ re-verifies only that row.
   Bazel 7.6.1 (`.bazelversion`), the same lines as pflow-rs and
   pflow-cosmwasm so actions share remote-cache keys. The Anchor workspace pins
   Rust 1.89.0 (LiteSVM's floor). The harness builds with 1.99.1 here.
-- **pflow-rs comes in twice, at one rev (35f827f).**
+- **pflow-rs comes in twice, at one rev (ed15370).**
   - Its crates are a crate_universe git dependency: Cargo.lock's git source
     at the rev Cargo.toml pins. So Bazel builds exactly the pflow-tokenmodel
     and pflow-contract-manifest that cargo does.
   - Its Bazel module is a `bazel_dep(name = "pflow_rs")` + `git_override`
     at the same commit. It supplies `@pflow_rs//standards:standards.bzl`
     (`STANDARDS`, `LEGACY_NETS`, `standard_id`, `net_slug`, `std_tags`),
-    which `bazel/programs.bzl` re-exports.
+    which `bazel/programs.bzl` re-exports. It also supplies pflow-cel's
+    `testdata/conformance.json` at that rev.
   - `//:pins_test` fails unless Cargo.toml's rev, Cargo.lock's source and
     the `git_override` commit are one rev, and unless
     `bazel/pflow_rs_version.env` is the module's version.
-- **Only Starlark crosses the module boundary**, for the reason
-  pflow-cosmwasm found. pflow-rs's `crate.from_cargo` has no `lockfile`,
-  which rules_rust refuses in a non-root module, and both hubs are named
-  `crates`. So this repo's crate extension is `isolate = True` (`.bazelrc`:
-  `--experimental_isolated_extension_usages`). As a result, pflow-rs's
-  `//backends/cel:vectors/<Name>.json` cannot be used. `//backends/anchor:split`
-  cuts the vectors here instead, with the generator's own
-  `pflow_solana::conformance::slice`, which writes pflow-rs's slice format
-  byte for byte.
+  - `//:vectors_upstream_test` (a `diff_test`) fails unless the vendored
+    `testdata/conformance.json` is that file byte for byte. This replaces a
+    `cmp ../pflow-rs/...` that ran only when a sibling checkout existed. The
+    copy stays, because `cargo test` must work without Bazel.
+- **pflow-rs's Rust targets build here.** Since ed15370 (pflow-rs#31),
+  pflow-rs ships crate_universe's `cargo-bazel-lock.json` and names its hub
+  `pflow_rs_crates`. So this repo's crate extension needs no isolation and
+  no `--experimental_isolated_extension_usages`; pflow-cosmwasm needed both
+  at the earlier pin.
+- **The vectors are still cut here.** `//backends/anchor:split` cuts the
+  vendored file with the generator's own `pflow_solana::conformance::slice`.
+  That is the same function that computes the sha256 each program's
+  `pflow/conformance.json` records, so the two cannot disagree. The output
+  is pflow-rs's slice format byte for byte, but the slices are not taken
+  from `@pflow_rs//backends/cel:split`. With the diff test above, the bytes
+  are the same either way, and building pflow-rs's splitter would add a
+  pflow-cel compile for nothing.
 - Two crate_universe hubs. `@crates` is the generator, from the root
   Cargo.lock. `@anchor_crates` is the harness, from anchor/Cargo.lock:
   LiteSVM 0.15 and the Solana client crates.
@@ -144,26 +153,35 @@ lists to the directories.
 
 ### Measured
 
-This was measured on gir with a warm cache and `--config=gir` (conformance
-v4, before the bump to v5). I renamed one pflow/ERC20 firing in
-testdata/conformance.json (`ERC20/grantRole/tampered-output`) and moved the
-two whole-file pins (`VECTORS_SHA256` and conformance-skips.json), as a real
-vector update would. I then ran `make generate`, which changed only
+This was measured on gir with a warm cache and `--config=gir`, on
+conformance v5 with the local rows in place, before `//:vectors_upstream_test`
+existed. I renamed one pflow/ERC20 firing in testdata/conformance.json
+(`ERC20/grantRole/tampered-output`) and moved the two whole-file pins
+(`VECTORS_SHA256` and conformance-skips.json), as a real vector update would.
+I then ran `make generate`, which changed only
 `anchor/programs/pflow_erc20/pflow/conformance.json` and
 `manifests/anchor.json`. Then:
 
     bazel test //...
-    Executed 3 out of 46 tests: 46 tests pass.
+    Executed 3 out of 54 tests: 54 tests pass.
       //backends/anchor:ERC20_conformance, //backends/anchor:ERC20_codegen_test,
       //:generator_test
 
-`//:generator_test` re-runs because it holds the whole committed manifest
-to the generator, so it is meant to see every edit. Over the matrix alone
-(`--test_tag_filters=backend:anchor`) it is 2 of 42. Every `_codegen` action
-re-ran, since the generator relinks, but only ERC20's outputs changed. No
-cargo-build-sbf action re-ran, because no program's source changed. A cold
-`bazel test //...` on gir took 3m43s after the harness and its OpenSSL were
-built; all 14 programs build through one shared cargo target directory.
+Over the 42 matrix tests alone it is 2 of 42 (the same edit on v4 gave
+3 of 46 over `//...`).
+
+- `//:generator_test` re-runs because it holds the whole committed manifest
+  to the generator, so it is meant to see every edit.
+- Every `_codegen` action re-ran, since the generator relinks, but only
+  ERC20's outputs changed.
+- No cargo-build-sbf action re-ran, because no program's source changed.
+- Today the same hand edit also re-runs `//:vectors_upstream_test`, which
+  fails until pflow-rs has the edit: the vendored copy must be the pinned
+  rev's.
+
+A cold `bazel test //...` on gir took 3m43s once the harness and its
+OpenSSL were built. All the programs build through one shared cargo target
+directory.
 
 ## Hermetic or not
 

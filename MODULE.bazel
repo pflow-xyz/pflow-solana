@@ -20,13 +20,13 @@ bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "rules_shell", version = "0.6.1")
 
 # pflow-rs's Bazel module, at the rev Cargo.toml pins (bazel/pins_test.sh
-# holds the two equal): the canonical standards (standards/standards.bzl).
-# Only Starlark is used from it, never a target built in its own crate
-# universe (docs/bazel.md).
+# holds the two equal): the canonical standards (standards/standards.bzl),
+# and pflow-cel's conformance.json at that rev, which the vendored
+# testdata/conformance.json must equal (//:vectors_upstream_test).
 bazel_dep(name = "pflow_rs", version = "0.3.0")
 git_override(
     module_name = "pflow_rs",
-    commit = "35f827f6706e46e9b5a7616afc138ec0ddc04a03",
+    commit = "ed15370caf3819f3aa0f082d7d686fb03b310945",
     remote = "https://github.com/pflow-xyz/pflow-rs.git",
 )
 
@@ -43,15 +43,15 @@ use_repo(rust, "rust_toolchains")
 
 register_toolchains("@rust_toolchains//:all")
 
-# Third-party crates from the two Cargo.locks. Isolated from the pflow_rs
-# module's own crate_universe call (same hub name `crates`, and no lockfile,
-# which rules_rust requires of a non-root module; .bazelrc turns on
-# --experimental_isolated_extension_usages). MODULE.bazel.lock records the
-# resolution; CI runs with --lockfile_mode=error.
-crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate", isolate = True)
+# Third-party crates from the two Cargo.locks. pflow-rs's own hub is
+# `pflow_rs_crates`, from the cargo-bazel-lock.json it ships (since ed15370),
+# so its Rust targets build here too (//:vectors_upstream_test reads one of
+# its files). MODULE.bazel.lock records the resolution; CI runs with
+# --lockfile_mode=error.
+crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate")
 
 # The generator. pflow-rs's crates come in as Cargo.lock's git source at the
-# rev Cargo.toml pins (35f827f), so Bazel builds exactly the
+# rev Cargo.toml pins (ed15370), so Bazel builds exactly the
 # pflow-tokenmodel and pflow-contract-manifest that cargo does.
 crate.from_cargo(
     name = "crates",

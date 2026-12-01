@@ -1,3 +1,4 @@
+load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
 load("@rules_rust//rust:defs.bzl", "rust_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//bazel:programs.bzl", "check_programs")
@@ -105,6 +106,18 @@ sh_test(
         "MODULE.bazel",
         "//bazel:pflow_rs_version.env",
     ],
+)
+
+# The vendored vectors are pflow-rs's at the pinned rev, byte for byte (what
+# conformance::VECTORS_SHA256 pins by hand; this replaces `cmp ../pflow-rs/...`,
+# which only ran when a sibling checkout existed). A hand edit of
+# testdata/conformance.json fails here until pflow-rs has it.
+diff_test(
+    name = "vectors_upstream_test",
+    size = "small",
+    failure_message = "testdata/conformance.json is not pflow-rs's crates/pflow-cel/testdata/conformance.json at MODULE.bazel's git_override commit: copy it, or bump the pin (Cargo.toml and MODULE.bazel together)",
+    file1 = "testdata/conformance.json",
+    file2 = "@pflow_rs//crates/pflow-cel:testdata/conformance.json",
 )
 
 # bazel/rust.bzl's VERSION is Cargo.toml's package version (CARGO_PKG_VERSION,
