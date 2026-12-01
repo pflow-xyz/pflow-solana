@@ -302,8 +302,9 @@ fn every_vector_is_accounted_for() {
     assert_eq!(runs, want);
 }
 
-/// The manifest realizes every counted element of every standard, and is
-/// tied to the standards dump.
+/// The manifest realizes every element of every standard but the
+/// constraints (which the harness traces check, not the program), and is
+/// tied to the ontology's standards dump.
 #[test]
 fn manifest_has_no_gaps() {
     let gs: Vec<_> = examples::all()
@@ -316,15 +317,27 @@ fn manifest_has_no_gaps() {
     assert_eq!(m["format"], "pflow-contract-manifest");
     assert_eq!(m["kind"], "realizations");
     assert_eq!(m["backend"], "anchor");
+    assert_eq!(m["version"], serde_json::json!(1.2));
     assert_eq!(
         m["standards_sha256"].as_str().unwrap(),
-        conformance::sha256_hex(standards::dump().as_bytes())
+        manifest::standards_sha256()
+    );
+    // The ontology pins pflow-rs's committed standards.json; this is its sha256 at 80a055f.
+    assert_eq!(
+        manifest::standards_sha256(),
+        "7bf2026829de1da4687435e9bedebd10fd7cfb27bff661a5420c382d44154c1f"
     );
     let nets = m["nets"].as_array().unwrap();
     assert_eq!(nets.len(), 14);
     for n in nets {
         assert_eq!(n["status"], "generated", "{}", n["net"]);
-        assert_eq!(n["gaps"], serde_json::json!([]), "{}: gaps", n["net"]);
+        for gap in n["gaps"].as_array().unwrap() {
+            assert!(
+                gap["element"].as_str().unwrap().contains("#constraint:"),
+                "{}: gap {gap}",
+                n["net"]
+            );
+        }
     }
     let table = parity::table(&refs);
     assert_eq!(table.lines().count(), 2 + 14);

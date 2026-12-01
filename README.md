@@ -180,14 +180,19 @@ vector that is neither run nor listed.
 ## The ontology manifest
 
 [`manifests/anchor.json`](manifests/anchor.json) is this backend's
-realizations manifest (`pflow-contract-manifest` 1.1, stackdump/ontology-pflow-xyz
+realizations manifest (`pflow-contract-manifest` 1.2, stackdump/ontology-pflow-xyz
 `docs/contract-manifest.md`): for every element of every standard, what the
 program realizes it with (`anchor.account`, `anchor.instruction`,
 `anchor.require` with the generated check, `anchor.event`, `anchor.error`,
 `anchor.test`), the clause ACL rules (`acl:<t>/<n>`), the views and
-interfaces, and every vector's result (`agree`, `known_disagreement`,
-`not_a_contract_call`) with the program's verdict. `make check` regenerates
-it and fails on any difference.
+interfaces (`anchor.view`), every arc as its instruction's account update
+(`anchor.statement`) and every role as the id bytes the program writes
+(`anchor.constant`); the constraints, which the harness checks along each
+trace and the programs do not, as gaps; and every vector's result (`agree`,
+`known_disagreement`, `not_a_contract_call`) with the program's verdict. It
+names the sha256 of the ontology's standards dump (pflow-rs
+`crates/pflow-contract-manifest/manifests/standards.json` at the rev
+`Cargo.toml` pins). `make check` regenerates it and fails on any difference.
 
 ## Program ids
 
