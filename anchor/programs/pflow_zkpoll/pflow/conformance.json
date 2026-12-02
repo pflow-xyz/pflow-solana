@@ -1018,7 +1018,7 @@
     }
   ],
   "slices_sha256": {
-    "pflow/ZKPoll": "2f9da6d1959faa5abd5a564fbebbffcb65d59d874da2119c52c803b4396088ee"
+    "pflow/ZKPoll": "bbe66e3a1c72923067e0bce0d36d1ff4b1b18da4461e9d722c56676505a08fc8"
   },
-  "suite": "pflow-cel/conformance.json@5"
+  "suite": "pflow-cel/conformance.json@6"
 }

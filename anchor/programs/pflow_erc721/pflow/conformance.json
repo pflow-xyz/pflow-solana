@@ -2495,7 +2495,7 @@
     }
   ],
   "slices_sha256": {
-    "pflow/ERC721": "29ab03c328aae88ed8bb03b83ac3cbb59f5b04811aa4d9165be3c93b37a91e40"
+    "pflow/ERC721": "3bad1f5861eb079519d7571c09a2f5a48cf33cb17c993ae72b5aaee355a36338"
   },
-  "suite": "pflow-cel/conformance.json@5"
+  "suite": "pflow-cel/conformance.json@6"
 }

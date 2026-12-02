@@ -43,6 +43,19 @@ LOCAL_PROGRAMS = [
 # pflow/conformance.json).
 LOCAL_WITHOUT_VECTORS = ["coffeeshop"]
 
+# The local programs whose nets have no conformance v6 traces (so no
+# pflow/traces.json): the traces are the canonical standards' and
+# pflow-cel's Gate.
+LOCAL_WITHOUT_TRACES = [
+    "erc20",
+    "erc721",
+    "erc1155",
+    "bitwrap_erc20",
+    "bitwrap_erc721",
+    "bitwrap_erc1155",
+    "coffeeshop",
+]
+
 # The files the generator writes for one program (pflow_solana::workspace::files).
 PROGRAM_FILES = [
     "Cargo.toml",
@@ -51,6 +64,7 @@ PROGRAM_FILES = [
     "pflow/spec.json",
     "pflow/trace.json",
     "pflow/conformance.json",
+    "pflow/traces.json",
 ]
 
 def program(std):
@@ -99,3 +113,6 @@ def check_programs():
         has = "anchor/programs/%s/pflow/conformance.json" % p in native.glob(["anchor/programs/%s/pflow/*" % p])
         if has == (p in LOCAL_WITHOUT_VECTORS):
             fail("anchor/programs/%s: pflow/conformance.json %s, LOCAL_WITHOUT_VECTORS says otherwise" % (p, "exists" if has else "is missing"))
+        has = "anchor/programs/%s/pflow/traces.json" % p in native.glob(["anchor/programs/%s/pflow/*" % p])
+        if has == (p in LOCAL_WITHOUT_TRACES):
+            fail("anchor/programs/%s: pflow/traces.json %s, LOCAL_WITHOUT_TRACES says otherwise" % (p, "exists" if has else "is missing"))

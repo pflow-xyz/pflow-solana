@@ -1,6 +1,6 @@
 {
   "about": "Vectors from testdata/conformance.json that are not held to a program as agreeing, each with its reason. net_refused / guard_untranslatable: the generator refuses the vector's net; `refusal` is text its error must contain, and `make verify` fails once the net generates. disagreement: the program runs the vector and reaches a different verdict from the vector's; generation fails once they agree. Every other vector must be run by a program.",
-  "vectors_sha256": "cc41a9b3041963527ee4cea6f77bf178ecd91ac5069608906b3ecd7db15ee379",
+  "vectors_sha256": "6b276b4b42dba30fae6e6e90dd75993dd3f214cbb8acec53c393c327a7d52f8d",
   "skips": [
     {
       "vector": "poll-register",
@@ -197,6 +197,90 @@
       "category": "net_refused",
       "reason": "Shop's `tags: map[string]bool` has no Solana mapping (a string key does not fit a 32-byte PDA seed, and this generator maps no strings). Shop is pflow-cel's own test net, not in the canonical list.",
       "refusal": "type \"string\" has no Solana mapping"
+    },
+    {
+      "vector": "ERC1155/small/00#3",
+      "net": "pflow/ERC1155",
+      "category": "disagreement",
+      "reason": "A refused trace step the chain cannot send as the trace has it: the callback receiver is the step's caller, an account that signs and so is no program. It answers the hook as an account does (`eoa_accepts`), whatever the trace's `receiverAccepted: false` says, so the program would accept a step the net refuses. The step changes nothing in the net; it is not sent, and the harness skips it."
+    },
+    {
+      "vector": "ERC1155/small/05#13",
+      "net": "pflow/ERC1155",
+      "category": "disagreement",
+      "reason": "A refused trace step the chain cannot send as the trace has it: the callback receiver is the step's caller, an account that signs and so is no program. It answers the hook as an account does (`eoa_accepts`), whatever the trace's `receiverAccepted: false` says, so the program would accept a step the net refuses. The step changes nothing in the net; it is not sent, and the harness skips it."
+    },
+    {
+      "vector": "ERC1155/edge/00#17",
+      "net": "pflow/ERC1155",
+      "category": "disagreement",
+      "reason": "A refused trace step the chain cannot send as the trace has it: the callback receiver is the step's caller, an account that signs and so is no program. It answers the hook as an account does (`eoa_accepts`), whatever the trace's `receiverAccepted: false` says, so the program would accept a step the net refuses. The step changes nothing in the net; it is not sent, and the harness skips it."
+    },
+    {
+      "vector": "ERC1155/edge/05#3",
+      "net": "pflow/ERC1155",
+      "category": "disagreement",
+      "reason": "A refused trace step the chain cannot send as the trace has it: the callback receiver is the step's caller, an account that signs and so is no program. It answers the hook as an account does (`eoa_accepts`), whatever the trace's `receiverAccepted: false` says, so the program would accept a step the net refuses. The step changes nothing in the net; it is not sent, and the harness skips it."
+    },
+    {
+      "vector": "ERC1363/small/01#0",
+      "net": "pflow/ERC1363",
+      "category": "disagreement",
+      "reason": "A VALID trace step the chain cannot take as the trace has it: the callback receiver is the step's caller, an account that signs and so is no program. It answers the hook as an account does (`eoa_accepts`), whatever the trace's answer for the receiver says, so the program refuses a step the net accepts. The step is not sent; the harness writes the net's marking after it into the accounts (`resync`) and replays the rest of the trace from there. pflow-rs's v4 vectors name a receiver distinct from the caller; v6's bounded graph, which offers an account against itself, does not."
+    },
+    {
+      "vector": "ERC1363/small/01#4",
+      "net": "pflow/ERC1363",
+      "category": "disagreement",
+      "reason": "A VALID trace step the chain cannot take as the trace has it: the callback receiver is the step's caller, an account that signs and so is no program. It answers the hook as an account does (`eoa_accepts`), whatever the trace's answer for the receiver says, so the program refuses a step the net accepts. The step is not sent; the harness writes the net's marking after it into the accounts (`resync`) and replays the rest of the trace from there. pflow-rs's v4 vectors name a receiver distinct from the caller; v6's bounded graph, which offers an account against itself, does not."
+    },
+    {
+      "vector": "ERC1363/small/01#5",
+      "net": "pflow/ERC1363",
+      "category": "disagreement",
+      "reason": "A VALID trace step the chain cannot take as the trace has it: the callback receiver is the step's caller, an account that signs and so is no program. It answers the hook as an account does (`eoa_accepts`), whatever the trace's answer for the receiver says, so the program refuses a step the net accepts. The step is not sent; the harness writes the net's marking after it into the accounts (`resync`) and replays the rest of the trace from there. pflow-rs's v4 vectors name a receiver distinct from the caller; v6's bounded graph, which offers an account against itself, does not."
+    },
+    {
+      "vector": "ERC1363/edge/01#0",
+      "net": "pflow/ERC1363",
+      "category": "disagreement",
+      "reason": "A VALID trace step the chain cannot take as the trace has it: the callback receiver is the step's caller, an account that signs and so is no program. It answers the hook as an account does (`eoa_accepts`), whatever the trace's answer for the receiver says, so the program refuses a step the net accepts. The step is not sent; the harness writes the net's marking after it into the accounts (`resync`) and replays the rest of the trace from there. pflow-rs's v4 vectors name a receiver distinct from the caller; v6's bounded graph, which offers an account against itself, does not."
+    },
+    {
+      "vector": "ERC1363/edge/03#0",
+      "net": "pflow/ERC1363",
+      "category": "disagreement",
+      "reason": "A VALID trace step the chain cannot take as the trace has it: the callback receiver is the step's caller, an account that signs and so is no program. It answers the hook as an account does (`eoa_accepts`), whatever the trace's answer for the receiver says, so the program refuses a step the net accepts. The step is not sent; the harness writes the net's marking after it into the accounts (`resync`) and replays the rest of the trace from there. pflow-rs's v4 vectors name a receiver distinct from the caller; v6's bounded graph, which offers an account against itself, does not."
+    },
+    {
+      "vector": "ERC1363/edge/03#1",
+      "net": "pflow/ERC1363",
+      "category": "disagreement",
+      "reason": "A VALID trace step the chain cannot take as the trace has it: the callback receiver is the step's caller, an account that signs and so is no program. It answers the hook as an account does (`eoa_accepts`), whatever the trace's answer for the receiver says, so the program refuses a step the net accepts. The step is not sent; the harness writes the net's marking after it into the accounts (`resync`) and replays the rest of the trace from there. pflow-rs's v4 vectors name a receiver distinct from the caller; v6's bounded graph, which offers an account against itself, does not."
+    },
+    {
+      "vector": "ERC4907/small/09#2",
+      "net": "pflow/ERC4907",
+      "category": "disagreement",
+      "reason": "A refused trace step the chain cannot send as the trace has it: the callback receiver is the step's caller, an account that signs and so is no program. It answers the hook as an account does (`eoa_accepts`), whatever the trace's `receiverAccepted: false` says, so the program would accept a step the net refuses. The step changes nothing in the net; it is not sent, and the harness skips it."
+    },
+    {
+      "vector": "ERC4907/edge/00#8",
+      "net": "pflow/ERC4907",
+      "category": "disagreement",
+      "reason": "A refused trace step the chain cannot send as the trace has it: the callback receiver is the step's caller, an account that signs and so is no program. It answers the hook as an account does (`eoa_accepts`), whatever the trace's `receiverAccepted: false` says, so the program would accept a step the net refuses. The step changes nothing in the net; it is not sent, and the harness skips it."
+    },
+    {
+      "vector": "ERC5192/edge/00#6",
+      "net": "pflow/ERC5192",
+      "category": "disagreement",
+      "reason": "A refused trace step the chain cannot send as the trace has it: the callback receiver is the step's caller, an account that signs and so is no program. It answers the hook as an account does (`eoa_accepts`), whatever the trace's `receiverAccepted: false` says, so the program would accept a step the net refuses. The step changes nothing in the net; it is not sent, and the harness skips it."
+    },
+    {
+      "vector": "Combined/small/09#12",
+      "net": "pflow/Combined",
+      "category": "disagreement",
+      "reason": "A refused trace step the chain cannot send as the trace has it: the callback receiver is the step's caller, an account that signs and so is no program. It answers the hook as an account does (`eoa_accepts`), whatever the trace's `receiverAccepted: false` says, so the program would accept a step the net refuses. The step changes nothing in the net; it is not sent, and the harness skips it."
     }
   ]
 }

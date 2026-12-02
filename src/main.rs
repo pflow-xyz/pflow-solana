@@ -175,6 +175,7 @@ fn main() -> ExitCode {
         }
         "coverage" => {
             print_coverage(&generated);
+            print_traces(&generated);
             let pairs: Vec<(&pflow_solana::Plan, &pflow_tokenmodel::Schema)> = generated
                 .iter()
                 .map(|g| (&g.plan, &g.source.schema))
@@ -248,6 +249,20 @@ fn print_coverage(generated: &[Generated]) {
             };
             println!("  constraint {id:<14} {expr}: {verdict}");
         }
+    }
+}
+
+fn print_traces(generated: &[Generated]) {
+    println!("conformance v6 traces ({}):", conformance::suite());
+    for g in generated {
+        let t = &g.trace_tally;
+        if t.traces == 0 {
+            continue;
+        }
+        println!(
+            "  {:<32} {} traces, {} steps: {} valid, {} refused, {} not a call, {} disagreements, {} invariants",
+            g.plan.crate_name, t.traces, t.steps, t.valid, t.refused, t.not_a_call, t.disagreements, t.invariants
+        );
     }
 }
 

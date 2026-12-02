@@ -17,7 +17,7 @@ re-verifies only that row.
   Bazel 7.6.1 (`.bazelversion`), the same lines as pflow-rs and
   pflow-cosmwasm so actions share remote-cache keys. The Anchor workspace pins
   Rust 1.89.0 (LiteSVM's floor). The harness builds with 1.99.1 here.
-- **pflow-rs comes in twice, at one rev (ed15370).**
+- **pflow-rs comes in twice, at one rev (0c80157).**
   - Its crates are a crate_universe git dependency: Cargo.lock's git source
     at the rev Cargo.toml pins. So Bazel builds exactly the pflow-tokenmodel
     and pflow-contract-manifest that cargo does.
@@ -88,12 +88,13 @@ Per standard (`//backends/anchor`, `anchor.bzl`; every target is tagged
 
 | Label | What |
 |---|---|
-| `:<Name>_codegen` | the generator's program for it (`pflow-solana generate --only pflow/<Name>`): `gen/programs/<crate>/{Cargo.toml, src/lib.rs, src/rt.rs, pflow/spec.json, pflow/trace.json, pflow/conformance.json}` |
+| `:<Name>_codegen` | the generator's program for it (`pflow-solana generate --only pflow/<Name>`): `gen/programs/<crate>/{Cargo.toml, src/lib.rs, src/rt.rs, pflow/spec.json, pflow/trace.json, pflow/conformance.json, pflow/traces.json}` |
 | `:<Name>_codegen_test` | those files are the committed `anchor/programs/<crate>/` (`make check`, for one standard) |
 | `:<Name>_build` | `deploy/<crate>.so`: cargo-build-sbf on the codegen's crate in anchor/'s workspace and lock (**not hermetic**, below) |
 | `:<Name>_test` | the LiteSVM parity trace: the net's reference trace, step by step, against the `.so` (`pflow_harness::trace`) |
 | `:<Name>_conformance` | its slice of the conformance vectors against the `.so`, each as the generator predicted (`pflow_harness::conformance`). It first checks that the program's `pflow/conformance.json` names that slice's sha256 and has one case per firing in it |
-| `:<Name>_verify` | `_codegen_test`, `_test` and `_conformance` |
+| `:<Name>_traces` | conformance v6: its slice's traces from genesis against the `.so`, the state carried from step to step, each of the net's invariants summed from the program's accounts after every step (`pflow_harness::traces`). It first checks that the program's `pflow/traces.json` names exactly that slice's sha256 and holds one trace per trace of the slice |
+| `:<Name>_verify` | `_codegen_test`, `_test`, `_conformance` and `_traces` |
 
 Two more targets serve every row. `:receiver_build` builds the mock receiver
 hook (anchor/receiver), whose `.so` every test loads. `:split` cuts
@@ -120,7 +121,7 @@ from its committed `anchor/programs/<program>/`, tagged `local` and
 `backend:anchor`:
 
 - `<program>_build`: its `.so`;
-- `<program>_test`: its trace and its vectors in LiteSVM
+- `<program>_test`: its trace, its vectors and (Gate) its conformance v6 traces in LiteSVM
   (`pflow_harness::run`, as cargo's harness test runs it).
 
 `bazel/programs.bzl`'s `LOCAL_PROGRAMS` lists them, and `LOCAL_WITHOUT_VECTORS`

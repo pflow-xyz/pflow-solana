@@ -500,7 +500,7 @@
     }
   ],
   "slices_sha256": {
-    "pflow/AccessControl": "2315197007f3d80d1dbd83633dd07c502d7fbc0d03a393e714992e8ee0dc5e06"
+    "pflow/AccessControl": "0f55aab256999b48f20999d176c9f46510dab251e8338c5ba0f350e723e5cfdf"
   },
-  "suite": "pflow-cel/conformance.json@5"
+  "suite": "pflow-cel/conformance.json@6"
 }

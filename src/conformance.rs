@@ -43,7 +43,7 @@ use pflow_tokenmodel::Schema;
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 
-use crate::plan::{ParamKind, Plan};
+use crate::plan::{BindingSrc, ParamKind, Plan};
 use crate::trace::{self, ZERO};
 use crate::types::{parse_bytes32, StateTy, Ty};
 
@@ -52,7 +52,7 @@ pub const VECTORS: &str = include_str!("../testdata/conformance.json");
 
 /// sha256 of [`VECTORS`]. A change to the file fails generation, `check`
 /// and the tests until the new vectors are reviewed and this is updated.
-pub const VECTORS_SHA256: &str = "cc41a9b3041963527ee4cea6f77bf178ecd91ac5069608906b3ecd7db15ee379";
+pub const VECTORS_SHA256: &str = "6b276b4b42dba30fae6e6e90dd75993dd3f214cbb8acec53c393c327a7d52f8d";
 
 /// Where the vectors come from, for messages.
 pub const VECTORS_SOURCE: &str = "pflow-rs crates/pflow-cel/testdata/conformance.json";
@@ -108,13 +108,19 @@ pub fn vectors() -> Result<Value, String> {
 }
 
 /// The sections of the vectors that belong to one net.
-const NET_SECTIONS: [&str; 3] = ["guards", "initial_markings", "firings"];
+const NET_SECTIONS: [&str; 5] = [
+    "guards",
+    "initial_markings",
+    "firings",
+    "invariants",
+    "traces",
+];
 
 /// One net's slice of the vectors, byte for byte as pflow-rs's
 /// `conformance_split` cuts it (and `bazel/tools/conformance_split.rs`
 /// here, which calls this): the file's `version`, that net under `nets`,
-/// and the guards, initial markings and firings whose `net` it is, in file
-/// order; pretty-printed with sorted keys and a final newline. A program's
+/// and the guards, initial markings, firings, invariants and traces whose
+/// `net` it is, in file order, and the net's `trace_bounds`; pretty-printed with sorted keys and a final newline. A program's
 /// `pflow/conformance.json` names its slices' sha256s, not the whole
 /// file's, so a change to one net's vectors changes one program's file
 /// (Bazel's per-standard targets, docs/bazel.md).
@@ -135,6 +141,31 @@ pub fn slice(vectors: &Value, net: &str) -> Result<String, String> {
             .cloned()
             .collect();
         s.insert(section.into(), Value::Array(entries));
+    }
+    // The bounds of the trace exploration: the shared domains, and this
+    // net's graphs and refuted invariants (nothing global, so one net's
+    // edit moves one slice).
+    if let Some(tb) = vectors.get("trace_bounds").filter(|v| v.is_object()) {
+        let of_net = |key: &str| -> Value {
+            Value::Array(
+                tb[key]
+                    .as_array()
+                    .map(|a| {
+                        a.iter()
+                            .filter(|e| e["net"].as_str() == Some(net))
+                            .cloned()
+                            .collect()
+                    })
+                    .unwrap_or_default(),
+            )
+        };
+        s.insert(
+            "trace_bounds".into(),
+            json!({
+                "integer": tb["integer"], "tiers": tb["tiers"],
+                "graphs": of_net("graphs"), "invariants_refuted": of_net("invariants_refuted"),
+            }),
+        );
     }
     let mut text = serde_json::to_string_pretty(&Value::Object(s)).map_err(|e| e.to_string())?;
     text.push('\n');
@@ -749,4 +780,429 @@ pub fn audit(programs: &[(&Plan, &Schema)]) -> Result<Audit, String> {
     } else {
         Err(problems.join("\n"))
     }
+}
+
+// ---------------------------------------------------------------------
+// Conformance v6: the traces
+// ---------------------------------------------------------------------
+
+/// What a program's traces came to, for reports and the README.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct TraceTally {
+    pub traces: usize,
+    pub steps: usize,
+    /// Steps the net accepts (every one must be a call).
+    pub valid: usize,
+    /// Steps the net refuses and the chain is sent.
+    pub refused: usize,
+    /// Refused steps the chain cannot express (`zero_caller`): never sent.
+    pub not_a_call: usize,
+    /// Steps whose realized call comes to something other than the
+    /// trace's step (listed in `testdata/conformance-skips.json`).
+    pub disagreements: usize,
+    /// Valid steps the chain cannot take as the trace has them (the receiver
+    /// is the caller): not sent, the net's marking written into the accounts.
+    pub resynced: usize,
+    pub invariants: usize,
+}
+
+/// `sum(weight * total(place))` of an invariant row of the file over `m`.
+fn invariant_value(inv: &Value, m: &Marking) -> i128 {
+    inv["terms"]
+        .as_array()
+        .map(|ts| {
+            ts.iter()
+                .map(|t| {
+                    let place = t["place"].as_str().unwrap_or("");
+                    let w = t["weight"].as_i64().unwrap_or(0) as i128;
+                    let count = t["agg"].as_str() == Some("count");
+                    w * pflow_tokenmodel::invariants::total(m, place, count)
+                })
+                .sum()
+        })
+        .unwrap_or(0)
+}
+
+/// Header pretty, one line per step, as `trace.json` is written.
+fn traces_text(head: &Value, traces: &[Value]) -> String {
+    let mut head = head.clone();
+    head.as_object_mut().unwrap().remove("traces");
+    let mut s = serde_json::to_string_pretty(&head).unwrap();
+    s.truncate(s.len() - 2);
+    s.push_str(",\n  \"traces\": [\n");
+    let mut parts = Vec::new();
+    for t in traces {
+        let mut h = t.clone();
+        let steps = h
+            .as_object_mut()
+            .unwrap()
+            .remove("steps")
+            .unwrap_or(Value::Null);
+        let mut hs = serde_json::to_string(&h).unwrap();
+        hs.truncate(hs.len() - 1);
+        let lines: Vec<String> = steps
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| format!("      {}", serde_json::to_string(x).unwrap()))
+            .collect();
+        parts.push(format!(
+            "    {hs},\"steps\":[\n{}\n    ]}}",
+            lines.join(",\n")
+        ));
+    }
+    s.push_str(&parts.join(",\n"));
+    s.push_str("\n  ]\n}\n");
+    s
+}
+
+/// The program's traces: each of the vectors' conformance v6 traces for its
+/// net, from genesis, every step *realized* the way the chain sees it
+/// ([`trace::realize`]) and *predicted* by `pflow_tokenmodel::firing` over
+/// the realized call, with the marking carried from step to step. The file
+/// is `pflow/traces.json`; the harness replays it on one deployment per
+/// trace (`pflow_harness::run_traces`).
+///
+/// A valid step must be a call, and its prediction must be the trace's
+/// (the marking after it): a step that is not is a disagreement and has to
+/// be listed in `testdata/conformance-skips.json` as
+/// `<trace name>#<step>`. A refused step may be no call
+/// ([`NOT_A_CALL`]): it changes nothing and is not sent.
+pub fn traces(plan: &Plan, schema: &Schema) -> Result<Option<(String, TraceTally)>, String> {
+    let v = vectors()?;
+    let nets = nets_of(&v, &plan.net_id, schema);
+    if nets.is_empty() {
+        return Ok(None);
+    }
+    let mine = program_schema(schema)?;
+    let skips = skips()?;
+    let caps = BTreeMap::new();
+    let genesis = firing::canonical(
+        &mine,
+        &pflow_tokenmodel::Runtime::new(mine.clone()).marking_json(),
+    );
+    let invs: Vec<Value> = v["invariants"]
+        .as_array()
+        .ok_or("invariants: not a list")?
+        .iter()
+        .filter(|i| {
+            i["net"]
+                .as_str()
+                .is_some_and(|n| nets.iter().any(|m| m == n))
+        })
+        .cloned()
+        .collect();
+    if !v["traces"].as_array().into_iter().flatten().any(|t| {
+        t["net"]
+            .as_str()
+            .is_some_and(|n| nets.iter().any(|m| m == n))
+    }) {
+        return Ok(None);
+    }
+    let mut problems: Vec<String> = Vec::new();
+    let mut tally = TraceTally {
+        invariants: invs.len(),
+        ..TraceTally::default()
+    };
+    let mut seen_disagreements: BTreeSet<String> = BTreeSet::new();
+    let mut out = Vec::new();
+    for t in v["traces"].as_array().ok_or("traces: not a list")? {
+        let net = t["net"].as_str().unwrap_or("");
+        if !nets.iter().any(|n| n == net) {
+            continue;
+        }
+        let tname = t["name"].as_str().unwrap_or("").to_string();
+        let initial: Marking = serde_json::from_value(t["initial"].clone())
+            .map_err(|e| format!("trace {tname}: initial: {e}"))?;
+        let initial = firing::canonical(&mine, &initial);
+        if initial != genesis {
+            problems.push(format!(
+                "trace {tname}: its initial marking is not the genesis marking `initialize` writes \
+                 (the walk's genesis arguments): {} vs {}",
+                json!(initial),
+                json!(genesis)
+            ));
+        }
+        for inv in &invs {
+            let got = invariant_value(inv, &initial);
+            if got != inv["total"].as_i64().unwrap_or(0) as i128 {
+                problems.push(format!(
+                    "trace {tname}: invariant {} fails at genesis ({got})",
+                    inv["id"]
+                ));
+            }
+        }
+        let mut m = initial.clone();
+        let mut clock: i64 = 1;
+        let mut seq: u64 = 0;
+        let mut steps = Vec::new();
+        tally.traces += 1;
+        for (i, s) in t["steps"]
+            .as_array()
+            .ok_or("steps: not a list")?
+            .iter()
+            .enumerate()
+        {
+            let name = format!("{tname}#{i}");
+            let tr = s["transition"].as_str().unwrap_or("").to_string();
+            let valid = s["expect"]["valid"].as_bool() == Some(true);
+            tally.steps += 1;
+            let mut step = Map::new();
+            step.insert("transition".into(), json!(tr));
+            step.insert("expect".into(), s["expect"].clone());
+            let mut class = not_a_call_class(s);
+            let probe = json!({"transition": tr, "marking_in": m, "bindings": s["bindings"]});
+            let call = match &class {
+                Some(c) => Err(format!("not a call: {c}")),
+                None => as_call(plan, &mine, &probe).inspect_err(|why| {
+                    class = own_class(why).filter(|_| !net.starts_with("pflow/"));
+                }),
+            };
+            match call {
+                Err(why) => {
+                    if valid || class.is_none() {
+                        problems.push(format!(
+                            "trace step {name} ({net}) cannot be made as a call and carries no \
+                             not_a_call class this backend skips (a valid step must be a call): {why}"
+                        ));
+                    }
+                    tally.not_a_call += 1;
+                    step.insert("encodable".into(), json!(false));
+                    step.insert("not_a_call".into(), json!(class));
+                    step.insert("why".into(), json!(why));
+                }
+                Ok((mc, b)) => {
+                    let ap = plan.actions.iter().find(|a| a.id == tr).unwrap();
+                    let r = trace::realize(plan, ap, &mc, &b, clock);
+                    clock = r.clock;
+                    let res = firing::propose(&mine, &caps, &mc, &tr, &r.bindings, &Native);
+                    // A callback receiver that is the caller is an account that
+                    // signs, so no program: it answers the hook as an account
+                    // does (`eoa_accepts`), whatever the trace's answer says.
+                    // A step the trace takes or refuses on that answer is then
+                    // no call the chain can make as it stands, and is listed,
+                    // never hidden. A refused one changes nothing: it is not
+                    // sent. A valid one has to move the state, so the harness
+                    // writes the net's marking after it into the accounts
+                    // (`resync`) and goes on from there.
+                    let flipped: Vec<&str> = ap
+                        .bindings
+                        .iter()
+                        .filter(|bp| {
+                            matches!(&bp.source, BindingSrc::Callback(c)
+                                if r.recomputed.contains_key(&bp.name)
+                                    && b.get(&ap.params[c.receiver].name) == b.get("caller"))
+                        })
+                        .map(|bp| bp.name.as_str())
+                        .collect();
+                    if valid != res.is_ok() && !flipped.is_empty() {
+                        let why = format!(
+                            "the receiver is the caller, which signs and so is no program: it answers the hook as an account does ({}: trace {}, chain {}), \
+                             so the program would {} a step the net {}",
+                            flipped[0],
+                            r.recomputed[flipped[0]].0,
+                            r.recomputed[flipped[0]].1,
+                            if valid { "refuse" } else { "accept" },
+                            if valid { "accepts" } else { "refuses" },
+                        );
+                        let listed = skips
+                            .iter()
+                            .find(|x| x.vector == name && x.category == Category::Disagreement);
+                        if listed.is_none() {
+                            problems.push(format!(
+                                "trace step {name} ({net}) is no call, unlisted: {why}"
+                            ));
+                        }
+                        seen_disagreements.insert(name.clone());
+                        step.insert("encodable".into(), json!(false));
+                        step.insert("not_a_call".into(), json!("callback_receiver_is_caller"));
+                        step.insert("why".into(), json!(why));
+                        step.insert(
+                            "disagreement".into(),
+                            listed.map(|x| json!(x.reason)).unwrap_or(Value::Null),
+                        );
+                        if valid {
+                            let want: Marking = serde_json::from_value(s["marking"].clone())
+                                .map_err(|e| format!("trace step {name}: marking: {e}"))?;
+                            let next = firing::canonical(&mine, &want);
+                            let mut changes: Map<String, Value> = next
+                                .iter()
+                                .filter(|(k, x)| mc.get(*k) != Some(*x))
+                                .map(|(k, x)| (k.clone(), (*x).clone()))
+                                .collect();
+                            for k in mc.keys() {
+                                if !next.contains_key(k) {
+                                    changes.insert(k.clone(), Value::Null);
+                                }
+                            }
+                            step.insert("resync".into(), json!(true));
+                            step.insert(
+                                "predicted".into(),
+                                json!({"result": "ok", "changes": changes}),
+                            );
+                            for inv in &invs {
+                                let got = invariant_value(inv, &next);
+                                if got != inv["total"].as_i64().unwrap_or(0) as i128 {
+                                    problems.push(format!("trace step {name}: invariant {} fails after the step ({got})", inv["id"]));
+                                }
+                            }
+                            m = next;
+                            tally.valid += 1;
+                            tally.resynced += 1;
+                        } else {
+                            tally.not_a_call += 1;
+                        }
+                        steps.push(Value::Object(step));
+                        continue;
+                    }
+                    let want_error = s["expect"]["error"].as_str().unwrap_or("");
+                    let want_at = s["expect"]["at"].as_str().unwrap_or("");
+                    let recomputed_text = r
+                        .recomputed
+                        .iter()
+                        .map(|(k, (a, b))| format!("{k}: trace {a}, chain {b}"))
+                        .collect::<Vec<_>>()
+                        .join("; ");
+                    let (agrees, why, predicted) = match &res {
+                        Ok(next) => {
+                            seq += 1;
+                            let ev = trace::expected_event(plan, &mine, ap, &mc, &r.bindings, seq)?;
+                            let emitted = trace::expected_emits(&mine, ap, &mc, &r.bindings)?;
+                            let agrees = valid && {
+                                let want: Marking = serde_json::from_value(s["marking"].clone())
+                                    .map_err(|e| format!("trace step {name}: marking: {e}"))?;
+                                firing::canonical(&mine, &want) == *next
+                            };
+                            let why = if agrees {
+                                String::new()
+                            } else if valid {
+                                "the program ends in a marking other than the trace's".to_string()
+                            } else {
+                                format!("the program would accept this step, the trace refuses it ({}) [recomputed {recomputed_text}]", expect_str(&s["expect"]))
+                            };
+                            let changes: Map<String, Value> = next
+                                .iter()
+                                .filter(|(k, x)| mc.get(*k) != Some(*x))
+                                .map(|(k, x)| (k.clone(), (*x).clone()))
+                                .collect();
+                            // Places the step emptied are not in `next`.
+                            let mut changes = changes;
+                            for k in mc.keys() {
+                                if !next.contains_key(k) {
+                                    changes.insert(k.clone(), Value::Null);
+                                }
+                            }
+                            let p = json!({"result": "ok", "changes": changes, "event": ev, "emitted": emitted, "log": Value::Null});
+                            // The marking the next step starts from.
+                            let after = next.clone();
+                            for inv in &invs {
+                                let got = invariant_value(inv, &after);
+                                if got != inv["total"].as_i64().unwrap_or(0) as i128 {
+                                    problems.push(format!("trace step {name}: invariant {} fails after the step ({got})", inv["id"]));
+                                }
+                            }
+                            m = after;
+                            tally.valid += 1;
+                            (agrees, why, p)
+                        }
+                        Err(viol) => {
+                            let result =
+                                trace::expected_error(plan, &mine, ap, &mc, &r.bindings, viol)
+                                    .map_err(|e| format!("trace step {name}: {e}"))?;
+                            let log = trace::expected_log(&mine, ap, &mc, &r.bindings, viol)
+                                .map_err(|e| format!("trace step {name}: {e}"))?;
+                            let got = verdict_of(plan, &result);
+                            let error_ok = want_error.is_empty() || result == want_error;
+                            let at_ok = want_at.is_empty() || viol.at == want_at;
+                            let agrees =
+                                !valid && error_ok && at_ok && got == expect_str(&s["expect"]);
+                            let why = if agrees {
+                                String::new()
+                            } else {
+                                format!(
+                                    "the program would end {result} ({got}) at {}, the trace says {} at {want_at} {want_error}",
+                                    viol.at,
+                                    expect_str(&s["expect"])
+                                )
+                            };
+                            tally.refused += 1;
+                            (agrees, why, json!({"result": result, "log": log}))
+                        }
+                    };
+                    step.insert("encodable".into(), json!(true));
+                    step.insert("clock".into(), json!(r.clock));
+                    step.insert("bindings".into(), json!(r.bindings));
+                    step.insert(
+                        "recomputed".into(),
+                        json!(r
+                            .recomputed
+                            .iter()
+                            .map(|(k, (a, b))| (k.clone(), json!({"trace": a, "chain": b})))
+                            .collect::<Map<_, _>>()),
+                    );
+                    step.insert("predicted".into(), predicted);
+                    let listed = skips
+                        .iter()
+                        .find(|x| x.vector == name && x.category == Category::Disagreement);
+                    match (agrees, listed) {
+                        (false, None) => problems.push(format!("trace step {name} ({net}) disagrees, unlisted: {why}")),
+                        (true, Some(_)) => problems.push(format!(
+                            "trace step {name} ({net}) is listed as a disagreement, but the program agrees: \
+                             take it out of testdata/conformance-skips.json"
+                        )),
+                        _ => {}
+                    }
+                    if !agrees {
+                        tally.disagreements += 1;
+                        seen_disagreements.insert(name.clone());
+                    }
+                    step.insert("agrees".into(), json!(agrees));
+                    step.insert(
+                        "disagreement".into(),
+                        listed.map(|x| json!(x.reason)).unwrap_or(Value::Null),
+                    );
+                }
+            }
+            steps.push(Value::Object(step));
+        }
+        out.push(json!({
+            "name": tname,
+            "net": net,
+            "tier": t["tier"],
+            "initial": initial,
+            "steps": steps,
+        }));
+    }
+    for sk in &skips {
+        if sk.category == Category::Disagreement
+            && sk.vector.contains('#')
+            && nets.contains(&sk.net)
+            && !seen_disagreements.contains(&sk.vector)
+        {
+            problems.push(format!(
+                "trace step {} is listed as a disagreement, but no trace has it",
+                sk.vector
+            ));
+        }
+    }
+    if !problems.is_empty() {
+        return Err(format!(
+            "{}\nA disagreement is a finding: list each in testdata/conformance-skips.json with its reason",
+            problems.join("\n")
+        ));
+    }
+    let mut slices = Map::new();
+    for n in &nets {
+        slices.insert(n.clone(), json!(sha256_hex(slice(&v, n)?.as_bytes())));
+    }
+    let head = json!({
+        "suite": suite(),
+        "slices_sha256": slices,
+        "genesis_args": trace::plan_genesis_args(plan),
+        "invariants": invs.iter().map(|i| json!({
+            "id": i["id"], "terms": i["terms"], "total": i["total"], "text": i["text"],
+        })).collect::<Vec<_>>(),
+        "traces": [],
+    });
+    Ok(Some((traces_text(&head, &out), tally)))
 }

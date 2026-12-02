@@ -2,7 +2,7 @@
 (//backends/anchor; docs/bazel.md)."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//bazel:programs.bzl", "LOCAL_WITHOUT_VECTORS", "PROGRAM_FILES", "program", "standard_id", "std_tags")
+load("//bazel:programs.bzl", "LOCAL_WITHOUT_TRACES", "LOCAL_WITHOUT_VECTORS", "PROGRAM_FILES", "program", "standard_id", "std_tags")
 
 # cargo-build-sbf runs on Linux x86_64 only; elsewhere the build and every
 # test over its .so are skipped by `bazel test //...`, not failed.
@@ -55,6 +55,9 @@ def anchor_row(std):
                          step by step, against the .so
     <Name>_conformance   its slice of the conformance vectors (:split) against
                          the .so, each as the generator predicted
+    <Name>_traces        conformance v6: its slice's traces from genesis against
+                         the .so, the state carried, each of the net's
+                         invariants summed after every step
     <Name>_verify        all of the above
     """
     p = program(std)
@@ -143,6 +146,26 @@ def anchor_row(std):
         tags = tags,
     )
 
+    sh_test(
+        name = std + "_traces",
+        size = "medium",
+        srcs = ["//bazel:run_with_env.sh"],
+        args = ["$(rootpath :harness)"],
+        data = [
+            ":harness",
+            gen + "pflow/spec.json",
+            gen + "pflow/traces.json",
+            "vectors/%s.json" % std,
+        ] + deploy,
+        env = dict(
+            env,
+            PFLOW_PART = "traces",
+            PFLOW_NET = standard_id(std),
+            PFLOW_VECTORS_SLICE = "$(rootpath vectors/%s.json)" % std,
+        ),
+        tags = tags,
+    )
+
     native.test_suite(
         name = std + "_verify",
         tags = tags,
@@ -150,6 +173,7 @@ def anchor_row(std):
             std + "_codegen_test",
             std + "_test",
             std + "_conformance",
+            std + "_traces",
         ],
     )
 
@@ -171,6 +195,8 @@ def local_row(p):
     pflow = ["pflow/spec.json", "pflow/trace.json"]
     if p not in LOCAL_WITHOUT_VECTORS:
         pflow.append("pflow/conformance.json")
+    if p not in LOCAL_WITHOUT_TRACES:
+        pflow.append("pflow/traces.json")
     sh_test(
         name = p + "_test",
         size = "medium",
