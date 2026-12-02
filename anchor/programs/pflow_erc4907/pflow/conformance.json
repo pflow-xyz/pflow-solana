@@ -2758,7 +2758,7 @@
     }
   ],
   "slices_sha256": {
-    "pflow/ERC4907": "0905c17bd648b5bcc1abe793922762e3551e09069d506280cc384aa89b115757"
+    "pflow/ERC4907": "f5657b3440a39092e49da3046bebb572f3dd08ceefde0c4e230e2baca443f1a8"
   },
-  "suite": "pflow-cel/conformance.json@5"
+  "suite": "pflow-cel/conformance.json@6"
 }

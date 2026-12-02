@@ -52,7 +52,7 @@
     }
   ],
   "slices_sha256": {
-    "go-pflow/ERC721Token": "e56bfe1e91b2e5b9adb1f417f6a3bfad43decf9edc4ad528b7467b420f7f4833"
+    "go-pflow/ERC721Token": "8d64e2273be58e37a3e9b1f9658702276b79ba28c698050767d4bfb7e54b08f3"
   },
-  "suite": "pflow-cel/conformance.json@5"
+  "suite": "pflow-cel/conformance.json@6"
 }

@@ -18,6 +18,17 @@
 //!   the predicted accounts and event. Whether the prediction agrees with
 //!   the vector was decided, and every disagreement listed, at generation.
 //!
+//! - `traces.json`: conformance v6's traces for the net: paths from the
+//!   genesis marking through its bounded reachability graph. Each runs on
+//!   one fresh deployment with the state carried from step to step: a valid
+//!   step must succeed with its event, a refused one must fail with its error
+//!   and change nothing, and after every step the accounts are read back over
+//!   the trace's keys (every key any marking mentions, and every address the
+//!   trace mentions at an address-keyed position), compared with the net's
+//!   marking and summed into each of the net's invariants, from the
+//!   program's own accounts. A refused step the chain cannot send
+//!   (`zero_caller`) is skipped: it changes nothing.
+//!
 //! Declared bindings are realized as the chain makes them: the clock is
 //! set (the Clock sysvar), a permit is signed with the owner's key (an
 //! ed25519 program instruction before the call), a receiver that must
@@ -1227,11 +1238,257 @@ fn run_cases(env: &mut Env, name: &str) -> Option<(usize, usize, usize, usize)> 
     Some((run, agree, listed, not_call))
 }
 
-/// The whole test of one program: [`trace`], then [`conformance`].
+/// Every address a value mentions (a 20-byte hex string, as a value or a key).
+fn addresses_in(v: &Value, out: &mut BTreeSet<String>) {
+    let is_addr = |s: &str| s.len() == 42 && s.starts_with("0x");
+    match v {
+        Value::String(s) if is_addr(s) => {
+            out.insert(s.clone());
+        }
+        Value::Array(xs) => xs.iter().for_each(|x| addresses_in(x, out)),
+        Value::Object(m) => {
+            for (k, x) in m {
+                if is_addr(k) {
+                    out.insert(k.clone());
+                }
+                addresses_in(x, out);
+            }
+        }
+        _ => {}
+    }
+}
+
+impl Env {
+    /// The entries a trace reads back after every step: every key any
+    /// marking of the trace holds, and for a place keyed by addresses every
+    /// address the trace mentions at that key position (so a credit to the
+    /// wrong account is read back).
+    fn trace_universe(&self, markings: &[Map<String, Value>], addresses: &BTreeSet<String>) -> BTreeMap<String, BTreeSet<Vec<String>>> {
+        let mut held: BTreeMap<String, BTreeSet<Vec<String>>> = BTreeMap::new();
+        let mut seen: BTreeMap<(String, usize), BTreeSet<String>> = BTreeMap::new();
+        for m in markings {
+            self.collect(m, &mut held);
+        }
+        for (st, ks) in &held {
+            for k in ks {
+                for (i, x) in k.iter().enumerate() {
+                    seen.entry((st.clone(), i)).or_default().insert(x.clone());
+                }
+            }
+        }
+        let mut out = held.clone();
+        for s in self.spec["states"].as_array().unwrap() {
+            if s["kind"] != json!("map") {
+                continue;
+            }
+            let id = s["id"].as_str().unwrap();
+            let kt: Vec<&str> = s["keys"].as_array().unwrap().iter().map(|k| k.as_str().unwrap()).collect();
+            let axes: Vec<Vec<String>> = kt
+                .iter()
+                .enumerate()
+                .map(|(i, ty)| {
+                    let mut a = seen.get(&(id.to_string(), i)).cloned().unwrap_or_default();
+                    if *ty == "address" {
+                        a.extend(addresses.iter().cloned());
+                    }
+                    a.into_iter().collect()
+                })
+                .collect();
+            let size: usize = axes.iter().map(Vec::len).product();
+            assert!(size <= 20_000, "{id}: {size} keys to read back after every step is too many");
+            let mut all: Vec<Vec<String>> = vec![Vec::new()];
+            for axis in &axes {
+                all = all
+                    .into_iter()
+                    .flat_map(|p| {
+                        axis.iter().map(move |x| {
+                            let mut q = p.clone();
+                            q.push(x.clone());
+                            q
+                        })
+                    })
+                    .collect();
+            }
+            out.entry(id.to_string()).or_default().extend(all);
+        }
+        out
+    }
+}
+
+/// `sum(weight * total(place)) == total` of every invariant, summed over
+/// the program's own accounts (`got`, read from them), not over the marking
+/// the step expects. A `count` term counts the leaves that are not the zero
+/// address.
+fn check_invariants(env: &Env, what: &str, invs: &[Value], got: &Map<String, Value>) {
+    for inv in invs {
+        let mut sum: i128 = 0;
+        for t in inv["terms"].as_array().unwrap() {
+            let place = t["place"].as_str().unwrap();
+            let w = t["weight"].as_i64().unwrap() as i128;
+            let st = env.state(place);
+            let depth = if st["kind"] == json!("map") { st["keys"].as_array().unwrap().len() } else { 0 };
+            let mut leaves = Vec::new();
+            walk(got.get(place).unwrap_or(&Value::Null), depth, &mut Vec::new(), &mut leaves);
+            let total: i128 = if t["agg"] == json!("count") {
+                leaves.iter().filter(|(_, v)| !is_zero(v)).count() as i128
+            } else {
+                leaves.iter().map(|(_, v)| int_of(v) as i128).sum()
+            };
+            sum += w * total;
+        }
+        let want = inv["total"].as_i64().unwrap() as i128;
+        if sum != want {
+            panic!("{what}: invariant {} ({}): the program's accounts sum to {sum}, not {want}", inv["id"], inv["text"]);
+        }
+    }
+}
+
+/// Conformance v6's traces: for each trace of the net, a fresh deployment
+/// that is initialized with the genesis arguments, then every step in
+/// order with the state carried. A valid step must succeed with its event
+/// and leave the accounts holding the step's marking; a refused step must
+/// fail with the predicted error (and log) and leave them as they were. After
+/// the genesis and every step the accounts are read back over the trace's key
+/// universe and compared with the marking, and each invariant is summed from
+/// them.
+fn run_traces(env: &mut Env, name: &str) -> Option<(usize, usize, usize, usize, usize, usize)> {
+    let doc = load(name, "traces.json")?;
+    env.keys.scan(&doc);
+    let args = doc["genesis_args"].as_object().cloned().unwrap_or_default();
+    let invs: Vec<Value> = doc["invariants"].as_array().cloned().unwrap_or_default();
+    let (mut traces, mut steps, mut valid, mut refused, mut skipped, mut resynced) = (0, 0, 0, 0, 0, 0);
+    for t in doc["traces"].as_array().unwrap() {
+        let tname = t["name"].as_str().unwrap();
+        traces += 1;
+        // The markings of the trace, and the addresses it mentions.
+        let mut cur: Map<String, Value> = t["initial"].as_object().unwrap().clone();
+        let mut markings = vec![cur.clone()];
+        let mut addresses: BTreeSet<String> = BTreeSet::new();
+        addresses.insert(ZERO.to_string());
+        addresses_in(&json!(cur), &mut addresses);
+        addresses_in(&json!(args), &mut addresses);
+        for s in t["steps"].as_array().unwrap() {
+            addresses_in(&s["bindings"], &mut addresses);
+            if s["encodable"] == json!(true) && s["predicted"]["result"] == json!("ok") || s["resync"] == json!(true) {
+                for (k, v) in s["predicted"]["changes"].as_object().unwrap() {
+                    if v.is_null() {
+                        cur.remove(k);
+                    } else {
+                        cur.insert(k.clone(), v.clone());
+                    }
+                }
+                addresses_in(&json!(cur), &mut addresses);
+                markings.push(cur.clone());
+            }
+        }
+        let universe = env.trace_universe(&markings, &addresses);
+        env.fresh();
+        let mut cur: Map<String, Value> = t["initial"].as_object().unwrap().clone();
+        let mut universe = universe;
+        match env.initialize(&args) {
+            Err(e) => panic!("{name}: trace {tname}: initialize failed: {e}"),
+            Ok(_) => {}
+        }
+        let what = format!("{name}: trace {tname}: genesis");
+        let got = env.read_marking(&universe).unwrap_or_else(|e| panic!("{what}: {e}"));
+        if let Some(d) = first_diff(&cur, &got) {
+            panic!("{what}: {d}");
+        }
+        check_invariants(env, &what, &invs, &got);
+        for (i, s) in t["steps"].as_array().unwrap().iter().enumerate() {
+            steps += 1;
+            let tr = s["transition"].as_str().unwrap();
+            let what = format!("{name}: trace {tname}: step {i}: {tr} {}", s["bindings"]);
+            if s["encodable"] != json!(true) {
+                skipped += 1;
+                if s["resync"] == json!(true) {
+                    // The step cannot be sent as the trace has it (listed at
+                    // generation): the accounts take the net's marking after it.
+                    resynced += 1;
+                    valid += 1;
+                    for (k, v) in s["predicted"]["changes"].as_object().unwrap() {
+                        if v.is_null() {
+                            cur.remove(k);
+                        } else {
+                            cur.insert(k.clone(), v.clone());
+                        }
+                    }
+                    env.fresh();
+                    env.fund();
+                    env.write_marking(&cur);
+                    let got = env.read_marking(&universe).unwrap_or_else(|e| panic!("{what}: {e}"));
+                    if let Some(d) = first_diff(&cur, &got) {
+                        panic!("{what}: (resync) {d}");
+                    }
+                    check_invariants(env, &what, &invs, &got);
+                }
+                continue;
+            }
+            let b = s["bindings"].as_object().unwrap().clone();
+            let clock = s["clock"].as_i64().unwrap_or(0);
+            let pred = &s["predicted"];
+            let (out, touched) = env.call(tr, &b, clock, &cur);
+            for (st, ks) in touched {
+                universe.entry(st).or_default().insert(ks);
+            }
+            let want = pred["result"].as_str().unwrap();
+            match (&out, want) {
+                (Ok(logs), "ok") => {
+                    valid += 1;
+                    let ev = env.event(tr, logs);
+                    if ev != pred["event"] {
+                        panic!("{what}: event {ev}, predicted {}", pred["event"]);
+                    }
+                    check_events(env, &what, logs, &pred["event"], &pred["emitted"]);
+                    for (k, v) in pred["changes"].as_object().unwrap() {
+                        if v.is_null() {
+                            cur.remove(k);
+                        } else {
+                            cur.insert(k.clone(), v.clone());
+                        }
+                    }
+                }
+                (Ok(_), w) => panic!("{what}: the net refuses this ({w}) but the program accepted it"),
+                (Err(e), "ok") => panic!("{what}: the net accepts this but the program refused it ({e})"),
+                (Err(e), w) if e != w => panic!("{what}: refused with {e}, the net says {w}"),
+                _ => {
+                    refused += 1;
+                    check_log(env, &what, &pred["log"]);
+                }
+            }
+            let got = env.read_marking(&universe).unwrap_or_else(|e| panic!("{what}: {e}"));
+            if let Some(d) = first_diff(&cur, &got) {
+                panic!("{what}: {d}");
+            }
+            check_invariants(env, &what, &invs, &got);
+        }
+    }
+    Some((traces, steps, valid, refused, skipped, resynced))
+}
+
+/// The whole test of one program: [`trace`] (the net's reference walk),
+/// [`conformance`] (each vector from its own `marking_in`) and [`traces`]
+/// (conformance v6: paths from genesis with the state carried, the net's
+/// invariants summed after every step).
+///
+/// `PFLOW_HARNESS_ONLY` (`walk`, `cases` or `traces`) runs just that one,
+/// so mutation testing can say which suite killed a mutant.
 pub fn run(name: &str) {
+    let only = std::env::var("PFLOW_HARNESS_ONLY").unwrap_or_default();
+    let all = only.is_empty();
+    if !all && !["walk", "cases", "traces"].contains(&only.as_str()) {
+        panic!("PFLOW_HARNESS_ONLY={only}: want walk, cases or traces");
+    }
     let mut env = Env::new(name);
-    trace_in(&mut env, name);
-    conformance_in(&mut env, name);
+    if all || only == "walk" {
+        trace_in(&mut env, name);
+    }
+    if all || only == "cases" {
+        conformance_in(&mut env, name);
+    }
+    if all || only == "traces" {
+        traces_in(&mut env, name);
+    }
 }
 
 /// The parity half: the net's trace, step by step.
@@ -1242,6 +1499,11 @@ pub fn trace(name: &str) {
 /// The conformance half: each vector from its own `marking_in`.
 pub fn conformance(name: &str) {
     conformance_in(&mut Env::new(name), name);
+}
+
+/// Conformance v6: each trace of the net from genesis, state carried.
+pub fn traces(name: &str) {
+    traces_in(&mut Env::new(name), name);
 }
 
 fn trace_in(env: &mut Env, name: &str) {
@@ -1255,5 +1517,16 @@ fn conformance_in(env: &mut Env, name: &str) {
             "{name}: conformance: {run} vectors run, each as predicted: {agree} agree with the vector, {listed} listed disagreements; {not_call} not a call"
         ),
         None => println!("{name}: conformance: no vectors for this net"),
+    }
+}
+
+fn traces_in(env: &mut Env, name: &str) {
+    let t0 = std::time::Instant::now();
+    match run_traces(env, name) {
+        Some((traces, steps, valid, refused, skipped, resynced)) => println!(
+            "{name}: traces: {traces} traces, {steps} steps replayed with the state carried: {valid} valid, {refused} refused, {skipped} not sent ({resynced} of them valid, resynced from the net's marking); every invariant held after every step ({:.1}s)",
+            t0.elapsed().as_secs_f64()
+        ),
+        None => println!("{name}: traces: no traces for this net"),
     }
 }

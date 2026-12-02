@@ -70,6 +70,10 @@ pub struct Generated {
     /// vectors have no firing of it).
     pub conformance_json: Option<String>,
     pub cases: Vec<conformance::Case>,
+    /// Conformance v6's traces of this net, replayed from genesis
+    /// (`None` when the vectors have none of it), and what they came to.
+    pub traces_json: Option<String>,
+    pub trace_tally: conformance::TraceTally,
     pub coverage: Coverage,
     pub steps: usize,
 }
@@ -115,6 +119,10 @@ pub fn generate_program(source: &Source) -> Result<Generated, String> {
         Some((j, c)) => (Some(j), c),
         None => (None, Vec::new()),
     };
+    let (traces_json, trace_tally) = match conformance::traces(&plan, schema)? {
+        Some((j, t)) => (Some(j), t),
+        None => (None, conformance::TraceTally::default()),
+    };
     Ok(Generated {
         lib_rs: prog.lib_rs,
         rt_rs: prog.rt_rs,
@@ -123,6 +131,8 @@ pub fn generate_program(source: &Source) -> Result<Generated, String> {
         trace_json: trace_text(&trace),
         conformance_json,
         cases,
+        traces_json,
+        trace_tally,
         coverage,
         steps,
         plan,
@@ -359,6 +369,9 @@ pub fn files(programs: &[&Generated]) -> Vec<(String, String)> {
         out.push((format!("{dir}/pflow/trace.json"), g.trace_json.clone()));
         if let Some(c) = &g.conformance_json {
             out.push((format!("{dir}/pflow/conformance.json"), c.clone()));
+        }
+        if let Some(c) = &g.traces_json {
+            out.push((format!("{dir}/pflow/traces.json"), c.clone()));
         }
     }
     out

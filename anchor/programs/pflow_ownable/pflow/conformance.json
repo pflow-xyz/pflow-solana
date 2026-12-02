@@ -370,7 +370,7 @@
     }
   ],
   "slices_sha256": {
-    "pflow/Ownable": "4a65c0aad0bf167ff3a4c2ded620f8fbfa85ac04dbde9470a450e12cf9cdc111"
+    "pflow/Ownable": "3d7144b059e33b334f0d9dc978a529a8e17f04bee559dcb6b6e1a20c0fccfe32"
   },
-  "suite": "pflow-cel/conformance.json@5"
+  "suite": "pflow-cel/conformance.json@6"
 }

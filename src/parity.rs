@@ -59,6 +59,22 @@ pub fn table(programs: &[&Generated]) -> String {
                 if other > 0 {
                     cell.push_str(&format!(", {other} not a call"));
                 }
+                let t = &g.trace_tally;
+                if t.traces > 0 {
+                    cell.push_str(&format!(
+                        "; {} traces, {} steps ({} valid, {} refused, {} not a call), {} invariant{} held after each",
+                        t.traces,
+                        t.steps,
+                        t.valid,
+                        t.refused,
+                        t.not_a_call,
+                        t.invariants,
+                        if t.invariants == 1 { "" } else { "s" }
+                    ));
+                    if t.disagreements > 0 {
+                        cell.push_str(&format!(", {} known disagreements", t.disagreements));
+                    }
+                }
                 cell
             }
         };

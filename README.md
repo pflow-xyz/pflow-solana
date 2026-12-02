@@ -38,13 +38,16 @@ make verify   # generator tests, freshness, anchor build, parity, conformance, m
 | `anchor build` | Every generated program and its IDL compile with the pinned toolchain. |
 | trace | Each program, in [LiteSVM](https://github.com/LiteSVM/litesvm), replays its net's trace from `initialize`: the genesis events, then at every step the same verdict and error, the same events (the declared one and any conditional ones), and every account exactly as the net's marking says (no entry missing, none extra, no zero entry left open). Then every declared view and `supports_interface` over the last marking. |
 | conformance | Each program against pflow-cel's vectors for its net (v4): the vector's input marking is written into fresh accounts, the call is made with its bindings, and the outcome must be the generator's prediction exactly, down to OpenZeppelin's error name and the arguments the program logs with it. |
-| mutants | Eight programs are deliberately broken (a guard off by one, an arc assigning the wrong value, a clause dropped, an inhibitor misread, a conditional event emitted always, a view's requirement dropped, the receiver hook's refusal ignored, an OZ error logged with its arguments swapped). Each one's test has to fail. |
+| conformance v6 | Each program against the net's bounded reachability traces from genesis (`pflow/traces.json`), the state carried from step to step, and its derived invariants summed from the program's own accounts after every step. |
+| mutants | Eleven programs are deliberately broken (a guard off by one, an arc assigning the wrong value, a clause dropped, an inhibitor misread, a conditional event emitted always, a view's requirement dropped, the receiver hook's refusal ignored, an OZ error logged with its arguments swapped, and three only a carried state shows: a self-transfer that creates tokens, a mint past int64 max that does not refuse, a `transferFrom` by the owner that spends no allowance). Each one's test has to fail; `scripts/mutants.sh` says which suite (walk, cases or traces) kills it alone. |
 
 All of it is one harness ([`anchor/harness`](anchor/harness/src/lib.rs)), the
 same for every program: it knows no net, and reads each program's
 `pflow/spec.json` (its interface), `pflow/trace.json` (the net's reference
-trace, fired by `pflow_tokenmodel::firing`) and `pflow/conformance.json`
-(its vectors, with the predicted outcome of each).
+trace, fired by `pflow_tokenmodel::firing`), `pflow/conformance.json`
+(its vectors, with the predicted outcome of each) and `pflow/traces.json`
+(conformance v6's traces from genesis, with the invariants asserted after every
+step).
 
 ### Toolchain
 
@@ -59,7 +62,7 @@ system-wide) with `make toolchain`:
 | Rust, generator | 1.99.1 (`rust-toolchain.toml`) |
 | Rust, programs and tests | 1.89.0 (`anchor/rust-toolchain.toml`) |
 | LiteSVM | 0.15 (locked in `anchor/Cargo.lock`) |
-| pflow-rs | `ed15370` (standards v2.2, conformance v5) |
+| pflow-rs | `0c80157` (standards v2.2, conformance v6) |
 
 `make verify` passes on Linux x86_64. A cold `anchor build` of the 22
 programs takes about 15 minutes.
@@ -181,9 +184,9 @@ as OZ's do not, and have no such instruction.
 ## Conformance with pflow-cel
 
 [pflow-cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel)'s
-vectors (`crates/pflow-cel/testdata/conformance.json`, version 5) are
+vectors (`crates/pflow-cel/testdata/conformance.json`, version 6) are
 vendored in [`testdata/conformance.json`](testdata/conformance.json) and
-pinned by sha256 (`cc41a9b3…`). Each vector of a program's net becomes a
+pinned by sha256 (`6b276b4b…`). Each vector of a program's net becomes a
 case in its `pflow/conformance.json`: its bindings *realized* as the chain
 sees them (a view the program computes, a signature the test can make, a
 receiver the test can deploy), the outcome `pflow_tokenmodel::firing`
@@ -207,6 +210,45 @@ vector (`Binding.receiver`), so the test deploys the receiver program at it.
 
 A listed disagreement that starts agreeing fails generation, as does a
 vector that is neither run nor listed.
+
+### Conformance v6: traces and invariants
+
+Version 6 adds the net's bounded reachability graph as `traces` (paths from
+the genesis marking: every transition valid, every way it is refused, edge
+values at int64 max, the zero address, an account against itself) and the
+net's derived P-`invariants`
+([pflow-rs `docs/conformance-v6.md`](https://github.com/pflow-xyz/pflow-rs/blob/main/docs/conformance-v6.md)).
+The generator turns each trace of a program's net into one in its
+`pflow/traces.json`: every step realized as the chain sees it
+(`trace::realize`), the prediction computed by `pflow_tokenmodel::firing`
+over the realized call with the marking carried from step to step, the error
+variant (and the log line) for a refusal.
+`pflow_harness::run_traces` replays each trace on a fresh deployment with the
+state carried: a valid step must succeed with its event and leave the
+accounts holding the step's marking, a refused one must fail with the
+predicted error and change nothing, and after the genesis and every step
+the accounts are read back (every key any marking of the trace mentions, and
+every address the trace mentions at an address-keyed position) and compared
+with the marking, and each invariant is summed from them: `sum(weight *
+total) == total`, a `count` term counting the leaves that are not the zero
+address.
+
+- A refused step whose caller is the zero address (`zero_caller`) cannot be
+  sent (nothing signs as `Pubkey::default()`): it changes nothing and is
+  skipped.
+- One finding: a callback receiver that is also the step's caller (the
+  bounded graph offers an account against itself) is an account that signs,
+  so no program, and answers the hook as an account does whatever the trace
+  says. The program then refuses a valid step (6 steps, all ERC-1363's
+  `approveAndCall`, `transferAndCall` and `transferFromAndCall`) or accepts a
+  refused one (8 steps over ERC-1155, ERC-4907, ERC-5192 and Combined). Each is
+  listed in [`testdata/conformance-skips.json`](testdata/conformance-skips.json)
+  as `<trace>#<step>`. A refused one is not sent; a valid one is not sent
+  either, and the harness writes the net's marking after it into the accounts
+  and replays the rest of the trace from there.
+- `PFLOW_HARNESS_ONLY=walk|cases|traces` runs one suite of
+  `pflow_harness::run`; `scripts/mutants.sh` uses it to say which suite kills
+  each mutant.
 
 ## The ontology manifest
 
@@ -279,19 +321,19 @@ Stackdump.com LLC), as ported into `pflow_tokenmodel::erc`.
 
 | # | standard | solidity | anchor (this repo) | cosmwasm | cel |
 |---|---|---|---|---|---|
-| 1 | `pflow/Ownable` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 2/2 transitions, 10/10 vectors agree | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 2 | `pflow/AccessControl` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 3/3 transitions, 11/11 vectors agree | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 3 | `pflow/AccessControlEnumerable` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 3/3 transitions, 11/11 vectors agree | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 4 | `pflow/ERC20` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 8/8 transitions, 30/30 vectors agree | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 5 | `pflow/ERC721` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 9/9 transitions, 44/44 vectors agree, 2 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 6 | `pflow/ERC1155` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 10/10 transitions, 56/56 vectors agree, 5 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 7 | `pflow/ERC2612` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 9/9 transitions, 33/33 vectors agree, 2 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 8 | `pflow/ERC1363` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 11/11 transitions, 50/50 vectors agree, 3 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 9 | `pflow/ERC4626` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 11/11 transitions, 41/41 vectors agree, 2 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 10 | `pflow/ERC4907` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 10/10 transitions, 44/44 vectors agree, 2 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 11 | `pflow/ERC5192` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 9/9 transitions, 44/44 vectors agree, 2 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 12 | `pflow/ERC5725` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 11/11 transitions, 39/39 vectors agree, 4 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 13 | `pflow/ZKPoll` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 6/6 transitions, 23/23 vectors agree, 1 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
-| 14 | `pflow/Combined` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 31/31 transitions, 122/122 vectors agree, 11 not a call | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 1 | `pflow/Ownable` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 2/2 transitions, 10/10 vectors agree; 4 traces, 18 steps (6 valid, 8 refused, 4 not a call), 0 invariants held after each | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 2 | `pflow/AccessControl` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 3/3 transitions, 11/11 vectors agree; 6 traces, 36 steps (10 valid, 20 refused, 6 not a call), 0 invariants held after each | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 3 | `pflow/AccessControlEnumerable` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 3/3 transitions, 11/11 vectors agree; 8 traces, 63 steps (17 valid, 40 refused, 6 not a call), 0 invariants held after each | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 4 | `pflow/ERC20` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 8/8 transitions, 30/30 vectors agree; 15 traces, 108 steps (31 valid, 65 refused, 12 not a call), 1 invariant held after each | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 5 | `pflow/ERC721` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 9/9 transitions, 44/44 vectors agree, 2 not a call; 11 traces, 120 steps (22 valid, 87 refused, 11 not a call), 1 invariant held after each | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 6 | `pflow/ERC1155` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 10/10 transitions, 56/56 vectors agree, 5 not a call; 12 traces, 112 steps (29 valid, 67 refused, 16 not a call), 1 invariant held after each | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 7 | `pflow/ERC2612` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 9/9 transitions, 33/33 vectors agree, 2 not a call; 16 traces, 114 steps (31 valid, 78 refused, 5 not a call), 1 invariant held after each | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 8 | `pflow/ERC1363` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 11/11 transitions, 50/50 vectors agree, 3 not a call; 15 traces, 120 steps (33 valid, 87 refused, 0 not a call), 1 invariant held after each | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 9 | `pflow/ERC4626` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 11/11 transitions, 41/41 vectors agree, 2 not a call; 9 traces, 120 steps (33 valid, 83 refused, 4 not a call), 2 invariants held after each | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 10 | `pflow/ERC4907` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 10/10 transitions, 44/44 vectors agree, 2 not a call; 18 traces, 120 steps (35 valid, 77 refused, 8 not a call), 1 invariant held after each | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 11 | `pflow/ERC5192` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 9/9 transitions, 44/44 vectors agree, 2 not a call; 13 traces, 120 steps (23 valid, 90 refused, 7 not a call), 1 invariant held after each | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 12 | `pflow/ERC5725` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 11/11 transitions, 39/39 vectors agree, 4 not a call; 5 traces, 102 steps (9 valid, 76 refused, 17 not a call), 3 invariants held after each | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 13 | `pflow/ZKPoll` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 6/6 transitions, 23/23 vectors agree, 1 not a call; 8 traces, 57 steps (18 valid, 28 refused, 11 not a call), 0 invariants held after each | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
+| 14 | `pflow/Combined` | [solidity](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-solidity) | 31/31 transitions, 122/122 vectors agree, 11 not a call; 22 traces, 248 steps (62 valid, 176 refused, 10 not a call), 5 invariants held after each | [cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [cel](https://github.com/pflow-xyz/pflow-rs/tree/main/crates/pflow-cel) |
 
 <!-- parity:end -->

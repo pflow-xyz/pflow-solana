@@ -2702,7 +2702,7 @@
     }
   ],
   "slices_sha256": {
-    "pflow/ERC5192": "d946dfd01b0b3e80d1c2065189def9f90e4af7cb8f181308dd80d0fdf9e83167"
+    "pflow/ERC5192": "3e082f3c81884a59e06e7b6db59887b5b930a8bcd26a9a9fbccf9414d3218384"
   },
-  "suite": "pflow-cel/conformance.json@5"
+  "suite": "pflow-cel/conformance.json@6"
 }

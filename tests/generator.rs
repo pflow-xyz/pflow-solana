@@ -302,6 +302,75 @@ fn every_vector_is_accounted_for() {
     assert_eq!(runs, want);
 }
 
+/// Conformance v6: every trace and every step of every canonical net reaches
+/// a program's `pflow/traces.json`, and its invariants are the file's. The
+/// steps that are no call are the zero-caller refusals and the listed
+/// receiver-is-the-caller steps, nothing else.
+#[test]
+fn every_trace_is_replayed() {
+    let v = conformance::vectors().unwrap();
+    let skips = conformance::skips().unwrap();
+    let gs: Vec<_> = examples::all()
+        .iter()
+        .filter(|s| s.is_standard())
+        .map(|s| workspace::generate_program(s).unwrap())
+        .collect();
+    let (mut traces, mut steps) = (0, 0);
+    for g in &gs {
+        let doc: serde_json::Value =
+            serde_json::from_str(g.traces_json.as_ref().expect("a traces.json")).unwrap();
+        traces += g.trace_tally.traces;
+        steps += g.trace_tally.steps;
+        let n_inv = v["invariants"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|i| i["net"] == g.plan.net_id.as_str())
+            .count();
+        assert_eq!(
+            doc["invariants"].as_array().unwrap().len(),
+            n_inv,
+            "{}",
+            g.plan.net_id
+        );
+        for t in doc["traces"].as_array().unwrap() {
+            for (i, s) in t["steps"].as_array().unwrap().iter().enumerate() {
+                if s["encodable"] == serde_json::json!(true) {
+                    continue;
+                }
+                let name = format!("{}#{i}", t["name"].as_str().unwrap());
+                let class = s["not_a_call"].as_str().unwrap();
+                match class {
+                    "zero_caller" => {
+                        assert_eq!(s["expect"]["valid"], serde_json::json!(false), "{name}")
+                    }
+                    "callback_receiver_is_caller" => {
+                        assert!(
+                            skips.iter().any(|k| k.vector == name),
+                            "{name} is not listed"
+                        )
+                    }
+                    other => panic!("{name}: no call for {other}"),
+                }
+            }
+        }
+    }
+    let want_traces = v["traces"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|t| t["net"].as_str().unwrap().starts_with("pflow/"))
+        .count();
+    let want_steps: usize = v["traces"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|t| t["net"].as_str().unwrap().starts_with("pflow/"))
+        .map(|t| t["steps"].as_array().unwrap().len())
+        .sum();
+    assert_eq!((traces, steps), (want_traces, want_steps));
+}
+
 /// The manifest realizes every element of every standard but the
 /// constraints (which the harness traces check, not the program), and is
 /// tied to the ontology's standards dump.
